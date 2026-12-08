@@ -15,18 +15,31 @@ import 'package:forui/src/widgets/tooltip/tooltip_controller.dart';
 /// A slider is a form field and therefore can be used within a [Form] widget.
 ///
 /// See:
-/// * https://forui.dev/docs/form/slider for working examples.
+/// * https://forui.dev/docs/widgets/form/slider for working examples.
 /// * [FSliderControl] for configuring a slider's behavior.
 /// * [FSliderStyles] for customizing a slider's appearance.
 class FSlider extends StatelessWidget with FFormFieldProperties<FSliderValue> {
-  static Widget _tooltipBuilder(FTooltipController _, double value) => Text('${(value * 100).toStringAsFixed(0)}%');
+  /// The default tooltip builder that displays the value as a percentage.
+  static Widget defaultTooltipBuilder(FTooltipController _, double value) =>
+      Text('${(value * 100).toStringAsFixed(0)}%');
 
-  static String _semanticValueFormatter(double value) => '${(value * 100).toStringAsFixed(0)}%';
+  /// The default semantic value formatter that formats the value as a percentage.
+  static String defaultSemanticValueFormatter(double value) => '${(value * 100).toStringAsFixed(0)}%';
 
   /// The control for the slider.
   final FSliderControl control;
 
   /// The style.
+  ///
+  /// To modify the current style:
+  /// ```dart
+  /// style: .delta(...)
+  /// ```
+  ///
+  /// To replace the style:
+  /// ```dart
+  /// style: FSliderStyle(...)
+  /// ```
   ///
   /// ## CLI
   /// To generate and customize this style:
@@ -34,7 +47,7 @@ class FSlider extends StatelessWidget with FFormFieldProperties<FSliderValue> {
   /// ```shell
   /// dart run forui style create sliders
   /// ```
-  final FSliderStyle Function(FSliderStyle style)? style;
+  final FSliderStyleDelta style;
 
   /// The layout. Defaults to the current [TextDirection].
   final FLayout? layout;
@@ -106,10 +119,13 @@ class FSlider extends StatelessWidget with FFormFieldProperties<FSliderValue> {
   @override
   final String? forceErrorText;
 
+  /// {@macro forui.foundation.doc_templates.formFieldKey}
+  final Key? formFieldKey;
+
   /// Creates a [FSlider].
-  FSlider({
+  new({
     this.control = const .managedContinuous(),
-    this.style,
+    this.style = const .context(),
     this.layout,
     this.label,
     this.description,
@@ -118,8 +134,8 @@ class FSlider extends StatelessWidget with FFormFieldProperties<FSliderValue> {
     this.trackMainAxisExtent,
     this.trackHitRegionCrossExtent,
     this.tooltipControls = const .new(),
-    this.tooltipBuilder = _tooltipBuilder,
-    this.semanticValueFormatterCallback = _semanticValueFormatter,
+    this.tooltipBuilder = defaultTooltipBuilder,
+    this.semanticValueFormatterCallback = defaultSemanticValueFormatter,
     this.semanticFormatterCallback,
     this.onEnd,
     this.onSaved,
@@ -128,6 +144,7 @@ class FSlider extends StatelessWidget with FFormFieldProperties<FSliderValue> {
     this.forceErrorText,
     this.enabled = true,
     this.autovalidateMode = .disabled,
+    this.formFieldKey,
     super.key,
   }) {
     if (trackMainAxisExtent == null &&
@@ -149,8 +166,12 @@ class FSlider extends StatelessWidget with FFormFieldProperties<FSliderValue> {
     };
 
     final styles = context.theme.sliderStyles;
-    final inheritedStyle = (layout.vertical ? styles.verticalStyle : styles.horizontalStyle);
-    final sliderStyle = style?.call(inheritedStyle) ?? inheritedStyle;
+    final sliderStyle = style(
+      styles.resolve({
+        if (layout.vertical) FSliderAxisVariant.vertical else FSliderAxisVariant.horizontal,
+        context.platformVariant,
+      }),
+    );
 
     return LayoutBuilder(
       builder: (_, constraints) => _Slider(
@@ -176,6 +197,7 @@ class FSlider extends StatelessWidget with FFormFieldProperties<FSliderValue> {
         autovalidateMode: autovalidateMode,
         forceErrorText: forceErrorText,
         enabled: enabled,
+        formFieldKey: formFieldKey,
       ),
     );
   }
@@ -200,59 +222,36 @@ class FSlider extends StatelessWidget with FFormFieldProperties<FSliderValue> {
       ..add(ObjectFlagProperty.has('validator', validator))
       ..add(FlagProperty('enabled', value: enabled, ifTrue: 'enabled', ifFalse: 'disabled'))
       ..add(EnumProperty('autovalidateMode', autovalidateMode))
-      ..add(ObjectFlagProperty.has('forceErrorText', forceErrorText));
+      ..add(ObjectFlagProperty.has('forceErrorText', forceErrorText))
+      ..add(DiagnosticsProperty('formFieldKey', formFieldKey));
   }
 }
 
-class _Slider extends StatefulWidget {
-  final FSliderControl control;
-  final FSliderStyle style;
-  final FLayout layout;
-  final Widget? label;
-  final Widget? description;
-  final Widget Function(BuildContext context, String message) errorBuilder;
-  final List<FSliderMark> marks;
-  final TextDirection textDirection;
-  final BoxConstraints constraints;
-  final double? mainAxisExtent;
-  final double? trackHitRegionCrossExtent;
-  final FSliderTooltipControls tooltipControls;
-  final Widget Function(FTooltipController controller, double value) tooltipBuilder;
-  final String Function(FSliderValue)? semanticFormatterCallback;
-  final String Function(double) semanticValueFormatterCallback;
-  final ValueChanged<FSliderValue>? onEnd;
-  final FormFieldSetter<FSliderValue>? onSaved;
-  final VoidCallback? onReset;
-  final FormFieldValidator<FSliderValue>? validator;
-  final AutovalidateMode? autovalidateMode;
-  final String? forceErrorText;
-  final bool enabled;
-
-  const _Slider({
-    required this.control,
-    required this.style,
-    required this.layout,
-    required this.label,
-    required this.description,
-    required this.errorBuilder,
-    required this.marks,
-    required this.textDirection,
-    required this.constraints,
-    required this.mainAxisExtent,
-    required this.trackHitRegionCrossExtent,
-    required this.tooltipControls,
-    required this.tooltipBuilder,
-    required this.semanticFormatterCallback,
-    required this.semanticValueFormatterCallback,
-    required this.onEnd,
-    required this.onSaved,
-    required this.onReset,
-    required this.validator,
-    required this.autovalidateMode,
-    required this.forceErrorText,
-    required this.enabled,
-  });
-
+class const _Slider({
+  required final FSliderControl control,
+  required final FSliderStyle style,
+  required final FLayout layout,
+  required final Widget? label,
+  required final Widget? description,
+  required final Widget Function(BuildContext context, String message) errorBuilder,
+  required final List<FSliderMark> marks,
+  required final TextDirection textDirection,
+  required final BoxConstraints constraints,
+  required final double? mainAxisExtent,
+  required final double? trackHitRegionCrossExtent,
+  required final FSliderTooltipControls tooltipControls,
+  required final Widget Function(FTooltipController controller, double value) tooltipBuilder,
+  required final String Function(FSliderValue)? semanticFormatterCallback,
+  required final String Function(double) semanticValueFormatterCallback,
+  required final ValueChanged<FSliderValue>? onEnd,
+  required final FormFieldSetter<FSliderValue>? onSaved,
+  required final VoidCallback? onReset,
+  required final FormFieldValidator<FSliderValue>? validator,
+  required final AutovalidateMode? autovalidateMode,
+  required final String? forceErrorText,
+  required final bool enabled,
+  final Key? formFieldKey,
+}) extends StatefulWidget {
   @override
   State<_Slider> createState() => _SliderState();
 
@@ -301,7 +300,8 @@ class _Slider extends StatefulWidget {
       ..add(ObjectFlagProperty.has('tooltipBuilder', tooltipBuilder))
       ..add(ObjectFlagProperty.has('semanticFormatterCallback', semanticFormatterCallback))
       ..add(ObjectFlagProperty.has('semanticValueFormatterCallback', semanticValueFormatterCallback))
-      ..add(ObjectFlagProperty.has('onEnd', onEnd));
+      ..add(ObjectFlagProperty.has('onEnd', onEnd))
+      ..add(DiagnosticsProperty('formFieldKey', formFieldKey));
   }
 }
 
@@ -383,6 +383,7 @@ class _SliderState extends State<_Slider> with TickerProviderStateMixin {
         minTooltipController: widget.tooltipControls.enabled ? _minTooltipController : null,
         maxTooltipController: widget.tooltipControls.enabled ? _maxTooltipController : null,
         child: SliderFormField(
+          key: widget.formFieldKey,
           controller: _controller,
           constraints: widget.constraints,
           label: widget.label,
@@ -402,7 +403,8 @@ class _SliderState extends State<_Slider> with TickerProviderStateMixin {
   String Function(FSliderValue) get _formatter => switch (_controller.active) {
     (min: true, max: false) => (value) => '${(value.min * 100).toStringAsFixed(0)}%',
     (min: false, max: true) => (value) => '${(value.max * 100).toStringAsFixed(0)}%',
-    (min: true, max: true) || (min: false, max: false) =>
-      (value) => '${(value.min * 100).toStringAsFixed(0)}% - ${(value.max * 100).toStringAsFixed(0)}%',
+    (min: true, max: true) || (min: false, max: false) => (
+      value,
+    ) => '${(value.min * 100).toStringAsFixed(0)}% - ${(value.max * 100).toStringAsFixed(0)}%',
   };
 }

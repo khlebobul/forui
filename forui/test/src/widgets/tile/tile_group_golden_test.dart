@@ -1,8 +1,13 @@
-import 'package:flutter/material.dart';
+@Tags(['golden'])
+library;
+
+import 'package:flutter/rendering.dart';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:forui/forui.dart';
+
 import '../../test_scaffold.dart';
 
 void main() {
@@ -25,18 +30,18 @@ void main() {
               description: const Text('Description'),
               children: [
                 .tile(
-                  prefix: const Icon(FIcons.wifi),
+                  prefix: const Icon(FLucideIcons.wifi),
                   title: const Text('WiFi'),
                   details: const Text('Duobase (5G)'),
-                  suffix: const Icon(FIcons.chevronRight),
+                  suffix: const Icon(FLucideIcons.chevronRight),
                   onPress: () {},
                 ),
                 .tile(
-                  prefix: const Icon(FIcons.bluetooth),
+                  prefix: const Icon(FLucideIcons.bluetooth),
                   title: const Text('Bluetooth'),
                   subtitle: const Text('Fee, Fo, Fum'),
                   details: const Text('Duobase (5G)'),
-                  suffix: const Icon(FIcons.chevronRight),
+                  suffix: const Icon(FLucideIcons.chevronRight),
                   onPress: () {},
                 ),
               ],
@@ -55,18 +60,18 @@ void main() {
               label: const Text('Network'),
               children: [
                 .tile(
-                  prefix: const Icon(FIcons.wifi),
+                  prefix: const Icon(FLucideIcons.wifi),
                   title: const Text('WiFi'),
                   details: const Text('Duobase (5G)'),
-                  suffix: const Icon(FIcons.chevronRight),
+                  suffix: const Icon(FLucideIcons.chevronRight),
                   onPress: () {},
                 ),
                 .tile(
-                  prefix: const Icon(FIcons.bluetooth),
+                  prefix: const Icon(FLucideIcons.bluetooth),
                   title: const Text('Bluetooth'),
                   subtitle: const Text('Fee, Fo, Fum'),
                   details: const Text('Duobase (5G)'),
-                  suffix: const Icon(FIcons.chevronRight),
+                  suffix: const Icon(FLucideIcons.chevronRight),
                   onPress: () {},
                 ),
               ],
@@ -92,18 +97,18 @@ void main() {
               children: [
                 .tile(
                   enabled: false,
-                  prefix: const Icon(FIcons.wifi),
+                  prefix: const Icon(FLucideIcons.wifi),
                   title: const Text('WiFi'),
                   details: const Text('Duobase (5G)'),
-                  suffix: const Icon(FIcons.chevronRight),
+                  suffix: const Icon(FLucideIcons.chevronRight),
                   onPress: () {},
                 ),
                 .tile(
-                  prefix: const Icon(FIcons.bluetooth),
+                  prefix: const Icon(FLucideIcons.bluetooth),
                   title: const Text('Bluetooth'),
                   subtitle: const Text('Fee, Fo, Fum'),
                   details: const Text('Duobase (5G)'),
-                  suffix: const Icon(FIcons.chevronRight),
+                  suffix: const Icon(FLucideIcons.chevronRight),
                   onPress: () {},
                 ),
               ],
@@ -124,18 +129,18 @@ void main() {
               error: const Text('This should not appear'),
               children: [
                 .tile(
-                  prefix: const Icon(FIcons.wifi),
+                  prefix: const Icon(FLucideIcons.wifi),
                   title: const Text('WiFi'),
                   details: const Text('Duobase (5G)'),
-                  suffix: const Icon(FIcons.chevronRight),
+                  suffix: const Icon(FLucideIcons.chevronRight),
                   onPress: () {},
                 ),
                 .tile(
-                  prefix: const Icon(FIcons.bluetooth),
+                  prefix: const Icon(FLucideIcons.bluetooth),
                   title: const Text('Bluetooth'),
                   subtitle: const Text('Fee, Fo, Fum'),
                   details: const Text('Duobase (5G)'),
-                  suffix: const Icon(FIcons.chevronRight),
+                  suffix: const Icon(FLucideIcons.chevronRight),
                   onPress: () {},
                 ),
               ],
@@ -159,21 +164,21 @@ void main() {
                 divider: divider,
                 children: [
                   .tile(
-                    prefix: const Icon(FIcons.wifi),
+                    prefix: const Icon(FLucideIcons.wifi),
                     title: const Text('WiFi'),
-                    suffix: const Icon(FIcons.chevronRight),
+                    suffix: const Icon(FLucideIcons.chevronRight),
                     onPress: () {},
                   ),
                   .tile(
-                    prefix: const Icon(FIcons.mail),
+                    prefix: const Icon(FLucideIcons.mail),
                     title: const Text('Mail'),
-                    suffix: const Icon(FIcons.chevronRight),
+                    suffix: const Icon(FLucideIcons.chevronRight),
                     onPress: () {},
                   ),
                   .tile(
-                    prefix: const Icon(FIcons.bluetooth),
+                    prefix: const Icon(FLucideIcons.bluetooth),
                     title: const Text('Bluetooth'),
-                    suffix: const Icon(FIcons.chevronRight),
+                    suffix: const Icon(FLucideIcons.chevronRight),
                     onPress: () {},
                   ),
                 ],
@@ -198,19 +203,19 @@ void main() {
                 divider: divider,
                 children: [
                   .tile(
-                    prefix: const Icon(FIcons.wifi),
+                    prefix: const Icon(FLucideIcons.wifi),
                     title: const Text('WiFi'),
-                    suffix: const Icon(FIcons.chevronRight),
+                    suffix: const Icon(FLucideIcons.chevronRight),
                   ),
                   .tile(
-                    prefix: const Icon(FIcons.mail),
+                    prefix: const Icon(FLucideIcons.mail),
                     title: const Text('Mail'),
-                    suffix: const Icon(FIcons.chevronRight),
+                    suffix: const Icon(FLucideIcons.chevronRight),
                   ),
                   .tile(
-                    prefix: const Icon(FIcons.bluetooth),
+                    prefix: const Icon(FLucideIcons.bluetooth),
                     title: const Text('Bluetooth'),
-                    suffix: const Icon(FIcons.chevronRight),
+                    suffix: const Icon(FLucideIcons.chevronRight),
                   ),
                 ],
               ),
@@ -235,19 +240,19 @@ void main() {
                 divider: divider,
                 children: [
                   .tile(
-                    prefix: const Icon(FIcons.wifi),
+                    prefix: const Icon(FLucideIcons.wifi),
                     title: const Text('WiFi'),
-                    suffix: const Icon(FIcons.chevronRight),
+                    suffix: const Icon(FLucideIcons.chevronRight),
                   ),
                   .tile(
-                    prefix: const Icon(FIcons.mail),
+                    prefix: const Icon(FLucideIcons.mail),
                     title: const Text('Mail'),
-                    suffix: const Icon(FIcons.chevronRight),
+                    suffix: const Icon(FLucideIcons.chevronRight),
                   ),
                   .tile(
-                    prefix: const Icon(FIcons.bluetooth),
+                    prefix: const Icon(FLucideIcons.bluetooth),
                     title: const Text('Bluetooth'),
-                    suffix: const Icon(FIcons.chevronRight),
+                    suffix: const Icon(FLucideIcons.chevronRight),
                   ),
                 ],
               ),
@@ -261,6 +266,9 @@ void main() {
         });
 
         testWidgets('focused on non-first bottom viewport - ${theme.name} - $divider', (tester) async {
+          FocusManager.instance.highlightStrategy = .alwaysTraditional;
+          addTearDown(() => FocusManager.instance.highlightStrategy = .automatic);
+
           final focusNode = autoDispose(FocusNode());
 
           await tester.pumpWidget(
@@ -274,27 +282,27 @@ void main() {
                 divider: divider,
                 children: [
                   .tile(
-                    prefix: const Icon(FIcons.wifi),
+                    prefix: const Icon(FLucideIcons.wifi),
                     title: const Text('WiFi'),
-                    suffix: const Icon(FIcons.chevronRight),
+                    suffix: const Icon(FLucideIcons.chevronRight),
                   ),
                   .tile(
                     focusNode: focusNode,
-                    prefix: const Icon(FIcons.mail),
+                    prefix: const Icon(FLucideIcons.mail),
                     title: const Text('Mail'),
-                    suffix: const Icon(FIcons.chevronRight),
+                    suffix: const Icon(FLucideIcons.chevronRight),
                     onPress: () {},
                   ),
                   .tile(
-                    prefix: const Icon(FIcons.bluetooth),
+                    prefix: const Icon(FLucideIcons.bluetooth),
                     title: const Text('Bluetooth'),
-                    suffix: const Icon(FIcons.chevronRight),
+                    suffix: const Icon(FLucideIcons.chevronRight),
                     onPress: () {},
                   ),
                   .tile(
-                    prefix: const Icon(FIcons.arrowDown),
+                    prefix: const Icon(FLucideIcons.arrowDown),
                     title: const Text('Last'),
-                    suffix: const Icon(FIcons.chevronRight),
+                    suffix: const Icon(FLucideIcons.chevronRight),
                   ),
                 ],
               ),
@@ -324,21 +332,21 @@ void main() {
                 divider: divider,
                 children: [
                   .tile(
-                    prefix: const Icon(FIcons.wifi),
+                    prefix: const Icon(FLucideIcons.wifi),
                     title: const Text('WiFi'),
-                    suffix: const Icon(FIcons.chevronRight),
+                    suffix: const Icon(FLucideIcons.chevronRight),
                     onPress: () {},
                   ),
                   .tile(
-                    prefix: const Icon(FIcons.mail),
+                    prefix: const Icon(FLucideIcons.mail),
                     title: const Text('Mail'),
-                    suffix: const Icon(FIcons.chevronRight),
+                    suffix: const Icon(FLucideIcons.chevronRight),
                     onPress: () {},
                   ),
                   .tile(
-                    prefix: const Icon(FIcons.bluetooth),
+                    prefix: const Icon(FLucideIcons.bluetooth),
                     title: const Text('Bluetooth'),
-                    suffix: const Icon(FIcons.chevronRight),
+                    suffix: const Icon(FLucideIcons.chevronRight),
                     onPress: () {},
                   ),
                 ],
@@ -359,16 +367,16 @@ void main() {
                   divider: divider,
                   children: [
                     .tile(
-                      prefix: const Icon(FIcons.wifi),
+                      prefix: const Icon(FLucideIcons.wifi),
                       title: const Text('WiFi'),
-                      suffix: const Icon(FIcons.chevronRight),
+                      suffix: const Icon(FLucideIcons.chevronRight),
                       onPress: () {},
                     ),
                     .tile(
-                      prefix: const Icon(FIcons.bluetooth),
+                      prefix: const Icon(FLucideIcons.bluetooth),
                       title: const Text('Bluetooth'),
                       subtitle: const Text('Fee, Fo'),
-                      suffix: const Icon(FIcons.chevronRight),
+                      suffix: const Icon(FLucideIcons.chevronRight),
                       onPress: () {},
                     ),
                   ],
@@ -389,6 +397,9 @@ void main() {
           });
 
           testWidgets('focused - ${theme.name} - $divider - $position', (tester) async {
+            FocusManager.instance.highlightStrategy = .alwaysTraditional;
+            addTearDown(() => FocusManager.instance.highlightStrategy = .automatic);
+
             await tester.pumpWidget(
               TestScaffold(
                 theme: theme.data,
@@ -398,17 +409,17 @@ void main() {
                   children: [
                     .tile(
                       autofocus: index == 0,
-                      prefix: const Icon(FIcons.wifi),
+                      prefix: const Icon(FLucideIcons.wifi),
                       title: const Text('WiFi'),
-                      suffix: const Icon(FIcons.chevronRight),
+                      suffix: const Icon(FLucideIcons.chevronRight),
                       onPress: () {},
                     ),
                     .tile(
                       autofocus: index == 1,
-                      prefix: const Icon(FIcons.bluetooth),
+                      prefix: const Icon(FLucideIcons.bluetooth),
                       title: const Text('Bluetooth'),
                       subtitle: const Text('Fee, Fo'),
-                      suffix: const Icon(FIcons.chevronRight),
+                      suffix: const Icon(FLucideIcons.chevronRight),
                       onPress: () {},
                     ),
                   ],
@@ -434,17 +445,17 @@ void main() {
                   children: [
                     .tile(
                       enabled: index == 0,
-                      prefix: const Icon(FIcons.wifi),
+                      prefix: const Icon(FLucideIcons.wifi),
                       title: const Text('WiFi'),
-                      suffix: const Icon(FIcons.chevronRight),
+                      suffix: const Icon(FLucideIcons.chevronRight),
                       onPress: () {},
                     ),
                     .tile(
                       enabled: index == 1,
-                      prefix: const Icon(FIcons.bluetooth),
+                      prefix: const Icon(FLucideIcons.bluetooth),
                       title: const Text('Bluetooth'),
                       subtitle: const Text('Fee, Fo'),
-                      suffix: const Icon(FIcons.chevronRight),
+                      suffix: const Icon(FLucideIcons.chevronRight),
                       onPress: () {},
                     ),
                   ],
@@ -470,16 +481,16 @@ void main() {
               error: const Text('This should appear'),
               children: [
                 .tile(
-                  prefix: const Icon(FIcons.wifi),
+                  prefix: const Icon(FLucideIcons.wifi),
                   title: const Text('WiFi'),
-                  suffix: const Icon(FIcons.chevronRight),
+                  suffix: const Icon(FLucideIcons.chevronRight),
                   onPress: () {},
                 ),
                 .tile(
-                  prefix: const Icon(FIcons.bluetooth),
+                  prefix: const Icon(FLucideIcons.bluetooth),
                   title: const Text('Bluetooth'),
                   subtitle: const Text('Fee, Fo'),
-                  suffix: const Icon(FIcons.chevronRight),
+                  suffix: const Icon(FLucideIcons.chevronRight),
                   onPress: () {},
                 ),
               ],
@@ -498,10 +509,10 @@ void main() {
               label: const Text('Network'),
               children: [
                 .tile(
-                  prefix: const Icon(FIcons.wifi),
+                  prefix: const Icon(FLucideIcons.wifi),
                   title: const Text('WiFi'),
                   details: const Text('FL (5G)'),
-                  suffix: const Icon(FIcons.chevronRight),
+                  suffix: const Icon(FLucideIcons.chevronRight),
                   onPress: () {},
                 ),
               ],
@@ -531,19 +542,19 @@ void main() {
             label: const Text('Network'),
             children: [
               .tile(
-                prefix: const Icon(FIcons.wifi),
+                prefix: const Icon(FLucideIcons.wifi),
                 title: const Text('WiFi'),
                 details: const Text('FL (5G)'),
-                suffix: const Icon(FIcons.chevronRight),
+                suffix: const Icon(FLucideIcons.chevronRight),
                 onPress: () {},
               ),
               .tile(
-                style: FThemes.blue.dark.tileGroupStyle.tileStyle,
-                prefix: const Icon(FIcons.bluetooth),
+                style: TestScaffold.blueOverride.tileGroupStyle.tileStyles.base,
+                prefix: const Icon(FLucideIcons.bluetooth),
                 title: const Text('Bluetooth'),
                 subtitle: const Text('Fee, Fo'),
                 details: const Text('FL (5G)'),
-                suffix: const Icon(FIcons.chevronRight),
+                suffix: const Icon(FLucideIcons.chevronRight),
               ),
             ],
           ),
@@ -562,18 +573,18 @@ void main() {
             children: [
               .tile(
                 enabled: true,
-                prefix: const Icon(FIcons.wifi),
+                prefix: const Icon(FLucideIcons.wifi),
                 title: const Text('WiFi'),
                 details: const Text('FL (5G)'),
-                suffix: const Icon(FIcons.chevronRight),
+                suffix: const Icon(FLucideIcons.chevronRight),
                 onPress: () {},
               ),
               .tile(
-                prefix: const Icon(FIcons.bluetooth),
+                prefix: const Icon(FLucideIcons.bluetooth),
                 title: const Text('Bluetooth'),
                 subtitle: const Text('Fee, Fo'),
                 details: const Text('FL (5G)'),
-                suffix: const Icon(FIcons.chevronRight),
+                suffix: const Icon(FLucideIcons.chevronRight),
               ),
             ],
           ),
@@ -647,6 +658,59 @@ void main() {
       );
 
       await expectLater(find.byType(TestScaffold), matchesGoldenFile('tile/group/builder/null-limited.png'));
+    });
+  });
+
+  group('intrinsic width', () {
+    setUp(() => debugCheckIntrinsicSizes = true);
+    tearDown(() => debugCheckIntrinsicSizes = false);
+
+    testWidgets('all children', (tester) async {
+      await tester.pumpWidget(
+        TestScaffold(
+          child: FTileGroup(
+            intrinsicWidth: true,
+            label: const Text('Network'),
+            children: [
+              .tile(
+                prefix: const Icon(FLucideIcons.bluetooth),
+                title: const Text('Bluetooth'),
+                subtitle: const Text('Fee, Fo, Fum'),
+                details: const Text('FL (5G)'),
+                suffix: const Icon(FLucideIcons.chevronRight),
+                onPress: () {},
+              ),
+              .tile(
+                prefix: const Icon(FLucideIcons.wifi),
+                title: const Text('WiFi'),
+                subtitle: const Text('Connected'),
+                details: const Text('Duobase (5G)'),
+                suffix: const Icon(FLucideIcons.chevronRight),
+                onPress: () {},
+              ),
+            ],
+          ),
+        ),
+      );
+
+      await expectLater(find.byType(TestScaffold), matchesGoldenFile('tile/group/intrinsic-width-all.png'));
+    });
+
+    testWidgets('minimal', (tester) async {
+      await tester.pumpWidget(
+        TestScaffold(
+          child: FTileGroup(
+            intrinsicWidth: true,
+            label: const Text('Network'),
+            children: [
+              .tile(title: const Text('Bluetooth')),
+              .tile(title: const Text('WiFi')),
+            ],
+          ),
+        ),
+      );
+
+      await expectLater(find.byType(TestScaffold), matchesGoldenFile('tile/group/intrinsic-width-minimal.png'));
     });
   });
 }

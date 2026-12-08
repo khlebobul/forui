@@ -14,12 +14,14 @@ import 'package:forui/src/widgets/time_field/input/time_input_controller.dart';
 class TimeInput extends Input<FTime?> {
   final FTimeFieldController timeController;
   final FTimeFieldStyle style;
-  final bool hour24;
+  final bool? hour24;
 
-  const TimeInput({
+  const new({
     required this.timeController,
     required this.hour24,
     required this.style,
+    required super.size,
+    required super.platformVariant,
     required super.controller,
     required super.builder,
     required super.label,
@@ -44,8 +46,10 @@ class TimeInput extends Input<FTime?> {
     required super.canRequestFocus,
     required super.prefixBuilder,
     required super.suffixBuilder,
+    required super.clearable,
+    required super.clearIconBuilder,
     required super.localizations,
-    super.clearable = false,
+    required super.formFieldKey,
     super.key,
   });
 
@@ -57,7 +61,7 @@ class TimeInput extends Input<FTime?> {
     super.debugFillProperties(properties);
     properties
       ..add(DiagnosticsProperty('timeController', timeController))
-      ..add(FlagProperty('hour24', value: hour24, ifTrue: 'hour24'))
+      ..add(DiagnosticsProperty('hour24', hour24))
       ..add(DiagnosticsProperty('style', style))
       ..add(ObjectFlagProperty.has('builder', builder))
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'disabled'))
@@ -78,9 +82,38 @@ class TimeInput extends Input<FTime?> {
 }
 
 class _TimeFieldState extends InputState<TimeInput, FTime?> {
+  /// The 12-hour time format used with [FDefaultLocalizations].
+  ///
+  /// The `intl` package's default date formats use narrow no-break spaces (NNBSP). Flutter replaces these with regular
+  /// spaces by loading custom locale data, but only when [WidgetsApp.localizationsDelegates] is provided. This format
+  /// ensures consistent spacing regardless of whether delegates are configured.
+  static final _default12Hour = DateFormat('h:mm a', 'en_US');
+
+  /// The resolved 24-hour format. Falls back to [MediaQuery.alwaysUse24HourFormatOf] when [TimeInput.hour24] is null.
+  bool _hour24 = false;
+
+  @override
+  void initState() {
+    // MediaQuery cannot be read in initState; resolve the platform flag in didChangeDependencies instead.
+    _hour24 = widget.hour24 ?? false;
+    super.initState();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final hour24 = widget.hour24 ?? MediaQuery.alwaysUse24HourFormatOf(context);
+    if (_hour24 != hour24) {
+      _hour24 = hour24;
+      inputController.dispose();
+      inputController = createController();
+    }
+  }
+
   @override
   void didUpdateWidget(covariant TimeInput old) {
     super.didUpdateWidget(old);
+    final hour24 = widget.hour24 ?? MediaQuery.alwaysUse24HourFormatOf(context);
     if (widget.localizations != old.localizations) {
       // We don't support scripts which period requires composing. This is due to how primitive underlying text field
       // composing support is. I'll gladly accept any PR that fixes this.
@@ -90,9 +123,11 @@ class _TimeFieldState extends InputState<TimeInput, FTime?> {
         _ => widget.localizations,
       };
 
+      _hour24 = hour24;
       inputController.dispose();
       inputController = createController();
-    } else if (widget.timeController != old.timeController) {
+    } else if (widget.timeController != old.timeController || hour24 != _hour24) {
+      _hour24 = hour24;
       inputController.dispose();
       inputController = createController();
     }
@@ -101,13 +136,23 @@ class _TimeFieldState extends InputState<TimeInput, FTime?> {
   @override
   @protected
   InputController createController() {
-    final format = widget.hour24 ? DateFormat.Hm(localizations.localeName) : DateFormat.jm(localizations.localeName);
-    return TimeInputController(localizations, widget.timeController, format, widget.style.textFieldStyle);
+    final format = _hour24
+        ? DateFormat.Hm(localizations.localeName)
+        : (localizations is FDefaultLocalizations ? _default12Hour : DateFormat.jm(localizations.localeName));
+    return TimeInputController(
+      localizations,
+      widget.timeController,
+      format,
+      widget.style.fieldStyles.resolve({widget.size, widget.platformVariant}),
+    );
   }
 
   @override
+  bool clearable(TextEditingValue value) => value.text != inputController.placeholder;
+
+  @override
   @protected
-  FTextFieldStyle get textFieldStyle => widget.style.textFieldStyle;
+  FTextFieldStyle get textFieldStyle => widget.style.fieldStyles.resolve({widget.size, widget.platformVariant});
 
   @override
   @protected

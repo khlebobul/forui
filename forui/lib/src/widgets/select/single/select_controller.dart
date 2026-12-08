@@ -5,22 +5,22 @@ import 'package:forui/forui.dart';
 part 'select_controller.control.dart';
 
 /// The [FSelect]'s controller.
-class FSelectController<T> extends FValueNotifier<T?> {
+class FSelectController<T> extends ValueNotifier<T?> {
   /// True if the items in the select can toggled (unselected). Defaults to false.
   final bool toggleable;
 
   /// Creates a [FSelectController].
-  FSelectController({T? value, this.toggleable = false}) : super(value);
+  new({T? value, this.toggleable = false}) : super(value);
 
   @override
   set value(T? value) => super.value = toggleable && super.value == value ? null : value;
 }
 
-class _ProyController<T> extends FSelectController<T> {
+class _ProxyController<T> extends FSelectController<T> {
   T? _unsynced;
   ValueChanged<T?> _onChange;
 
-  _ProyController({required super.value, required ValueChanged<T?> onChange}) : _unsynced = value, _onChange = onChange;
+  new({required super.value, required this._onChange}) : _unsynced = value;
 
   void _update(T? newValue, ValueChanged<T?> onChange) {
     _onChange = onChange;
@@ -47,20 +47,16 @@ class _ProyController<T> extends FSelectController<T> {
 /// {@macro forui.foundation.doc_templates.control}
 sealed class FSelectControl<T> with Diagnosticable, _$FSelectControlMixin<T> {
   /// Creates a [FSelectControl].
-  const factory FSelectControl.managed({
-    FSelectController<T>? controller,
-    T? initial,
-    bool toggleable,
-    ValueChanged<T?>? onChange,
-  }) = FSelectManagedControl<T>;
+  const factory managed({FSelectController<T>? controller, T? initial, bool toggleable, ValueChanged<T?>? onChange}) =
+      FSelectManagedControl<T>;
 
   /// Creates a [FSelectControl] for controlling select using lifted state.
   ///
   /// The [value] parameter contains the current selected value.
   /// The [onChange] callback is invoked when the user selects an item.
-  const factory FSelectControl.lifted({required T? value, required ValueChanged<T?> onChange}) = _Lifted<T>;
+  const factory lifted({required T? value, required ValueChanged<T?> onChange}) = _Lifted<T>;
 
-  const FSelectControl._();
+  const new _();
 
   (FSelectController<T>, bool) _update(FSelectControl<T> old, FSelectController<T> controller, VoidCallback callback);
 }
@@ -93,7 +89,7 @@ class FSelectManagedControl<T> extends FSelectControl<T> with Diagnosticable, _$
   final ValueChanged<T?>? onChange;
 
   /// Creates a [FSelectControl].
-  const FSelectManagedControl({this.controller, this.initial, this.toggleable, this.onChange})
+  const new({this.controller, this.initial, this.toggleable, this.onChange})
     : assert(
         controller == null || initial == null,
         'Cannot provide both controller and initial. Pass initial value to the controller.',
@@ -115,12 +111,12 @@ class _Lifted<T> extends FSelectControl<T> with _$_LiftedMixin<T> {
   @override
   final ValueChanged<T?> onChange;
 
-  const _Lifted({required this.value, required this.onChange}) : super._();
+  const new({required this.value, required this.onChange}) : super._();
 
   @override
-  FSelectController<T> createController() => _ProyController(value: value, onChange: onChange);
+  FSelectController<T> createController() => _ProxyController(value: value, onChange: onChange);
 
   @override
   void _updateController(FSelectController<T> controller) =>
-      (controller as _ProyController<T>)._update(value, onChange);
+      (controller as _ProxyController<T>)._update(value, onChange);
 }

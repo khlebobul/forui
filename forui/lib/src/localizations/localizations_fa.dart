@@ -13,54 +13,6 @@ class FLocalizationsFa extends FLocalizations {
   FLocalizationsFa([String locale = 'fa']) : super(locale);
 
   @override
-  String fullDate(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMMd(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String year(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.y(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String yearMonth(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMM(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String abbreviatedMonth(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.MMM(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String day(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.d(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String shortDate(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.yMd(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
   String get barrierLabel => 'رویه';
 
   @override
@@ -70,6 +22,60 @@ class FLocalizationsFa extends FLocalizations {
 
   @override
   String get autocompleteNoResults => 'هیچ تطبیقی یافت نشد.';
+
+  @override
+  String autocompleteResults(int count) {
+    return '$count نتیجه موجود است';
+  }
+
+  @override
+  String autocompleteSuggestion(String suggestion) {
+    return 'پیشنهاد: $suggestion';
+  }
+
+  @override
+  String bottomNavigationBarTabSemanticsLabel(int tabIndex, int tabCount) {
+    return 'برگه $tabIndex از $tabCount';
+  }
+
+  @override
+  String get breadcrumbCollapsedSemanticsLabel => 'بیشتر';
+
+  @override
+  String get calendarNextMonthSemanticsLabel => 'ماه بعد';
+
+  @override
+  String get calendarNextYearSemanticsLabel => 'سال بعد';
+
+  @override
+  String get calendarNextYearsSemanticsLabel => 'سال‌های بعد';
+
+  @override
+  String get calendarPreviousMonthSemanticsLabel => 'ماه قبل';
+
+  @override
+  String get calendarPreviousYearSemanticsLabel => 'سال قبل';
+
+  @override
+  String get calendarPreviousYearsSemanticsLabel => 'سال‌های قبل';
+
+  @override
+  String get calendarShowDaysSemanticsHint => 'نمایش روزها';
+
+  @override
+  String get calendarShowMonthPickerSemanticsHint => 'نمایش انتخابگر ماه';
+
+  @override
+  String get calendarShowMonthYearPickerSemanticsHint => 'نمایش انتخابگر ماه و سال';
+
+  @override
+  String get calendarShowYearPickerSemanticsHint => 'نمایش انتخابگر سال';
+
+  @override
+  String get calendarTodaySemanticsLabel => 'امروز';
+
+  @override
+  String get contextMenuSemanticsLabel => 'منوی زمینه';
 
   @override
   String get dateFieldHint => 'انتخاب تاریخ';
@@ -84,7 +90,21 @@ class FLocalizationsFa extends FLocalizations {
   String get shortDateSuffix => '';
 
   @override
+  String get dateTimePickerToday => 'امروز';
+
+  @override
   String get dialogSemanticsLabel => 'کادر گفتگو';
+
+  @override
+  String get headerBackSemanticsLabel => 'برگشت';
+
+  @override
+  String get headerCloseSemanticsLabel => 'بستن';
+
+  @override
+  String paginationPageSemanticsLabel(int page) {
+    return 'صفحه $page';
+  }
 
   @override
   String get paginationPreviousSemanticsLabel => 'Previous';
@@ -102,6 +122,9 @@ class FLocalizationsFa extends FLocalizations {
   String get multiSelectHint => 'انتخاب آیتم‌ها';
 
   @override
+  String get multiSelectTagSemanticsLabel => 'حذف';
+
+  @override
   String get selectHint => 'یک مورد را انتخاب کنید';
 
   @override
@@ -111,6 +134,11 @@ class FLocalizationsFa extends FLocalizations {
   String get selectNoResults => 'No matches found.';
 
   @override
+  String selectResults(int count) {
+    return '$count نتیجه موجود است';
+  }
+
+  @override
   String get selectScrollUpSemanticsLabel => 'پیمایش به بالا';
 
   @override
@@ -118,6 +146,25 @@ class FLocalizationsFa extends FLocalizations {
 
   @override
   String get sheetSemanticsLabel => 'برگ';
+
+  @override
+  String get sliderSwitchThumbsSemanticsHint => 'برای تعویض دستگیره‌ها دو بار ضربه بزنید';
+
+  @override
+  String get sliderSelectMinThumbSemanticsLabel => 'انتخاب دستگیره حداقل';
+
+  @override
+  String get sliderSelectMaxThumbSemanticsLabel => 'انتخاب دستگیره حداکثر';
+
+  @override
+  String sliderMinSemanticsValue(String value) {
+    return 'حداقل، $value';
+  }
+
+  @override
+  String sliderMaxSemanticsValue(String value) {
+    return 'حداکثر، $value';
+  }
 
   @override
   String get textFieldEmailLabel => 'ایمیل';
@@ -148,4 +195,10 @@ class FLocalizationsFa extends FLocalizations {
 
   @override
   String get timeFieldInvalidDateError => 'زمان نامعتبر است.';
+
+  @override
+  String get timePickerHourSemanticsLabel => 'ساعت';
+
+  @override
+  String get timePickerMinuteSemanticsLabel => 'دقیقه';
 }

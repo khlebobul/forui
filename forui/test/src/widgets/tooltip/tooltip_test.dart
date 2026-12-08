@@ -1,11 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:forui/forui.dart';
+
 import '../../test_scaffold.dart';
 
 void main() {
@@ -114,6 +115,62 @@ void main() {
     expect(find.text('tip'), findsNothing);
   });
 
+  testWidgets('wraps long tip text within the viewport', (tester) async {
+    tester.view.physicalSize = const Size(400, 600);
+    tester.view.devicePixelRatio = 1.0;
+    tester.view.padding = FakeViewPadding.zero;
+    addTearDown(tester.view.reset);
+
+    const tip =
+        'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et '
+        'dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex '
+        'ea commodo consequat.';
+
+    final controller = FTooltipController(vsync: tester);
+    addTearDown(controller.dispose);
+
+    await tester.pumpWidget(
+      TestScaffold.app(
+        padded: false,
+        child: FTooltip(
+          control: .managed(controller: controller),
+          tipBuilder: (_, _) => const Text(tip),
+          child: const SizedBox.square(dimension: 20),
+        ),
+      ),
+    );
+
+    unawaited(controller.show());
+    await tester.pumpAndSettle();
+
+    expect(tester.getSize(find.text(tip)).width, lessThanOrEqualTo(400));
+  });
+
+  testWidgets('caps the tip at the style constraints', (tester) async {
+    const tip =
+        'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et '
+        'dolore magna aliqua.';
+
+    final controller = FTooltipController(vsync: tester);
+    addTearDown(controller.dispose);
+
+    await tester.pumpWidget(
+      TestScaffold.app(
+        child: FTooltip(
+          style: const .delta(constraints: BoxConstraints(maxWidth: 150)),
+          control: .managed(controller: controller),
+          tipBuilder: (_, _) => const Text(tip),
+          child: const SizedBox.square(dimension: 20),
+        ),
+      ),
+    );
+
+    unawaited(controller.show());
+    await tester.pumpAndSettle();
+
+    expect(tester.getSize(find.text(tip)).width, lessThanOrEqualTo(150));
+  });
+
   group('long press', () {
     testWidgets('shows tooltip', (tester) async {
       const duration = Duration(milliseconds: 1000);
@@ -121,7 +178,7 @@ void main() {
       await tester.pumpWidget(
         TestScaffold.app(
           child: FTooltip(
-            longPressExitDuration: duration,
+            style: const .delta(longPressExitDuration: duration),
             tipBuilder: (context, _) => const Text('tip'),
             child: FButton(onPress: () {}, child: const Text('button')),
           ),
@@ -144,7 +201,7 @@ void main() {
       await tester.pumpWidget(
         TestScaffold.app(
           child: FTooltip(
-            longPressExitDuration: duration,
+            style: const .delta(longPressExitDuration: duration),
             tipBuilder: (context, _) => const Text('tip'),
             child: FButton(onPress: () {}, child: const Text('button')),
           ),
@@ -196,7 +253,7 @@ void main() {
       await tester.pumpWidget(
         TestScaffold.app(
           child: FTooltip(
-            hoverEnterDuration: const Duration(seconds: 1),
+            style: const .delta(hoverEnterDuration: Duration(seconds: 1)),
             tipBuilder: (context, _) => const Text('tip'),
             child: FButton(onPress: () {}, child: const Text('button')),
           ),
@@ -226,8 +283,7 @@ void main() {
       await tester.pumpWidget(
         TestScaffold.app(
           child: FTooltip(
-            hoverEnterDuration: .zero,
-            hoverExitDuration: const Duration(seconds: 1),
+            style: const .delta(hoverEnterDuration: .zero, hoverExitDuration: Duration(seconds: 1)),
             tipBuilder: (context, _) => const Text('tip'),
             child: FButton(onPress: () {}, child: const Text('button')),
           ),
@@ -292,11 +348,11 @@ void main() {
               child: Padding(
                 padding: const .all(8.0),
                 child: FTappable(
-                  focusedOutlineStyle: FThemes.zinc.light.style.focusedOutlineStyle,
+                  focusedOutlineStyle: FTheme.neutral.light.touch.style.focusedOutlineStyle,
                   onPress: () {},
                   child: Padding(
                     padding: const .all(8.0),
-                    child: FButton.icon(onPress: () {}, child: const Icon(FIcons.pencil)),
+                    child: FButton.icon(onPress: () {}, child: const Icon(FLucideIcons.pencil)),
                   ),
                 ),
               ),
@@ -321,11 +377,11 @@ void main() {
               child: Padding(
                 padding: const .all(8.0),
                 child: FTappable(
-                  focusedOutlineStyle: FThemes.zinc.light.style.focusedOutlineStyle,
+                  focusedOutlineStyle: FTheme.neutral.light.touch.style.focusedOutlineStyle,
                   onPress: () {},
                   child: Padding(
                     padding: const .all(8.0),
-                    child: FButton.icon(onPress: () {}, child: const Icon(FIcons.pencil)),
+                    child: FButton.icon(onPress: () {}, child: const Icon(FLucideIcons.pencil)),
                   ),
                 ),
               ),
@@ -343,6 +399,117 @@ void main() {
       await tester.pumpAndSettle(const Duration(seconds: 5));
 
       expect(find.text('Tooltip'), findsNothing);
+    });
+  });
+
+  group('accessibility', () {
+    testWidgets('tip remains visible when the pointer moves onto it', (tester) async {
+      await tester.pumpWidget(
+        TestScaffold.app(
+          child: FTooltip(
+            tipBuilder: (context, _) => const Text('tip'),
+            child: FButton(onPress: () {}, child: const Text('button')),
+          ),
+        ),
+      );
+
+      final gesture = await tester.createPointerGesture();
+      await tester.pump();
+
+      await gesture.moveTo(tester.getCenter(find.byType(FButton)));
+      await tester.pumpAndSettle(const Duration(seconds: 1));
+
+      expect(find.text('tip'), findsOneWidget);
+
+      // Moving the pointer from the trigger onto the tip must not dismiss it (WCAG 1.4.13 hoverable).
+      await gesture.moveTo(tester.getCenter(find.text('tip')));
+      await tester.pumpAndSettle(const Duration(seconds: 1));
+
+      expect(find.text('tip'), findsOneWidget);
+    });
+
+    testWidgets('escape hides the tip & is consumed', (tester) async {
+      final focus = autoDispose(FocusNode());
+      var escaped = false;
+
+      await tester.pumpWidget(
+        TestScaffold.app(
+          child: CallbackShortcuts(
+            bindings: {const SingleActivator(.escape): () => escaped = true},
+            child: FTooltip(
+              tipBuilder: (_, _) => const Text('tip'),
+              child: FButton(focusNode: focus, onPress: () {}, child: const Text('button')),
+            ),
+          ),
+        ),
+      );
+
+      focus.requestFocus();
+      await tester.pumpAndSettle(const Duration(seconds: 1));
+
+      expect(find.text('tip'), findsOne);
+
+      // Escape must dismiss the tip without moving focus (WCAG 1.4.13 dismissible).
+      await tester.sendKeyEvent(.escape);
+      await tester.pumpAndSettle(const Duration(seconds: 1));
+
+      expect(find.text('tip'), findsNothing);
+      expect(escaped, false);
+    });
+
+    testWidgets('escape is not consumed when the tip is hidden', (tester) async {
+      final focus = autoDispose(FocusNode());
+      var escaped = false;
+
+      await tester.pumpWidget(
+        TestScaffold.app(
+          child: CallbackShortcuts(
+            bindings: {const SingleActivator(.escape): () => escaped = true},
+            child: FTooltip(
+              tipBuilder: (_, _) => const Text('tip'),
+              child: FButton(focusNode: focus, onPress: () {}, child: const Text('button')),
+            ),
+          ),
+        ),
+      );
+
+      focus.requestFocus();
+      await tester.pump();
+
+      expect(find.text('tip'), findsNothing);
+
+      await tester.sendKeyEvent(.escape);
+      await tester.pumpAndSettle(const Duration(seconds: 1));
+
+      expect(escaped, true);
+    });
+
+    testWidgets('escape closes the enclosing popover when the tip is hidden', (tester) async {
+      final controller = autoDispose(FPopoverController(vsync: tester, shown: true));
+      final focus = autoDispose(FocusNode());
+
+      await tester.pumpWidget(
+        TestScaffold.app(
+          child: FPopover(
+            control: .managed(controller: controller),
+            autofocus: false,
+            popoverBuilder: (_, _) => FTooltip(
+              tipBuilder: (_, _) => const Text('tip'),
+              child: FButton(focusNode: focus, onPress: () {}, child: const Text('button')),
+            ),
+            child: const SizedBox.square(dimension: 10),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      focus.requestFocus();
+      await tester.pump();
+
+      await tester.sendKeyEvent(.escape);
+      await tester.pumpAndSettle(const Duration(seconds: 1));
+
+      expect(find.text('button'), findsNothing);
     });
   });
 }

@@ -1,5 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+
+import 'package:forui/forui.dart';
 
 @internal
 extension Control on Never {
@@ -32,10 +36,25 @@ extension Control on Never {
   static const control = '';
 
   /// {@template forui.foundation.doc_templates.managed}
-  /// Subclass `ManagedControl` to create variants with different defaults or behaviors, e.g., `FCalendarControl.date()`
-  /// vs `FCalendarControl.range()`.
+  /// Subclass `ManagedControl` to create variants with different defaults or behaviors, e.g.,
+  /// `FDateSelectionControl.date()` vs `FDateSelectionControl.range()`.
   /// {@endtemplate}
   static const managed = '';
+
+  /// {@template forui.foundation.doc_templates.tickerFuture}
+  /// ## Testing
+  /// To avoid timeouts in widget tests, always wrap the returned `Future` in [unawaited].
+  ///
+  /// ```dart
+  /// testWidgets('shows', (tester) async {
+  ///   await tester.pumpWidget(...);
+  ///
+  ///   unawaited(controller.show());
+  ///   await tester.pumpAndSettle();
+  /// });
+  /// ```
+  /// {@endtemplate}
+  static const tickerFuture = '';
 }
 
 @internal
@@ -72,49 +91,55 @@ extension Focus on Never {
 }
 
 @internal
-extension WidgetStates on Never {
-  /// {@template forui.foundation.doc_templates.WidgetStates.form}
-  ///  Supported states:
-  /// * [WidgetState.disabled]
-  /// * [WidgetState.error]
-  /// {@endtemplate}
-  static const form = '';
-
-  /// {@template forui.foundation.doc_templates.WidgetStates.selectable}
-  ///  Supported states:
-  /// * [WidgetState.focused]
-  /// * [WidgetState.hovered]
-  /// * [WidgetState.pressed]
-  /// * [WidgetState.disabled]
-  /// {@endtemplate}
-  static const selectable = '';
-
-  /// {@template forui.foundation.doc_templates.WidgetStates.tappable}
-  ///  Supported states:
-  /// * [WidgetState.focused]
-  /// * [WidgetState.hovered]
-  /// * [WidgetState.pressed]
-  /// * [WidgetState.disabled]
-  /// {@endtemplate}
-  static const tappable = '';
-}
-
-@internal
 extension Semantics on Never {
   /// {@template forui.foundation.doc_templates.semanticsLabel}
   /// The semantic label used by accessibility frameworks.
   /// {@endtemplate}
   @internal
   static const semanticsLabel = '';
+
+  /// {@template forui.foundation.doc_templates.semanticsTooltip}
+  /// The tooltip announced by accessibility frameworks, in addition to the semantic label. Null if it has no tooltip.
+  ///
+  /// Set this when wrapping this widget in an [FTooltip], as a tooltip cannot annotate its child's semantics node.
+  /// {@endtemplate}
+  @internal
+  static const semanticsTooltip = '';
+}
+
+@internal
+extension TappableGroup on Never {
+  /// {@template forui.foundation.doc_templates.overlay}
+  /// ## Why do tappables inside [OverlayPortal]s sometimes not respond to taps?
+  ///
+  /// Wrap the overlay content in [FTappableGroup.isolate].
+  ///
+  /// This is probably caused by the [OverlayPortal] being wrapped in an [FTappableGroup]. Since an [OverlayPortal]
+  /// reparents inherited widgets, the [FTappable]s are registered with the ancestor [FTappableGroup] which does not hit
+  /// test across rendering layers.
+  ///
+  /// [FPortal]-based widgets handle this automatically.
+  /// {@endtemplate}
+  static const overlay = '';
+}
+
+@internal
+extension FormFieldKey on Never {
+  /// {@template forui.foundation.doc_templates.formFieldKey}
+  /// The key to use for the internal [FormField].
+  ///
+  /// This can be used to obtain the [FormFieldState] using a [GlobalKey] to externally validate or access
+  /// the form field's state.
+  /// {@endtemplate}
+  static const formFieldKey = '';
 }
 
 @internal
 extension Scroll on Never {
-  /// {@template forui.foundation.doc_templates.cacheExtent}
-  /// The scrollable area's cache extent in logical pixels.
+  /// {@template forui.foundation.doc_templates.scrollCacheExtent}
+  /// The scrollable area's cache extent.
   ///
-  /// Items that fall in this cache area are laid out even though they are not (yet) visible on screen. It describes
-  /// how many pixels the cache area extends before the leading edge and after the trailing edge of the viewport.
+  /// Items that fall in this cache area are laid out even though they are not (yet) visible on screen.
   /// {@endtemplate}
-  static const cacheExtent = '';
+  static const scrollCacheExtent = '';
 }

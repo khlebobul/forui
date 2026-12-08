@@ -1,8 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:forui/forui.dart';
+
 import '../../test_scaffold.dart';
 
 const key = Key('key');
@@ -116,7 +118,7 @@ void main() {
           children: [
             FSelectMenuTile(
               key: key,
-              prefix: const Icon(FIcons.calendar),
+              prefix: const Icon(FLucideIcons.calendar),
               label: const Text('Label'),
               description: const Text('Description'),
               title: const Text('Repeat'),
@@ -142,7 +144,7 @@ void main() {
     await tester.pumpWidget(
       TestScaffold.app(
         child: FSelectMenuTile(
-          prefix: const Icon(FIcons.calendar),
+          prefix: const Icon(FLucideIcons.calendar),
           label: const Text('Label'),
           description: const Text('Description'),
           title: const Text('Repeat'),
@@ -171,7 +173,7 @@ void main() {
       TestScaffold.app(
         child: FSelectMenuTile(
           autoHide: false,
-          prefix: const Icon(FIcons.calendar),
+          prefix: const Icon(FLucideIcons.calendar),
           label: const Text('Label'),
           description: const Text('Description'),
           title: const Text('Repeat'),
@@ -197,11 +199,49 @@ void main() {
     expect(find.text('Item 2'), findsOne);
   });
 
+  testWidgets('.delta() style inside FTileGroup inherits group tile style', (tester) async {
+    // https://github.com/duobaseio/forui/issues/984
+    // A no-op .delta() should yield the same inner tile style as .context()
+    // when FSelectMenuTile is nested inside a FTileGroup.
+    await tester.pumpWidget(
+      TestScaffold.app(
+        child: FTileGroup(
+          label: const Text('label'),
+          children: [
+            FSelectMenuTile<int>(
+              title: const Text('title'),
+              menu: const [.tile(title: Text('1'), value: 1)],
+            ),
+          ],
+        ),
+      ),
+    );
+    final contextStyle = tester.widget<FTile>(find.byType(FTile)).style;
+
+    await tester.pumpWidget(
+      TestScaffold.app(
+        child: FTileGroup(
+          label: const Text('label'),
+          children: [
+            FSelectMenuTile<int>(
+              title: const Text('title'),
+              style: const .delta(),
+              menu: const [.tile(title: Text('1'), value: 1)],
+            ),
+          ],
+        ),
+      ),
+    );
+    final deltaStyle = tester.widget<FTile>(find.byType(FTile)).style;
+
+    expect(deltaStyle, contextStyle);
+  });
+
   testWidgets('selecting item in menu closes it', (tester) async {
     await tester.pumpWidget(
       TestScaffold.app(
         child: FSelectMenuTile(
-          prefix: const Icon(FIcons.calendar),
+          prefix: const Icon(FLucideIcons.calendar),
           label: const Text('Label'),
           description: const Text('Description'),
           title: const Text('Repeat'),
@@ -225,5 +265,82 @@ void main() {
 
     expect(find.text('Item 1'), findsNothing);
     expect(find.text('Item 2'), findsNothing);
+  });
+
+  testWidgets('forwards focus to label', (tester) async {
+    bool focused() => tester
+        .widget<FLabel>(find.ancestor(of: find.text('Label'), matching: find.byType(FLabel)))
+        .variants
+        .contains(FFormFieldVariant.focused);
+
+    await tester.pumpWidget(
+      TestScaffold.app(
+        child: FSelectMenuTile<int>(
+          label: const Text('Label'),
+          title: const Text('Title'),
+          menu: const [.tile(title: Text('1'), value: 1)],
+        ),
+      ),
+    );
+    expect(focused(), false);
+
+    await tester.sendKeyEvent(.tab);
+    await tester.pumpAndSettle();
+
+    expect(focused(), true);
+  });
+
+  group('accessibility', () {
+    testWidgets('trigger exposes expanded state that flips when the menu opens', (tester) async {
+      await tester.pumpWidget(
+        TestScaffold.app(
+          child: FSelectMenuTile<int>(
+            title: const Text('Title'),
+            menu: const [.tile(title: Text('1'), value: 1)],
+          ),
+        ),
+      );
+
+      expect(tester.getSemantics(find.text('Title')), isSemantics(hasExpandedState: true, isExpanded: false));
+
+      await tester.tap(find.byType(FSelectMenuTile<int>));
+      await tester.pumpAndSettle();
+
+      expect(tester.getSemantics(find.text('Title')), isSemantics(hasExpandedState: true, isExpanded: true));
+    });
+
+    for (final (name, validator, result) in [
+      ('valid', (Set<int>? _) => null, SemanticsValidationResult.valid),
+      ('invalid', (Set<int>? _) => 'error', SemanticsValidationResult.invalid),
+    ]) {
+      testWidgets('$name validation state is exposed', (tester) async {
+        final semantics = tester.ensureSemantics();
+
+        await tester.pumpWidget(
+          TestScaffold.app(
+            child: FSelectMenuTile<int>(
+              title: const Text('Title'),
+              validator: validator,
+              autovalidateMode: AutovalidateMode.always,
+              menu: const [.tile(title: Text('1'), value: 1)],
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        SemanticsNode? node = tester.getSemantics(find.text('Title'));
+        var found = SemanticsValidationResult.none;
+        while (node != null) {
+          if (node.getSemanticsData().validationResult != SemanticsValidationResult.none) {
+            found = node.getSemanticsData().validationResult;
+            break;
+          }
+          node = node.parent;
+        }
+        expect(found, result);
+
+        semantics.dispose();
+      });
+    }
   });
 }

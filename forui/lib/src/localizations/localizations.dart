@@ -3,9 +3,11 @@
 
 import 'dart:async';
 
+import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:intl/intl.dart' as intl;
 
 import 'localizations_af.dart';
@@ -171,6 +173,7 @@ abstract class FLocalizations {
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
     Locale('af'),
     Locale('am'),
     Locale('ar'),
@@ -187,7 +190,6 @@ abstract class FLocalizations {
     Locale('de'),
     Locale('de', 'CH'),
     Locale('el'),
-    Locale('en'),
     Locale('en', 'AU'),
     Locale('en', 'CA'),
     Locale('en', 'GB'),
@@ -286,42 +288,6 @@ abstract class FLocalizations {
     Locale('zu')
   ];
 
-  /// The full date.
-  ///
-  /// In en, this message translates to:
-  /// **'{date}'**
-  String fullDate(DateTime date);
-
-  /// The year.
-  ///
-  /// In en, this message translates to:
-  /// **'{date}'**
-  String year(DateTime date);
-
-  /// The year and month.
-  ///
-  /// In en, this message translates to:
-  /// **'{date}'**
-  String yearMonth(DateTime date);
-
-  /// The abbreviated month.
-  ///
-  /// In en, this message translates to:
-  /// **'{date}'**
-  String abbreviatedMonth(DateTime date);
-
-  /// The day of the month.
-  ///
-  /// In en, this message translates to:
-  /// **'{date}'**
-  String day(DateTime date);
-
-  /// The short date.
-  ///
-  /// In en, this message translates to:
-  /// **'{date}'**
-  String shortDate(DateTime date);
-
   /// The label for the barrier rendered underneath the content of a bottom sheet (used as the 'modalRouteContentName' of the 'barrierOnTapHint' message).
   ///
   /// In en, this message translates to:
@@ -339,6 +305,102 @@ abstract class FLocalizations {
   /// In en, this message translates to:
   /// **'No matches found.'**
   String get autocompleteNoResults;
+
+  /// Announced to screen readers when autocomplete suggestions appear or their count changes, e.g. '3 results available'.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 result available} other{{count} results available}}'**
+  String autocompleteResults(int count);
+
+  /// The semantic hint announcing the inline autocomplete completion, e.g. 'Suggestion: Apple'.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggestion: {suggestion}'**
+  String autocompleteSuggestion(String suggestion);
+
+  /// The semantic label announcing a bottom navigation bar item's position, e.g. 'Tab 1 of 3'.
+  ///
+  /// In en, this message translates to:
+  /// **'Tab {tabIndex} of {tabCount}'**
+  String bottomNavigationBarTabSemanticsLabel(int tabIndex, int tabCount);
+
+  /// The label for a collapsed breadcrumb item's trigger, which reveals the hidden breadcrumb items.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get breadcrumbCollapsedSemanticsLabel;
+
+  /// The label for the calendar header's next-month navigation button.
+  ///
+  /// In en, this message translates to:
+  /// **'Next month'**
+  String get calendarNextMonthSemanticsLabel;
+
+  /// The label for the calendar header's next-year navigation button.
+  ///
+  /// In en, this message translates to:
+  /// **'Next year'**
+  String get calendarNextYearSemanticsLabel;
+
+  /// The label for the calendar header's next-years navigation button.
+  ///
+  /// In en, this message translates to:
+  /// **'Next years'**
+  String get calendarNextYearsSemanticsLabel;
+
+  /// The label for the calendar header's previous-month navigation button.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous month'**
+  String get calendarPreviousMonthSemanticsLabel;
+
+  /// The label for the calendar header's previous-year navigation button.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous year'**
+  String get calendarPreviousYearSemanticsLabel;
+
+  /// The label for the calendar header's previous-years navigation button.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous years'**
+  String get calendarPreviousYearsSemanticsLabel;
+
+  /// The hint for the calendar header toggle that returns to the day grid.
+  ///
+  /// In en, this message translates to:
+  /// **'Show days'**
+  String get calendarShowDaysSemanticsHint;
+
+  /// The hint for the calendar header toggle that opens the month picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Show month picker'**
+  String get calendarShowMonthPickerSemanticsHint;
+
+  /// The hint for the wheel calendar header toggle that opens the combined month and year picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Show month and year picker'**
+  String get calendarShowMonthYearPickerSemanticsHint;
+
+  /// The hint for the calendar header toggle that opens the year picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Show year picker'**
+  String get calendarShowYearPickerSemanticsHint;
+
+  /// The label appended to a calendar day cell's accessibility label when it is the current day.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get calendarTodaySemanticsLabel;
+
+  /// The semantic label for a context menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Context menu'**
+  String get contextMenuSemanticsLabel;
 
   /// The hint text for the calendar-only date field.
   ///
@@ -364,11 +426,35 @@ abstract class FLocalizations {
   /// **''**
   String get shortDateSuffix;
 
+  /// The label for today's date in the date time picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get dateTimePickerToday;
+
   /// The sheet's label.
   ///
   /// In en, this message translates to:
   /// **'Dialog'**
   String get dialogSemanticsLabel;
+
+  /// The default semantic label for a header's back button.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get headerBackSemanticsLabel;
+
+  /// The default semantic label for a header's close button.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get headerCloseSemanticsLabel;
+
+  /// The label for a page button in a pagination control, e.g. 'Page 5'.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page}'**
+  String paginationPageSemanticsLabel(int page);
 
   /// The label for the previous button in a pagination control.
   ///
@@ -400,6 +486,12 @@ abstract class FLocalizations {
   /// **'Select items'**
   String get multiSelectHint;
 
+  /// The semantics label for a removable tag in a multi-select field, merged with the tag's own label.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get multiSelectTagSemanticsLabel;
+
   /// The hint text for the select field.
   ///
   /// In en, this message translates to:
@@ -418,6 +510,12 @@ abstract class FLocalizations {
   /// **'No matches found.'**
   String get selectNoResults;
 
+  /// Announced to screen readers when search results appear or their count changes, e.g. '3 results available'.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 result available} other{{count} results available}}'**
+  String selectResults(int count);
+
   /// The semantic label for the scroll handle in a select field.
   ///
   /// In en, this message translates to:
@@ -435,6 +533,36 @@ abstract class FLocalizations {
   /// In en, this message translates to:
   /// **'Sheet'**
   String get sheetSemanticsLabel;
+
+  /// The semantic hint for a range slider's track, announcing that double tapping switches the selected thumb.
+  ///
+  /// In en, this message translates to:
+  /// **'Double tap to switch thumbs'**
+  String get sliderSwitchThumbsSemanticsHint;
+
+  /// The label for the custom semantics action that selects a range slider's minimum thumb.
+  ///
+  /// In en, this message translates to:
+  /// **'Select minimum thumb'**
+  String get sliderSelectMinThumbSemanticsLabel;
+
+  /// The label for the custom semantics action that selects a range slider's maximum thumb.
+  ///
+  /// In en, this message translates to:
+  /// **'Select maximum thumb'**
+  String get sliderSelectMaxThumbSemanticsLabel;
+
+  /// The semantic value of a range slider when the minimum thumb is selected, e.g. 'Minimum, 20%'.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum, {value}'**
+  String sliderMinSemanticsValue(String value);
+
+  /// The semantic value of a range slider when the maximum thumb is selected, e.g. 'Maximum, 80%'.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum, {value}'**
+  String sliderMaxSemanticsValue(String value);
 
   /// The email text field's label.
   ///
@@ -475,7 +603,7 @@ abstract class FLocalizations {
   /// The time field's period separator, typically ' '.
   ///
   /// In en, this message translates to:
-  /// **' '**
+  /// **' '**
   String get timeFieldPeriodSeparator;
 
   /// The time field's suffix, typically none.
@@ -495,6 +623,18 @@ abstract class FLocalizations {
   /// In en, this message translates to:
   /// **'Invalid time.'**
   String get timeFieldInvalidDateError;
+
+  /// The semantic label for the hour wheel in a time or date time picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Hour'**
+  String get timePickerHourSemanticsLabel;
+
+  /// The semantic label for the minute wheel in a time or date time picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Minute'**
+  String get timePickerMinuteSemanticsLabel;
 }
 
 class _FLocalizationsDelegate extends LocalizationsDelegate<FLocalizations> {

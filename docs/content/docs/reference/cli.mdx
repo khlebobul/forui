@@ -1,0 +1,132 @@
+---
+title: CLI
+description: Generate themes and styles in your project with Forui's CLI.
+---
+
+import {Callout} from "fumadocs-ui/components/callout";
+
+Forui includes a CLI that generates themes and styles in your project. These themes and styles can be directly modified
+to fit your design needs. No additional installation is required. Neither does the CLI increase your application's
+bundle size.
+
+## Global options
+
+These options are available on every command:
+
+```shell copy
+-h, --help          Print this usage information.
+    --[no-]color    Use terminal colors.
+    --no-input      Disable interactive prompts and assume default values.
+```
+
+## init
+
+Use the `init` command to set up Forui in your project. It creates a `forui.yaml` configuration file, generates a theme,
+and creates a `main.dart` entry point. Run without `--preset` to configure the theme interactively.
+
+```shell copy
+dart run forui init
+```
+
+```shell copy
+Usage: forui init
+-h, --help        Print this usage information.
+-f, --force       Overwrite existing files if they exist.
+-p, --preset      A theme's code.
+-t, --template    The main.dart template to generate. Defaults to "basic".
+                  [basic, router]
+```
+
+## snippet
+
+### create
+
+Use the `snippet create` command to generate a code snippet in your project. The snippets are generated in `lib` by default.
+
+```shell copy
+dart run forui snippet create [snippet...]
+```
+
+```shell copy
+Usage: forui snippet create [snippet...]
+-h, --help      Print this usage information.
+-f, --force     Overwrite existing files if they exist.
+-o, --output    The output directory or file, relative to the project directory.
+                (defaults to "lib")
+```
+
+### ls
+
+Use the `snippet ls` command to list all available snippets.
+
+```shell copy
+dart run forui snippet ls
+```
+
+```shell copy
+Usage: forui snippet ls
+-h, --help    Print this usage information.
+```
+
+## style
+
+### create
+
+Use the `style create` command to generate a style in your project. The styles are generated in `lib/theme/styles` by default.
+
+<Callout type="info">
+    See the [docs](/docs/guides/customizing-widget-styles) on how to use the generated styles.
+</Callout>
+
+```shell copy
+dart run forui style create [style...]
+```
+
+```shell copy
+Usage: forui style create [style...]
+-h, --help      Print this usage information.
+-a, --all       Generate all styles.
+-f, --force     Overwrite existing files if they exist.
+-o, --output    The output directory or file, relative to the project directory.
+                (defaults to "lib/theme/styles")
+```
+
+### ls
+
+Use the `style ls` command to list all available styles.
+
+```shell copy
+dart run forui style ls
+```
+
+```shell copy
+Usage: forui style ls
+-h, --help    Print this usage information.
+```
+
+## theme
+
+### create
+
+Use the `theme create` command to generate a theme in your project. The theme is generated across multiple files in
+`lib/theme/` by default.
+
+Run without `--preset` to configure the theme interactively. You can also design a theme visually in
+[Forui Create](https://create.forui.dev).
+
+<Callout type="info">
+    See the [docs](/docs/guides/customizing-themes) on how to use the generated theme.
+</Callout>
+
+```shell copy
+dart run forui theme create
+```
+
+```shell copy
+Usage: forui theme create
+-h, --help      Print this usage information.
+-f, --force     Overwrite existing files if they exist.
+-p, --preset    A theme's code.
+-o, --output    The output directory or file, relative to the project directory.
+                (defaults to "lib/theme/theme.dart")
+```

@@ -1,10 +1,13 @@
+@Tags(['golden'])
+library;
+
 import 'dart:async';
 
-import 'package:flutter/material.dart';
-
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:forui/forui.dart';
+
 import '../../test_scaffold.dart';
 
 const fruits = [
@@ -32,10 +35,10 @@ void main() {
     testWidgets('default', (tester) async {
       await tester.pumpWidget(
         TestScaffold.blue(
-          child: FAutocomplete(
+          child: FAutocomplete.text(
             key: key,
             style: TestScaffold.blueScreen.autocompleteStyle.copyWith(
-              fieldStyle: (s) => s.copyWith(cursorColor: const Color(0xFF03A9F4)),
+              fieldStyles: .delta([.all(const .delta(cursorColor: Color(0xFF03A9F4)))]),
             ),
             items: fruits,
           ),
@@ -51,10 +54,10 @@ void main() {
     testWidgets('builder', (tester) async {
       await tester.pumpWidget(
         TestScaffold.blue(
-          child: FAutocomplete.builder(
+          child: FAutocomplete.textBuilder(
             key: key,
             style: TestScaffold.blueScreen.autocompleteStyle.copyWith(
-              fieldStyle: (s) => s.copyWith(cursorColor: const Color(0xFF03A9F4)),
+              fieldStyles: .delta([.all(const .delta(cursorColor: Color(0xFF03A9F4)))]),
             ),
             filter: (_) => [],
             contentBuilder: (_, _, _) => [for (int i = 0; i < 10; i++) FAutocompleteItem.item(value: '$i')],
@@ -71,10 +74,10 @@ void main() {
     testWidgets('waiting', (tester) async {
       await tester.pumpWidget(
         TestScaffold.blue(
-          child: FAutocomplete.builder(
+          child: FAutocomplete.textBuilder(
             key: key,
             style: TestScaffold.blueScreen.autocompleteStyle.copyWith(
-              fieldStyle: (s) => s.copyWith(cursorColor: const Color(0xFF03A9F4)),
+              fieldStyles: .delta([.all(const .delta(cursorColor: Color(0xFF03A9F4)))]),
             ),
             filter: (_) async {
               await Future.delayed(const Duration(seconds: 1));
@@ -94,10 +97,10 @@ void main() {
     testWidgets('no completion', (tester) async {
       await tester.pumpWidget(
         TestScaffold.blue(
-          child: FAutocomplete.builder(
+          child: FAutocomplete.textBuilder(
             key: key,
             style: TestScaffold.blueScreen.autocompleteStyle.copyWith(
-              fieldStyle: (s) => s.copyWith(cursorColor: const Color(0xFF03A9F4)),
+              fieldStyles: .delta([.all(const .delta(cursorColor: Color(0xFF03A9F4)))]),
             ),
             filter: (_) => [],
             contentBuilder: (_, _, _) => [],
@@ -117,7 +120,7 @@ void main() {
       await tester.pumpWidget(
         TestScaffold.app(
           theme: theme.data,
-          child: FAutocomplete(
+          child: FAutocomplete.text(
             key: key,
             label: const Text('Fruits'),
             description: const Text('Select your favorite fruits'),
@@ -137,7 +140,7 @@ void main() {
       await tester.pumpWidget(
         TestScaffold.app(
           theme: theme.data,
-          child: FAutocomplete(
+          child: FAutocomplete.text(
             key: key,
             control: const .managed(initial: TextEditingValue(text: 'Zebra')),
             items: fruits,
@@ -157,7 +160,7 @@ void main() {
       await tester.pumpWidget(
         TestScaffold.app(
           theme: theme.data,
-          child: FAutocomplete(
+          child: FAutocomplete.text(
             key: key,
             control: const .managed(initial: TextEditingValue(text: 'App')),
             items: fruits,
@@ -181,7 +184,7 @@ void main() {
         TestScaffold.app(
           theme: theme.data,
           alignment: Alignment.topCenter,
-          child: FAutocomplete(key: key, items: fruits),
+          child: FAutocomplete.text(key: key, items: fruits),
         ),
       );
 
@@ -202,7 +205,7 @@ void main() {
         TestScaffold.app(
           theme: theme.data,
           alignment: Alignment.topCenter,
-          child: FAutocomplete(key: key, items: fruits, autoHide: false),
+          child: FAutocomplete.text(key: key, items: fruits, autoHide: false),
         ),
       );
 
@@ -226,7 +229,7 @@ void main() {
         TestScaffold.app(
           theme: theme.data,
           alignment: Alignment.topCenter,
-          child: FAutocomplete(
+          child: FAutocomplete.text(
             key: key,
             items: fruits,
             enabled: false,
@@ -247,7 +250,7 @@ void main() {
         TestScaffold.app(
           theme: theme.data,
           alignment: Alignment.topCenter,
-          child: FAutocomplete(
+          child: FAutocomplete.text(
             key: key,
             label: const Text('Fruits'),
             description: const Text('Select your favorite fruits'),
@@ -272,7 +275,7 @@ void main() {
     await tester.pumpWidget(
       TestScaffold.app(
         alignment: Alignment.topCenter,
-        child: FAutocomplete(key: key, hint: 'Type to search', items: fruits),
+        child: FAutocomplete.text(key: key, hint: 'Type to search', items: fruits),
       ),
     );
 
@@ -286,7 +289,7 @@ void main() {
     await tester.pumpWidget(
       TestScaffold.app(
         alignment: Alignment.topCenter,
-        child: FAutocomplete(
+        child: FAutocomplete.text(
           key: key,
           hint: 'Type to search',
           control: const .managed(initial: TextEditingValue(text: 'App')),
@@ -308,7 +311,7 @@ void main() {
     await tester.pumpWidget(
       TestScaffold.app(
         alignment: Alignment.topCenter,
-        child: FAutocomplete(
+        child: FAutocomplete.text(
           key: key,
           control: const .managed(initial: TextEditingValue(text: 'B')),
           items: fruits,
@@ -330,7 +333,7 @@ void main() {
     await tester.pumpWidget(
       TestScaffold.app(
         alignment: Alignment.topCenter,
-        child: FAutocomplete(key: key, focusNode: focus, items: fruits),
+        child: FAutocomplete.text(key: key, focusNode: focus, retainFocus: true, items: fruits),
       ),
     );
 
@@ -353,7 +356,7 @@ void main() {
     await tester.pumpWidget(
       TestScaffold.app(
         alignment: Alignment.topCenter,
-        child: FAutocomplete(key: key, focusNode: focus, items: fruits),
+        child: FAutocomplete.text(key: key, focusNode: focus, retainFocus: true, items: fruits),
       ),
     );
 
@@ -369,5 +372,34 @@ void main() {
     await tester.pumpAndSettle();
 
     await expectLater(find.byType(TestScaffold), matchesGoldenFile('autocomplete/select-move-selection.png'));
+  });
+
+  testWidgets('popover builder', (tester) async {
+    await tester.pumpWidget(
+      TestScaffold.app(
+        alignment: .topCenter,
+        child: FAutocomplete.text(
+          key: key,
+          items: fruits,
+          popoverBuilder: (context, _, _, content) => SingleChildScrollView(
+            child: Column(
+              mainAxisSize: .min,
+              children: [
+                const Padding(padding: .all(8), child: Text('Before')),
+                const Divider(),
+                content,
+                const Divider(),
+                const Padding(padding: .all(8), child: Text('After')),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byKey(key));
+    await tester.pumpAndSettle();
+
+    await expectLater(find.byType(TestScaffold), matchesGoldenFile('autocomplete/popover-builder.png'));
   });
 }

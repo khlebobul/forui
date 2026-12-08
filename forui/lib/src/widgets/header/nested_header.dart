@@ -6,11 +6,11 @@ part of 'header.dart';
 /// It is typically used on pages that are not at the root of the navigation stack.
 ///
 /// See:
-/// * https://forui.dev/docs/navigation/header for working examples.
+/// * https://forui.dev/docs/widgets/navigation/header for working examples.
 /// * [FHeaderStyle] for customizing a header's appearance.
 class _FNestedHeader extends FHeader {
   /// The style.
-  final FHeaderStyle Function(FHeaderStyle style)? style;
+  final FHeaderStyleDelta style;
 
   /// The actions, aligned to the left in LTR locales. Defaults to an empty list.
   ///
@@ -26,8 +26,8 @@ class _FNestedHeader extends FHeader {
   final AlignmentGeometry titleAlignment;
 
   /// Creates a [_FNestedHeader].
-  const _FNestedHeader({
-    this.style,
+  const new({
+    this.style = const .context(),
     this.prefixes = const [],
     this.suffixes = const [],
     this.titleAlignment = .center,
@@ -37,8 +37,19 @@ class _FNestedHeader extends FHeader {
 
   @override
   Widget build(BuildContext context) {
-    final style = this.style?.call(context.theme.headerStyles.nestedStyle) ?? context.theme.headerStyles.nestedStyle;
+    final style = this.style(context.theme.headerStyles.resolve({context.platformVariant, FHeaderVariant.nested}));
     final alignment = titleAlignment.resolve(Directionality.maybeOf(context) ?? .ltr);
+    final slidable = style.slidableActions.resolve({context.platformVariant});
+
+    Widget prefixes = Row(mainAxisSize: .min, spacing: style.actionSpacing, children: this.prefixes);
+    if (slidable) {
+      prefixes = FTappableGroup(child: prefixes);
+    }
+
+    Widget suffixes = Row(mainAxisSize: .min, spacing: style.actionSpacing, children: this.suffixes);
+    if (slidable) {
+      suffixes = FTappableGroup(child: suffixes);
+    }
 
     Widget header = SafeArea(
       bottom: false,
@@ -46,28 +57,31 @@ class _FNestedHeader extends FHeader {
         header: true,
         child: DecoratedBox(
           decoration: style.decoration,
-          child: Padding(
-            padding: style.padding,
-            child: FHeaderData(
-              actionStyle: style.actionStyle,
-              child: _NestedHeader(
-                alignment: alignment,
-                prefixes: Row(mainAxisSize: .min, spacing: style.actionSpacing, children: prefixes),
-                title: Padding(
-                  padding: const .symmetric(horizontal: 10.0),
-                  child: DefaultTextStyle.merge(
-                    overflow: .ellipsis,
-                    maxLines: 1,
-                    softWrap: false,
-                    style: style.titleTextStyle,
-                    textHeightBehavior: const TextHeightBehavior(
-                      applyHeightToFirstAscent: false,
-                      applyHeightToLastDescent: false,
+          child: ConstrainedBox(
+            constraints: style.constraints,
+            child: Padding(
+              padding: style.padding,
+              child: FHeaderData(
+                actionStyle: style.actionStyle,
+                child: _NestedHeader(
+                  alignment: alignment,
+                  prefixes: prefixes,
+                  title: Padding(
+                    padding: const .symmetric(horizontal: 10.0),
+                    child: DefaultTextStyle.merge(
+                      overflow: .ellipsis,
+                      maxLines: 1,
+                      softWrap: false,
+                      style: style.titleTextStyle,
+                      textHeightBehavior: const TextHeightBehavior(
+                        applyHeightToFirstAscent: false,
+                        applyHeightToLastDescent: false,
+                      ),
+                      child: title,
                     ),
-                    child: title,
                   ),
+                  suffixes: suffixes,
                 ),
-                suffixes: Row(mainAxisSize: .min, spacing: style.actionSpacing, children: suffixes),
               ),
             ),
           ),
@@ -103,7 +117,7 @@ class _FNestedHeader extends FHeader {
 class _NestedHeader extends MultiChildRenderObjectWidget {
   final Alignment alignment;
 
-  _NestedHeader({required this.alignment, required Widget prefixes, required Widget title, required Widget suffixes})
+  new({required this.alignment, required Widget prefixes, required Widget title, required Widget suffixes})
     : super(children: [prefixes, title, suffixes]);
 
   @override
@@ -127,9 +141,7 @@ class _RenderNestedHeader extends RenderBox
   Alignment _alignment;
   TextDirection _direction;
 
-  _RenderNestedHeader({required Alignment alignment, required TextDirection textDirection})
-    : _alignment = alignment,
-      _direction = textDirection;
+  new({required this._alignment, required TextDirection textDirection}) : _direction = textDirection;
 
   @override
   void setupParentData(RenderBox child) => child.parentData = DefaultData();
@@ -145,18 +157,24 @@ class _RenderNestedHeader extends RenderBox
     final title = childAfter(prefixes)!;
     final suffixes = childAfter(title)!;
 
+    // Loosen the width so the children shrink-wrap instead of filling a tight-width parent (e.g. a ListView).
+    final loosened = constraints.copyWith(minWidth: 0);
+
     // We prioritize the prefixes and suffixes since they are interactive.
-    prefixes.layout(constraints, parentUsesSize: true);
-    suffixes.layout(constraints, parentUsesSize: true);
+    prefixes.layout(loosened, parentUsesSize: true);
+    suffixes.layout(loosened, parentUsesSize: true);
     title.layout(
-      constraints.copyWith(maxWidth: constraints.maxWidth - prefixes.size.width - suffixes.size.width),
+      loosened.copyWith(
+        minHeight: 0,
+        maxWidth: max(constraints.maxWidth - prefixes.size.width - suffixes.size.width, 0),
+      ),
       parentUsesSize: true,
     );
 
     final height = [title.size.height, prefixes.size.height, suffixes.size.height].reduce(max);
     size = constraints.constrain(Size(constraints.maxWidth, height));
 
-    final (left, right) = _direction == TextDirection.ltr ? (prefixes, suffixes) : (suffixes, prefixes);
+    final (left, right) = _direction == .ltr ? (prefixes, suffixes) : (suffixes, prefixes);
     left.data.offset = Offset(0, (size.height - left.size.height) / 2);
     right.data.offset = Offset(size.width - right.size.width, (size.height - right.size.height) / 2);
 

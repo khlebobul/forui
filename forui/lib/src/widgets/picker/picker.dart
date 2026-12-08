@@ -10,14 +10,14 @@ import 'package:forui/src/widgets/picker/picker_controller.dart';
 /// A generic picker that allows an item to be selected. It is composed of one or more [FPickerWheel]s, optionally,
 /// with separators between those wheels.
 ///
-/// Recommended for touch devices.
+/// Recommended for touch devices. Prefer [FSelect] on desktop.
 ///
 /// The picker supports arrow key navigation:
 /// * Up/Down arrows: Increment/decrement selected value
 /// * Left/Right arrows: Move between wheels
 ///
 /// See:
-/// * https://forui.dev/docs/form/picker for working examples.
+/// * https://forui.dev/docs/widgets/form/picker for working examples.
 /// * [FPickerController] for controlling a picker.
 /// * [FPickerWheel] for customizing a picker's individual wheel.
 /// * [FPickerStyle] for customizing a picker's appearance.
@@ -29,13 +29,23 @@ class FPicker extends StatefulWidget {
 
   /// The style.
   ///
+  /// To modify the current style:
+  /// ```dart
+  /// style: .delta(...)
+  /// ```
+  ///
+  /// To replace the style:
+  /// ```dart
+  /// style: FPickerStyle(...)
+  /// ```
+  ///
   /// ## CLI
   /// To generate and customize this style:
   ///
   /// ```shell
   /// dart run forui style create picker
   /// ```
-  final FPickerStyle Function(FPickerStyle style)? style;
+  final FPickerStyleDelta style;
 
   /// The individual wheels and separators.
   ///
@@ -44,8 +54,20 @@ class FPicker extends StatefulWidget {
   /// separator and cause undefined behavior.
   final List<Widget> children;
 
+  /// The label used in debug messages. Defaults to `FPicker`.
+  ///
+  /// This is typically only ever used when creating a custom picker that composes [FPicker]. Most users will never
+  /// need to change this.
+  final String debugLabel;
+
   /// Creates a [FPicker] with several wheels, and optionally, separators.
-  const FPicker({required this.children, this.control = const .managed(), this.style, super.key});
+  const new({
+    required this.children,
+    this.control = const .managed(),
+    this.style = const .context(),
+    this.debugLabel = 'FPicker',
+    super.key,
+  });
 
   @override
   State<FPicker> createState() => _FPickerState();
@@ -55,7 +77,8 @@ class FPicker extends StatefulWidget {
     super.debugFillProperties(properties);
     properties
       ..add(DiagnosticsProperty('control', control))
-      ..add(DiagnosticsProperty('style', style));
+      ..add(DiagnosticsProperty('style', style))
+      ..add(DiagnosticsProperty('debugType', debugLabel));
   }
 }
 
@@ -72,12 +95,21 @@ class _FPickerState extends State<FPicker> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _updateMotion();
+  }
+
+  @override
   void didUpdateWidget(covariant FPicker old) {
     super.didUpdateWidget(old);
     _controller = widget.control
         .update(old.control, _controller, _handleChange, widget.children.whereType<FPickerWheel>().length)
         .$1;
+    _updateMotion();
   }
+
+  void _updateMotion() => _controller.reduceMotion = context.accessibility.motion != .all;
 
   @override
   void dispose() {
@@ -93,18 +125,15 @@ class _FPickerState extends State<FPicker> {
 
   @override
   Widget build(BuildContext context) {
-    final style = widget.style?.call(context.theme.pickerStyle) ?? context.theme.pickerStyle;
+    final style = widget.style(context.theme.pickerStyle);
     final selectionExtent =
         FPickerWheel.estimateExtent(style, context) * style.magnification + style.selectionHeightAdjustment;
 
     var wheelIndex = 0;
-    return Stack(
+    Widget picker = Stack(
       alignment: .center,
       children: [
-        Container(
-          height: selectionExtent,
-          decoration: BoxDecoration(color: style.selectionColor, borderRadius: style.selectionBorderRadius),
-        ),
+        Container(height: selectionExtent, decoration: style.selectionDecoration),
         // Syncs the controller's value with the wheel's scroll controller when the widget is updated.
         NotificationListener<ScrollMetricsNotification>(
           onNotification: (_) {
@@ -151,6 +180,12 @@ class _FPickerState extends State<FPicker> {
         ),
       ],
     );
+
+    if (kDebugMode) {
+      picker = FiniteConstraintsValidator(type: widget.debugLabel, child: picker);
+    }
+
+    return picker;
   }
 }
 
@@ -164,7 +199,7 @@ class PickerData extends InheritedWidget {
   final FixedExtentScrollController controller;
   final FPickerStyle style;
 
-  const PickerData({required this.controller, required this.style, required super.child, super.key});
+  const new({required this.controller, required this.style, required super.child, super.key});
 
   @override
   bool updateShouldNotify(PickerData old) => controller != old.controller || style != old.style;

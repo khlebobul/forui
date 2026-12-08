@@ -13,54 +13,6 @@ class FLocalizationsKa extends FLocalizations {
   FLocalizationsKa([String locale = 'ka']) : super(locale);
 
   @override
-  String fullDate(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMMd(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String year(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.y(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String yearMonth(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMM(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String abbreviatedMonth(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.MMM(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String day(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.d(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String shortDate(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.yMd(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
   String get barrierLabel => 'სკრიმი';
 
   @override
@@ -70,6 +22,60 @@ class FLocalizationsKa extends FLocalizations {
 
   @override
   String get autocompleteNoResults => 'შესაბამისობები ვერ იქნა ნაპოვნი.';
+
+  @override
+  String autocompleteResults(int count) {
+    return '$count შედეგი ხელმისაწვდომია';
+  }
+
+  @override
+  String autocompleteSuggestion(String suggestion) {
+    return 'შემოთავაზება: $suggestion';
+  }
+
+  @override
+  String bottomNavigationBarTabSemanticsLabel(int tabIndex, int tabCount) {
+    return 'ჩანართი $tabIndex $tabCount-დან';
+  }
+
+  @override
+  String get breadcrumbCollapsedSemanticsLabel => 'მეტი';
+
+  @override
+  String get calendarNextMonthSemanticsLabel => 'შემდეგი თვე';
+
+  @override
+  String get calendarNextYearSemanticsLabel => 'შემდეგი წელი';
+
+  @override
+  String get calendarNextYearsSemanticsLabel => 'შემდეგი წლები';
+
+  @override
+  String get calendarPreviousMonthSemanticsLabel => 'წინა თვე';
+
+  @override
+  String get calendarPreviousYearSemanticsLabel => 'წინა წელი';
+
+  @override
+  String get calendarPreviousYearsSemanticsLabel => 'წინა წლები';
+
+  @override
+  String get calendarShowDaysSemanticsHint => 'დღეების ჩვენება';
+
+  @override
+  String get calendarShowMonthPickerSemanticsHint => 'თვის ამომრჩევის ჩვენება';
+
+  @override
+  String get calendarShowMonthYearPickerSemanticsHint => 'თვისა და წლის ამომრჩევის ჩვენება';
+
+  @override
+  String get calendarShowYearPickerSemanticsHint => 'წლის ამომრჩევის ჩვენება';
+
+  @override
+  String get calendarTodaySemanticsLabel => 'დღეს';
+
+  @override
+  String get contextMenuSemanticsLabel => 'კონტექსტური მენიუ';
 
   @override
   String get dateFieldHint => 'აირჩიეთ თარიღი';
@@ -84,7 +90,21 @@ class FLocalizationsKa extends FLocalizations {
   String get shortDateSuffix => '';
 
   @override
+  String get dateTimePickerToday => 'დღეს';
+
+  @override
   String get dialogSemanticsLabel => 'დიალოგი';
+
+  @override
+  String get headerBackSemanticsLabel => 'უკან';
+
+  @override
+  String get headerCloseSemanticsLabel => 'დახურვა';
+
+  @override
+  String paginationPageSemanticsLabel(int page) {
+    return 'გვერდი $page';
+  }
 
   @override
   String get paginationPreviousSemanticsLabel => 'Previous';
@@ -102,6 +122,9 @@ class FLocalizationsKa extends FLocalizations {
   String get multiSelectHint => 'ელემენტების არჩევა';
 
   @override
+  String get multiSelectTagSemanticsLabel => 'ამოშლა';
+
+  @override
   String get selectHint => 'აირჩიეთ ელემენტი';
 
   @override
@@ -111,6 +134,11 @@ class FLocalizationsKa extends FLocalizations {
   String get selectNoResults => 'No matches found.';
 
   @override
+  String selectResults(int count) {
+    return '$count შედეგი ხელმისაწვდომია';
+  }
+
+  @override
   String get selectScrollUpSemanticsLabel => 'ზემოთ გადაადგილება';
 
   @override
@@ -118,6 +146,25 @@ class FLocalizationsKa extends FLocalizations {
 
   @override
   String get sheetSemanticsLabel => 'ფურცელი';
+
+  @override
+  String get sliderSwitchThumbsSemanticsHint => 'ორჯერ შეეხეთ სახელურების გადასართავად';
+
+  @override
+  String get sliderSelectMinThumbSemanticsLabel => 'მინიმალური სახელურის არჩევა';
+
+  @override
+  String get sliderSelectMaxThumbSemanticsLabel => 'მაქსიმალური სახელურის არჩევა';
+
+  @override
+  String sliderMinSemanticsValue(String value) {
+    return 'მინიმუმი, $value';
+  }
+
+  @override
+  String sliderMaxSemanticsValue(String value) {
+    return 'მაქსიმუმი, $value';
+  }
 
   @override
   String get textFieldEmailLabel => 'ელფოსტა';
@@ -148,4 +195,10 @@ class FLocalizationsKa extends FLocalizations {
 
   @override
   String get timeFieldInvalidDateError => 'არასწორი დრო.';
+
+  @override
+  String get timePickerHourSemanticsLabel => 'საათი';
+
+  @override
+  String get timePickerMinuteSemanticsLabel => 'წუთი';
 }

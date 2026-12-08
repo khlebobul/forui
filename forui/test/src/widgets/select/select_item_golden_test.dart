@@ -1,9 +1,13 @@
-import 'package:flutter/cupertino.dart';
+@Tags(['golden'])
+library;
+
 import 'package:flutter/foundation.dart';
 
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:forui/forui.dart';
+
 import '../../test_scaffold.dart';
 
 const letters = {
@@ -123,7 +127,7 @@ void main() {
               children: [
                 .item(
                   value: 'v',
-                  prefix: const Icon(FIcons.circle),
+                  prefix: const Icon(FLucideIcons.circle),
                   title: const Text('Title'),
                   subtitle: const Text('subtitle'),
                 ),
@@ -258,7 +262,7 @@ void main() {
             child: FSelect<String>.rich(
               key: key,
               format: (s) => s,
-              children: [.raw(value: 'v', prefix: const Icon(FIcons.circle), child: const Text('Title'))],
+              children: [.raw(value: 'v', prefix: const Icon(FLucideIcons.circle), child: const Text('Title'))],
             ),
           ),
         );
@@ -270,4 +274,24 @@ void main() {
       });
     });
   }
+
+  testWidgets('desktop hovered', (tester) async {
+    await tester.pumpWidget(
+      TestScaffold.app(
+        theme: FTheme.neutral.light.desktop,
+        alignment: .topCenter,
+        child: FSelect<String>(items: const {'A': 'A', 'B': 'B'}, key: key),
+      ),
+    );
+
+    await tester.tap(find.byKey(key));
+    await tester.pumpAndSettle();
+
+    final gesture = await tester.createPointerGesture();
+
+    await gesture.moveTo(tester.getCenter(find.text('A')));
+    await tester.pump();
+
+    await expectLater(find.byType(TestScaffold), matchesGoldenFile('select/desktop/item/hover.png'));
+  });
 }

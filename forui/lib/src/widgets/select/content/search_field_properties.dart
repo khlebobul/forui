@@ -1,23 +1,23 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:forui/forui.dart';
 
 /// The search field's properties.
 class FSelectSearchFieldProperties with Diagnosticable {
   /// The search field's default prefix builder that displays a search icon.
-  static Widget defaultIconBuilder(BuildContext _, FSelectSearchStyle style, Set<WidgetState> states) => Padding(
-    padding: const .directional(start: 10.0, end: 4.0),
-    child: IconTheme(data: style.iconStyle, child: const Icon(FIcons.search)),
-  );
-
-  static bool _clearable(TextEditingValue _) => false;
+  static Widget defaultIconBuilder(BuildContext context, FTextFieldStyle style, Set<FTextFieldVariant> variants) =>
+      FTextField.prefixIconBuilder(context, style, variants, context.theme.icons.search(context));
 
   /// The search field's control.
   final FTextFieldControl control;
+
+  /// The search field's size. Defaults to [FTextFieldSizeVariant.md].
+  final FTextFieldSizeVariant size;
 
   /// {@macro forui.text_field.hint}
   final String? hint;
@@ -43,8 +43,12 @@ class FSelectSearchFieldProperties with Diagnosticable {
   /// {@macro forui.text_field.textDirection}
   final TextDirection? textDirection;
 
-  /// {@macro forui.text_field.autofocus}
-  final bool autofocus;
+  /// Whether this text field should focus itself if nothing else is already focused. Defaults to true on desktop and
+  /// false on touch devices.
+  ///
+  /// If true, the keyboard will open as soon as this text field obtains focus. Otherwise, the keyboard is only shown
+  /// after the user taps the text field.
+  final bool? autofocus;
 
   /// {@macro forui.text_field.autocorrect}
   final bool autocorrect;
@@ -169,16 +173,20 @@ class FSelectSearchFieldProperties with Diagnosticable {
   final SpellCheckConfiguration? spellCheckConfiguration;
 
   /// The prefix builder. Defaults to a search icon.
-  final FFieldIconBuilder<FSelectSearchStyle>? prefixBuilder;
+  final FFieldIconBuilder<FTextFieldStyle>? prefixBuilder;
 
   /// {@macro forui.text_field.suffixBuilder}
-  final FFieldIconBuilder<FSelectSearchStyle>? suffixBuilder;
+  final FFieldIconBuilder<FTextFieldStyle>? suffixBuilder;
 
   /// {@macro forui.text_field.clearable}
   final bool Function(TextEditingValue value) clearable;
 
+  /// {@macro forui.text_field.clearIconBuilder}
+  final FFieldClearIconBuilder<FTextFieldStyle> clearIconBuilder;
+
   /// Creates a [FSelectSearchFieldProperties].
-  const FSelectSearchFieldProperties({
+  const new({
+    this.size = FTextFieldSizeVariant.md,
     this.control = const .managed(),
     this.hint,
     this.magnifierConfiguration,
@@ -188,7 +196,7 @@ class FSelectSearchFieldProperties with Diagnosticable {
     this.textAlign = .start,
     this.textAlignVertical,
     this.textDirection,
-    this.autofocus = false,
+    this.autofocus,
     this.autocorrect = true,
     this.smartDashesType,
     this.smartQuotesType,
@@ -223,7 +231,8 @@ class FSelectSearchFieldProperties with Diagnosticable {
     this.spellCheckConfiguration,
     this.prefixBuilder = defaultIconBuilder,
     this.suffixBuilder,
-    this.clearable = _clearable,
+    this.clearable = FTextField.defaultClearable,
+    this.clearIconBuilder = FTextField.defaultClearIconBuilder,
   });
 
   @override
@@ -231,6 +240,7 @@ class FSelectSearchFieldProperties with Diagnosticable {
     super.debugFillProperties(properties);
     properties
       ..add(DiagnosticsProperty('control', control))
+      ..add(DiagnosticsProperty('size', size))
       ..add(StringProperty('hint', hint))
       ..add(DiagnosticsProperty('magnifierConfiguration', magnifierConfiguration))
       ..add(DiagnosticsProperty('keyboardType', keyboardType))
@@ -284,6 +294,7 @@ class FSelectSearchFieldProperties with Diagnosticable {
       ..add(DiagnosticsProperty('spellCheckConfiguration', spellCheckConfiguration))
       ..add(ObjectFlagProperty.has('prefixBuilder', prefixBuilder))
       ..add(ObjectFlagProperty.has('suffixBuilder', suffixBuilder))
-      ..add(ObjectFlagProperty.has('clearable', clearable));
+      ..add(ObjectFlagProperty.has('clearable', clearable))
+      ..add(ObjectFlagProperty.has('clearIconBuilder', clearIconBuilder));
   }
 }

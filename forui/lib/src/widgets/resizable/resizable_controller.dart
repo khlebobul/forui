@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import 'package:collection/collection.dart';
+import 'package:meta/meta.dart';
 import 'package:sugar/collection_aggregate.dart';
 
 import 'package:forui/forui.dart';
@@ -19,20 +20,19 @@ abstract interface class FResizableController extends FChangeNotifier {
   /// Modifying the regions outside of [update] and [end] will result in undefined behavior.
   final List<FResizableRegionData> regions = [];
 
-  /// The minimum velocity, inclusive, of a drag gesture for haptic feedback to be performed on collision between two
-  /// regions, defaults to 6.5.
+  /// The minimum absolute per-frame delta, in pixels, required for haptic feedback to fire on a collision between
+  /// neighbouring regions.
   ///
-  /// Setting it to `null` disables haptic feedback while setting it to 0 will cause haptic feedback to always be
-  /// performed.
+  /// Defaults to `6.5`. Setting it to `0` fires on every collision regardless of speed.
   ///
   /// ## Contract
-  /// [_hapticFeedbackVelocity] should be a positive, finite number. It will otherwise
-  /// result in undefined behavior.
-  final double _hapticFeedbackVelocity = 6.5; // ignore: unused_field, TODO: haptic feedback
+  /// Should be a non-negative finite number.
+  final double hapticFeedbackVelocity;
 
   bool _haptic = false;
 
-  FResizableController._();
+  new _({this.hapticFeedbackVelocity = 6.5})
+    : assert(0 <= hapticFeedbackVelocity, 'hapticFeedbackVelocity ($hapticFeedbackVelocity) must be >= 0');
 
   /// Creates a [FResizableController].
   ///
@@ -41,10 +41,11 @@ abstract interface class FResizableController extends FChangeNotifier {
   ///
   /// [onResizeEnd] is called after a resizable region and its neighbours have been resized.
   ///
-  /// See https://forui.dev/docs/layout/resizable#no-cascading for a working example.
-  factory FResizableController({
+  /// See https://forui.dev/docs/widgets/layout/resizable#no-cascading for a working example.
+  factory({
     void Function(List<FResizableRegionData> resized)? onResizeUpdate,
     void Function(List<FResizableRegionData> resized)? onResizeEnd,
+    double hapticFeedbackVelocity,
   }) = _ResizableController;
 
   /// Creates a [FResizableController] that cascades shrinking of a region below its minimum extent to its neighbours.
@@ -54,15 +55,20 @@ abstract interface class FResizableController extends FChangeNotifier {
   ///
   /// [onResizeEnd] is called after a resizable region and its neighbours have been resized.
   ///
-  /// See https://forui.dev/docs/layout/resizable for a working example.
-  factory FResizableController.cascade({
+  /// See https://forui.dev/docs/widgets/layout/resizable for a working example.
+  factory cascade({
     void Function(List<FResizableRegionData> resized)? onResizeUpdate,
     void Function(UnmodifiableListView<FResizableRegionData> all)? onResizeEnd,
+    double hapticFeedbackVelocity,
   }) = _CascadeController;
 
   /// Updates the regions at the given indexes in addition to their neighbours. Returns true if haptic feedback should
   /// be performed.
   bool update(int left, int right, double delta);
+
+  /// Returns the regions resized by [delta].
+  @useResult
+  List<FResizableRegionData> resize(int left, int right, double delta);
 
   /// Notifies the region at the indexes that they and their neighbours have been resized.
   void end(int left, int right);
@@ -73,33 +79,24 @@ final class _ResizableController extends FResizableController {
   final void Function(List<FResizableRegionData> resized)? onResizeUpdate;
   final void Function(List<FResizableRegionData> resized)? onResizeEnd;
 
-  _ResizableController({this.onResizeUpdate, this.onResizeEnd}) : super._();
+  new({this.onResizeUpdate, this.onResizeEnd, super.hapticFeedbackVelocity = 6.5}) : super._();
 
   @override
   bool update(int left, int right, double delta) {
-    final (shrink, expand, lhs) = switch (delta) {
-      < 0 => (regions[left], regions[right], false),
-      _ => (regions[right], regions[left], true),
-    };
-
-    // We always want to resize the shrunken region first. This allows us to remove any overlaps caused by shrinking a
-    // region beyond the minimum size.
-    final (shrunk, translated) = shrink.update(delta, lhs: lhs);
-    if (shrink.offset != shrunk.offset) {
-      final (expanded, _) = expand.update(translated, lhs: !lhs);
-      regions[shrunk.index] = shrunk;
-      regions[expanded.index] = expanded;
+    final resized = resize(left, right, delta);
+    if (resized.isNotEmpty) {
+      for (final region in resized) {
+        regions[region.index] = region;
+      }
 
       assert(
-        regions.sum((r) => r.extent.current, initial: 0.0) == regions[0].extent.total,
+        regions.sum((r) => r.extent.current, initial: 0.0).around(regions[0].extent.total),
         'Current total extent: ${regions.sum((r) => r.extent.current, initial: 0.0)} != initial total extent: '
         '${regions[0].extent.total}. This is likely a bug in Forui. Please file a bug report: '
         'https://github.com/duobaseio/forui/issues/new?template=bug_report.md',
       );
 
-      if (onResizeUpdate case final onResizeUpdate?) {
-        onResizeUpdate([shrunk, expanded]);
-      }
+      onResizeUpdate?.call(resized);
       _haptic = true;
       notifyListeners();
 
@@ -108,10 +105,28 @@ final class _ResizableController extends FResizableController {
 
     if (_haptic) {
       _haptic = false;
-      return true;
+      return delta.abs() >= hapticFeedbackVelocity;
     } else {
       return false;
     }
+  }
+
+  @override
+  List<FResizableRegionData> resize(int left, int right, double delta) {
+    final (shrink, expand, lhs) = switch (delta) {
+      < 0 => (regions[left], regions[right], false),
+      _ => (regions[right], regions[left], true),
+    };
+
+    // We always want to resize the shrunken region first. This allows us to remove any overlaps caused by shrinking a
+    // region beyond the minimum size.
+    final (shrunk, translated) = shrink.update(delta, lhs: lhs);
+    if (shrink.offset == shrunk.offset) {
+      return const [];
+    }
+
+    final (expanded, _) = expand.update(translated, lhs: !lhs);
+    return [shrunk, expanded];
   }
 
   @override
@@ -127,10 +142,36 @@ final class _CascadeController extends FResizableController {
   final void Function(List<FResizableRegionData> resized)? onResizeUpdate;
   final void Function(UnmodifiableListView<FResizableRegionData> all)? onResizeEnd;
 
-  _CascadeController({this.onResizeUpdate, this.onResizeEnd}) : super._();
+  new({this.onResizeUpdate, this.onResizeEnd, super.hapticFeedbackVelocity = 6.5}) : super._();
 
   @override
   bool update(int left, int right, double delta) {
+    final resized = resize(left, right, delta);
+    if (resized.isEmpty) {
+      final haptic = _haptic;
+      _haptic = false;
+      return haptic && delta.abs() >= hapticFeedbackVelocity;
+    }
+
+    for (final region in resized) {
+      regions[region.index] = region;
+    }
+
+    assert(
+      regions.sum((r) => r.extent.current, initial: 0.0).around(regions[0].extent.total),
+      'Current total size: ${regions.sum((r) => r.extent.current, initial: 0.0)} != initial total size: ${regions[0].extent.total}. '
+      'This is likely a bug in Forui. Please file a bug report: https://github.com/duobaseio/forui/issues/new?template=bug_report.md',
+    );
+
+    onResizeUpdate?.call(resized);
+    _haptic = true;
+    notifyListeners();
+
+    return false;
+  }
+
+  @override
+  List<FResizableRegionData> resize(int left, int right, double delta) {
     final (shrinks, expand, lhs) = switch (delta) {
       < 0 => (regions.sublist(0, right).reversed.toList(), regions[right], false),
       _ => (regions.sublist(right), regions[left], true),
@@ -153,49 +194,31 @@ final class _CascadeController extends FResizableController {
       }
     }
 
-    // All shrunk regions are already at minimum size. No need to rebuild.
+    // All shrunk regions are already at minimum size.
     if (translated == 0) {
-      final haptic = _haptic;
-      _haptic = false;
-      return haptic;
+      return const [];
     }
 
     // Update all affected regions' offsets.
     final (expanded, _) = expand.update(translated, lhs: !lhs);
     var (:min, :max) = expanded.offset;
 
-    regions[expanded.index] = expanded;
-    final moved = onResizeUpdate == null ? null : [expanded];
-
+    final resized = [expanded];
     if (lhs) {
       for (final region in shrunks) {
         final updated = region.copyWith(minOffset: max, maxOffset: max + region.extent.current);
         (:min, :max) = updated.offset;
-
-        regions[updated.index] = updated;
-        moved?.add(updated);
+        resized.add(updated);
       }
     } else {
       for (final region in shrunks) {
         final updated = region.copyWith(minOffset: min - region.extent.current, maxOffset: min);
         (:min, :max) = updated.offset;
-
-        regions[updated.index] = updated;
-        moved?.add(updated);
+        resized.add(updated);
       }
     }
 
-    assert(
-      regions.sum((r) => r.extent.current, initial: 0.0).around(regions[0].extent.total),
-      'Current total size: ${regions.sum((r) => r.extent.current, initial: 0.0)} != initial total size: ${regions[0].extent.total}. '
-      'This is likely a bug in Forui. Please file a bug report: https://github.com/duobaseio/forui/issues/new?template=bug_report.md',
-    );
-
-    onResizeUpdate?.call(moved!);
-    _haptic = true;
-    notifyListeners();
-
-    return false;
+    return resized;
   }
 
   @override

@@ -10,33 +10,26 @@ import 'package:forui/src/widgets/toast/animated_toaster_parent_data.dart';
 
 /// The [AnimatedToaster] that is responsible for coordinating the animation, layout and painting of toasts.
 @internal
-class AnimatedToaster extends MultiChildRenderObjectWidget {
+class const AnimatedToaster({
   /// The toaster's style.
-  final FToasterStyle style;
+  required final FToasterStyle style,
 
   /// A unit vector indicating how a toasts should be aligned to the front-most toast when expanded
   ///
   /// For example, `Offset(1, 0)` indicates that all toasts ahould be aligned to the right edge.
-  final Offset expandedAlignTransform;
+  required final Offset expandedAlignTransform,
 
   /// A unit vector indicating how a toast's protrusion should be aligned to the toast in front of it.
   ///
   /// For example, `Offset(0, -1)` indicates that the top-center of this toast's protrusion should be aligned to the
   /// top-center of the toast in front of it.
-  final Offset collapsedAlignTransform;
+  required final Offset collapsedAlignTransform,
 
   /// The expansion's animation value between `[0, 1]`.
-  final double expand;
-
-  const AnimatedToaster({
-    required this.style,
-    required this.expandedAlignTransform,
-    required this.collapsedAlignTransform,
-    required this.expand,
-    super.children,
-    super.key,
-  });
-
+  required final double expand,
+  super.children,
+  super.key,
+}) extends MultiChildRenderObjectWidget {
   @override
   RenderObject createRenderObject(BuildContext context) => RenderAnimatedToaster(
     style: style,
@@ -74,15 +67,12 @@ class RenderAnimatedToaster extends RenderBox
   double _expand;
 
   /// Creates a [RenderAnimatedToaster].
-  RenderAnimatedToaster({
-    required FToasterStyle style,
-    required Offset expandedAlignTransform,
-    required Offset collapsedAlignTransform,
-    required double expand,
-  }) : _style = style,
-       _expandedAlignTransform = expandedAlignTransform,
-       _collapsedAlignTransform = collapsedAlignTransform,
-       _expand = expand;
+  new({
+    required this._style,
+    required this._expandedAlignTransform,
+    required this._collapsedAlignTransform,
+    required this._expand,
+  });
 
   @override
   void setupParentData(RenderBox child) {
@@ -212,8 +202,8 @@ class RenderAnimatedToaster extends RenderBox
           expand *
           switch (expandedAlignTransform.dx) {
             -1 => 0,
-            0 => (size.width - child.size.width) / 2,
-            _ => size.width - child.size.width,
+            1 => size.width - child.size.width,
+            _ => (size.width - child.size.width) / 2,
           };
 
       data.offset = Offset(translateX, data.offset.dy + translateY);
@@ -274,16 +264,16 @@ class RenderAnimatedToaster extends RenderBox
       final alignmentBegin = data.alignment.begin ??= .zero;
       // We don't set data.alignment.end as this constantly changes.
       final alignmentEnd = Offset(frontX - thisX, frontY - thisY);
-      final alignment = data.alignment.value = .lerp(alignmentBegin, alignmentEnd, data.transition)!;
+      final alignment = data.alignment.value = .lerp(alignmentBegin, alignmentEnd, data.transition);
 
       // Calculate the amount to shift the toast such that it protrudes slightly above the toast in front.
       final begin = data.protrusion.begin ??= style.collapsedProtrusion * (log(data.index.previous + 1) / log(2));
       final end = data.protrusion.end ??= style.collapsedProtrusion * (log(data.index.current + 1) / log(2));
-      final protrusion = data.protrusion.value = lerpDouble(begin, end, data.transition)!;
+      final protrusion = data.protrusion.value = lerpDouble(begin, end, data.transition);
 
       context.pushTransform(
         needsCompositing,
-        data.offset + offset + (alignment + collapsedAlignTransform * protrusion) * (1 - expand),
+        data.offset + offset + (alignment! + collapsedAlignTransform * protrusion!) * (1 - expand),
         .diagonal3Values(scaleX, scaleY, 1.0),
         (context, offset) => context.paintChild(current!, offset),
       );

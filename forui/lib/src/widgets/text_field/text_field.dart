@@ -1,8 +1,9 @@
-import 'package:flutter/cupertino.dart' show CupertinoTextMagnifier;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoTextMagnifier;
+import 'package:material_ui/material_ui.dart';
 
 import 'package:forui/forui.dart';
 import 'package:forui/src/localizations/localized_text.dart';
@@ -17,43 +18,113 @@ import 'package:forui/src/widgets/text_field/text_field_control.dart';
 /// [focused] is whether the text field is currently focused.
 ///
 /// See [FTextField.counterBuilder].
-typedef FTextFieldCounterBuilder =
-    // ignore: avoid_positional_boolean_parameters
-    Widget? Function(BuildContext context, int currentLength, int? maxLength, bool focused);
+typedef FTextFieldCounterBuilder = Widget? Function(
+  BuildContext context,
+  int currentLength,
+  int? maxLength,
+  bool focused,
+);
 
 /// A callback for decorating a field. It should always use the given field.
 ///
 /// [style] is the field's style.
-/// [states] is the current states of the widget.
+/// [variants] is the current variants of the widget.
 /// [field] is the field that will be decorated.
 ///
 /// See [FTextField.builder].
-typedef FFieldBuilder<T> = Widget Function(BuildContext context, T style, Set<WidgetState> states, Widget field);
+typedef FFieldBuilder<T> = Widget Function(
+  BuildContext context,
+  T style,
+  Set<FTextFieldVariant> variants,
+  Widget field,
+);
 
 /// A callback for building a field's icon.
 ///
 /// [style] is the field's style.
-/// [states] is the current states of the widget.
+/// [variants] is the current variants of the widget.
 ///
 /// See [FTextField.prefixBuilder] and [FTextField.suffixBuilder].
-typedef FFieldIconBuilder<T> = Widget Function(BuildContext context, T style, Set<WidgetState> states);
+typedef FFieldIconBuilder<T> = Widget Function(BuildContext context, T style, Set<FTextFieldVariant> variants);
 
 /// A callback for building a clear icon.
 ///
-/// [style] is the text field's style.
-/// [clear] is the callback to clear the text field's content.
-typedef FFieldClearIconBuilder = Widget Function(BuildContext, FTextFieldStyle style, VoidCallback clear);
+/// [style] is the field's style.
+/// [clear] is the callback to clear the field's content.
+///
+/// See [FTextField.clearIconBuilder].
+typedef FFieldClearIconBuilder<S> = Widget Function(BuildContext context, S style, VoidCallback clear);
 
 /// A text field.
 ///
 /// It lets the user enter text, either with a hardware keyboard or with an onscreen keyboard.
 ///
 /// See:
-/// * https://forui.dev/docs/form/text-field for working examples.
+/// * https://forui.dev/docs/widgets/form/text-field for working examples.
 /// * [FTextFieldStyle] for customizing a text field's appearance.
 /// * [FTextFormField] for creating a text field that can be used in a form.
 /// * [TextField] for more details about working with a text field.
 class FTextField extends StatelessWidget {
+  /// The default builder that returns the child as-is.
+  static Widget defaultBuilder(BuildContext _, Object _, Set<FTextFieldVariant> _, Widget child) => child;
+
+  /// The default context menu builder that shows the adaptive text selection toolbar.
+  static Widget defaultContextMenuBuilder(BuildContext _, EditableTextState state) =>
+      AdaptiveTextSelectionToolbar.editableText(editableTextState: state);
+
+  /// The default toggle builder that shows an eye icon to toggle password visibility.
+  static Widget defaultObscureIconBuilder(
+    BuildContext context,
+    FTextFieldStyle style,
+    ValueNotifier<bool> obscure,
+    Set<FTextFieldVariant> variants,
+  ) {
+    final localizations = FLocalizations.of(context) ?? FDefaultLocalizations();
+    return Padding(
+      padding: style.obscureButtonPadding,
+      child: FButton.icon(
+        style: style.obscureButtonStyle,
+        onPress: variants.contains(FTextFieldVariant.disabled) ? null : () => obscure.value = !obscure.value,
+        child: obscure.value
+            ? context.theme.icons.eye(
+                context,
+                semanticsLabel: localizations.passwordFieldUnobscureTextButtonSemanticsLabel,
+              )
+            : context.theme.icons.eyeClosed(
+                context,
+                semanticsLabel: localizations.passwordFieldObscureTextButtonSemanticsLabel,
+              ),
+      ),
+    );
+  }
+
+  /// The default clearable callback that always returns false.
+  static bool defaultClearable(TextEditingValue _) => false;
+
+  /// The default clear icon builder that shows a clear button.
+  static Widget defaultClearIconBuilder(BuildContext context, FTextFieldStyle style, VoidCallback clear) {
+    final localizations = FLocalizations.of(context) ?? FDefaultLocalizations();
+    return Padding(
+      padding: style.clearButtonPadding,
+      child: FButton.icon(
+        style: style.clearButtonStyle,
+        onPress: clear,
+        child: context.theme.icons.x(context, semanticsLabel: localizations.textFieldClearButtonSemanticsLabel),
+      ),
+    );
+  }
+
+  /// Returns a [FFieldIconBuilder] that displays the given [icon] as a prefix, styled using the field's icon style.
+  static Widget prefixIconBuilder(
+    BuildContext _,
+    FTextFieldStyle style,
+    Set<FTextFieldVariant> variants,
+    Widget icon,
+  ) => Padding(
+    padding: const .directional(start: 12.0, end: 4.0),
+    child: IconTheme(data: style.iconStyle.resolve(variants), child: icon),
+  );
+
   /// Creates a [FTextField] configured for password entry with a visibility toggle.
   ///
   /// By default, [suffixBuilder] is an eye icon that toggles showing and hiding the password. Replace the toggle by
@@ -65,8 +136,9 @@ class FTextField extends StatelessWidget {
   static Widget password({
     FTextFieldControl control = const .managed(),
     FObscureTextControl obscureTextControl = const .managed(),
-    FTextFieldStyle Function(FTextFieldStyle style)? style,
-    FFieldBuilder<FTextFieldStyle> builder = Input.defaultBuilder,
+    FTextFieldSizeVariant size = .md,
+    FTextFieldStyleDelta style = const .context(),
+    FFieldBuilder<FTextFieldStyle> builder = defaultBuilder,
     Widget? label = const LocalizedText.password(),
     String? hint,
     Widget? description,
@@ -116,14 +188,14 @@ class FTextField extends StatelessWidget {
     bool stylusHandwritingEnabled = true,
     bool enableIMEPersonalizedLearning = true,
     ContentInsertionConfiguration? contentInsertionConfiguration,
-    EditableTextContextMenuBuilder contextMenuBuilder = Input.defaultContextMenuBuilder,
+    EditableTextContextMenuBuilder contextMenuBuilder = defaultContextMenuBuilder,
     bool canRequestFocus = true,
     UndoHistoryController? undoController,
     SpellCheckConfiguration? spellCheckConfiguration,
     FPasswordFieldIconBuilder<FTextFieldStyle>? prefixBuilder,
-    FPasswordFieldIconBuilder<FTextFieldStyle>? suffixBuilder = PasswordField.defaultToggleBuilder,
-    bool Function(TextEditingValue) clearable = Input.defaultClearable,
-    FFieldClearIconBuilder clearIconBuilder = Input.defaultClearIconBuilder,
+    FPasswordFieldIconBuilder<FTextFieldStyle>? suffixBuilder = defaultObscureIconBuilder,
+    bool Function(TextEditingValue) clearable = defaultClearable,
+    FFieldClearIconBuilder<FTextFieldStyle> clearIconBuilder = defaultClearIconBuilder,
     Key? key,
   }) => TextFieldControl(
     key: key,
@@ -131,6 +203,7 @@ class FTextField extends StatelessWidget {
     builder: (context, controller, _) => PasswordField(
       controller: controller,
       properties: PasswordFieldProperties(
+        size: size,
         style: style,
         builder: builder,
         label: label,
@@ -195,8 +268,23 @@ class FTextField extends StatelessWidget {
     ),
   );
 
+  /// {@template forui.text_field.size}
+  /// The text field's size variant. Defaults to [FTextFieldSizeVariant.md].
+  /// {@endtemplate}
+  final FTextFieldSizeVariant size;
+
   /// {@template forui.text_field.style}
-  /// The text field's style. Defaults to [FThemeData.textFieldStyle].
+  /// The text field's style. Defaults to [FThemeData.textFieldStyles].
+  ///
+  /// To modify the current style:
+  /// ```dart
+  /// style: .delta(...)
+  /// ```
+  ///
+  /// To replace the style:
+  /// ```dart
+  /// style: FTextFieldStyle(...)
+  /// ```
   ///
   /// ## CLI
   /// To generate and customize this style:
@@ -205,7 +293,7 @@ class FTextField extends StatelessWidget {
   /// dart run forui style create text-field
   /// ```
   /// {@endtemplate}
-  final FTextFieldStyle Function(FTextFieldStyle style)? style;
+  final FTextFieldStyleDelta style;
 
   /// {@template forui.text_field.builder}
   /// The builder used to decorate the text-field. It should always use the given child.
@@ -641,7 +729,6 @@ class FTextField extends StatelessWidget {
   ///
   /// Historically, this field also controlled the toolbar. This is now handled by [contextMenuBuilder] instead. However,
   /// for backwards compatibility, when [selectionControls] is set to an object that does not mix in
-  // ignore: deprecated_member_use
   /// [TextSelectionHandleControls], [contextMenuBuilder] is ignored and the [TextSelectionControls.buildToolbar] method
   /// is used instead.
   /// {@endtemplate}
@@ -784,12 +871,18 @@ class FTextField extends StatelessWidget {
   /// {@template forui.text_field.prefixBuilder}
   /// The prefix's builder.
   ///
-  /// See [InputDecoration.prefixIcon] for more information.
+  /// It is recommended to style the prefix icon using [FTextFieldStyle.iconStyle].
+  ///
+  /// See:
+  /// * [InputDecoration.prefixIcon] for more information.
+  /// * [FTextField.prefixIconBuilder] for a convenient way to build a prefix icon.
   /// {@endtemplate}
   final FFieldIconBuilder<FTextFieldStyle>? prefixBuilder;
 
   /// {@template forui.text_field.suffixBuilder}
   /// The suffix's builder.
+  ///
+  /// It is recommended to style the suffix icon using [FTextFieldStyle.iconStyle].
   ///
   /// See [InputDecoration.suffixIcon] for more information.
   /// {@endtemplate}
@@ -807,13 +900,14 @@ class FTextField extends StatelessWidget {
   /// {@template forui.text_field.clearIconBuilder}
   /// The builder used to build the clear icon when [clearable] returns true.
   /// {@endtemplate}
-  final FFieldClearIconBuilder clearIconBuilder;
+  final FFieldClearIconBuilder<FTextFieldStyle> clearIconBuilder;
 
   /// Creates a [FTextField].
-  const FTextField({
+  const new({
     this.control = const .managed(),
-    this.style,
-    this.builder = Input.defaultBuilder,
+    this.size = .md,
+    this.style = const .context(),
+    this.builder = defaultBuilder,
     this.label,
     this.hint,
     this.description,
@@ -864,22 +958,23 @@ class FTextField extends StatelessWidget {
     this.stylusHandwritingEnabled = true,
     this.enableIMEPersonalizedLearning = true,
     this.contentInsertionConfiguration,
-    this.contextMenuBuilder = Input.defaultContextMenuBuilder,
+    this.contextMenuBuilder = defaultContextMenuBuilder,
     this.canRequestFocus = true,
     this.undoController,
     this.spellCheckConfiguration,
     this.prefixBuilder,
     this.suffixBuilder,
-    this.clearable = Input.defaultClearable,
-    this.clearIconBuilder = Input.defaultClearIconBuilder,
+    this.clearable = defaultClearable,
+    this.clearIconBuilder = defaultClearIconBuilder,
     super.key,
   });
 
   /// Creates a [FTextField] configured for emails.
-  const FTextField.email({
+  const new email({
     this.control = const .managed(),
-    this.style,
-    this.builder = Input.defaultBuilder,
+    this.size = .md,
+    this.style = const .context(),
+    this.builder = defaultBuilder,
     this.label = const LocalizedText.email(),
     this.hint,
     this.description,
@@ -930,14 +1025,14 @@ class FTextField extends StatelessWidget {
     this.stylusHandwritingEnabled = true,
     this.enableIMEPersonalizedLearning = true,
     this.contentInsertionConfiguration,
-    this.contextMenuBuilder = Input.defaultContextMenuBuilder,
+    this.contextMenuBuilder = defaultContextMenuBuilder,
     this.canRequestFocus = true,
     this.undoController,
     this.spellCheckConfiguration,
     this.prefixBuilder,
     this.suffixBuilder,
-    this.clearable = Input.defaultClearable,
-    this.clearIconBuilder = Input.defaultClearIconBuilder,
+    this.clearable = defaultClearable,
+    this.clearIconBuilder = defaultClearIconBuilder,
     super.key,
   });
 
@@ -946,10 +1041,11 @@ class FTextField extends StatelessWidget {
   /// The text field's height can be configured by adjusting [minLines]. By default, the text field will expand every
   /// time a new line is added. To limit the maximum height of the text field and make it scrollable, consider setting
   /// [maxLines].
-  const FTextField.multiline({
+  const new multiline({
     this.control = const .managed(),
-    this.style,
-    this.builder = Input.defaultBuilder,
+    this.size = .md,
+    this.style = const .context(),
+    this.builder = defaultBuilder,
     this.label,
     this.hint,
     this.description,
@@ -1000,14 +1096,14 @@ class FTextField extends StatelessWidget {
     this.stylusHandwritingEnabled = true,
     this.enableIMEPersonalizedLearning = true,
     this.contentInsertionConfiguration,
-    this.contextMenuBuilder = Input.defaultContextMenuBuilder,
+    this.contextMenuBuilder = defaultContextMenuBuilder,
     this.canRequestFocus = true,
     this.undoController,
     this.spellCheckConfiguration,
     this.prefixBuilder,
     this.suffixBuilder,
-    this.clearable = Input.defaultClearable,
-    this.clearIconBuilder = Input.defaultClearIconBuilder,
+    this.clearable = defaultClearable,
+    this.clearIconBuilder = defaultClearIconBuilder,
     super.key,
   });
 
@@ -1016,6 +1112,7 @@ class FTextField extends StatelessWidget {
     control: control,
     builder: (context, controller, _) => Input(
       controller: controller,
+      size: size,
       style: style,
       builder: builder,
       label: label,
@@ -1084,6 +1181,7 @@ class FTextField extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(DiagnosticsProperty('control', control))
+      ..add(DiagnosticsProperty('size', size))
       ..add(DiagnosticsProperty('style', style))
       ..add(ObjectFlagProperty.has('builder', builder))
       ..add(StringProperty('hint', hint))

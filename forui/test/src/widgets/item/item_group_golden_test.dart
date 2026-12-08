@@ -1,8 +1,13 @@
-import 'package:flutter/material.dart';
+@Tags(['golden'])
+library;
+
+import 'package:flutter/rendering.dart';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:forui/forui.dart';
+
 import '../../test_scaffold.dart';
 
 void main() {
@@ -23,18 +28,18 @@ void main() {
               style: TestScaffold.blueScreen.itemGroupStyle,
               children: [
                 FItem(
-                  prefix: const Icon(FIcons.wifi),
+                  prefix: const Icon(FLucideIcons.wifi),
                   title: const Text('WiFi'),
                   details: const Text('Duobase (5G)'),
-                  suffix: const Icon(FIcons.chevronRight),
+                  suffix: const Icon(FLucideIcons.chevronRight),
                   onPress: () {},
                 ),
                 FItem(
-                  prefix: const Icon(FIcons.bluetooth),
+                  prefix: const Icon(FLucideIcons.bluetooth),
                   title: const Text('Bluetooth'),
                   subtitle: const Text('Fee, Fo, Fum'),
                   details: const Text('Duobase (5G)'),
-                  suffix: const Icon(FIcons.chevronRight),
+                  suffix: const Icon(FLucideIcons.chevronRight),
                   onPress: () {},
                 ),
               ],
@@ -52,18 +57,18 @@ void main() {
               style: TestScaffold.blueScreen.itemGroupStyle,
               children: [
                 FItem(
-                  prefix: const Icon(FIcons.wifi),
+                  prefix: const Icon(FLucideIcons.wifi),
                   title: const Text('WiFi'),
                   details: const Text('Duobase (5G)'),
-                  suffix: const Icon(FIcons.chevronRight),
+                  suffix: const Icon(FLucideIcons.chevronRight),
                   onPress: () {},
                 ),
                 FItem(
-                  prefix: const Icon(FIcons.bluetooth),
+                  prefix: const Icon(FLucideIcons.bluetooth),
                   title: const Text('Bluetooth'),
                   subtitle: const Text('Fee, Fo, Fum'),
                   details: const Text('Duobase (5G)'),
-                  suffix: const Icon(FIcons.chevronRight),
+                  suffix: const Icon(FLucideIcons.chevronRight),
                   onPress: () {},
                 ),
               ],
@@ -88,18 +93,18 @@ void main() {
               children: [
                 FItem(
                   enabled: false,
-                  prefix: const Icon(FIcons.wifi),
+                  prefix: const Icon(FLucideIcons.wifi),
                   title: const Text('WiFi'),
                   details: const Text('Duobase (5G)'),
-                  suffix: const Icon(FIcons.chevronRight),
+                  suffix: const Icon(FLucideIcons.chevronRight),
                   onPress: () {},
                 ),
                 FItem(
-                  prefix: const Icon(FIcons.bluetooth),
+                  prefix: const Icon(FLucideIcons.bluetooth),
                   title: const Text('Bluetooth'),
                   subtitle: const Text('Fee, Fo, Fum'),
                   details: const Text('Duobase (5G)'),
-                  suffix: const Icon(FIcons.chevronRight),
+                  suffix: const Icon(FLucideIcons.chevronRight),
                   onPress: () {},
                 ),
               ],
@@ -121,21 +126,21 @@ void main() {
                 divider: divider,
                 children: [
                   FItem(
-                    prefix: const Icon(FIcons.wifi),
+                    prefix: const Icon(FLucideIcons.wifi),
                     title: const Text('WiFi'),
-                    suffix: const Icon(FIcons.chevronRight),
+                    suffix: const Icon(FLucideIcons.chevronRight),
                     onPress: () {},
                   ),
                   FItem(
-                    prefix: const Icon(FIcons.mail),
+                    prefix: const Icon(FLucideIcons.mail),
                     title: const Text('Mail'),
-                    suffix: const Icon(FIcons.chevronRight),
+                    suffix: const Icon(FLucideIcons.chevronRight),
                     onPress: () {},
                   ),
                   FItem(
-                    prefix: const Icon(FIcons.bluetooth),
+                    prefix: const Icon(FLucideIcons.bluetooth),
                     title: const Text('Bluetooth'),
-                    suffix: const Icon(FIcons.chevronRight),
+                    suffix: const Icon(FLucideIcons.chevronRight),
                     onPress: () {},
                   ),
                 ],
@@ -158,19 +163,19 @@ void main() {
                 divider: divider,
                 children: [
                   FItem(
-                    prefix: const Icon(FIcons.wifi),
+                    prefix: const Icon(FLucideIcons.wifi),
                     title: const Text('WiFi'),
-                    suffix: const Icon(FIcons.chevronRight),
+                    suffix: const Icon(FLucideIcons.chevronRight),
                   ),
                   FItem(
-                    prefix: const Icon(FIcons.mail),
+                    prefix: const Icon(FLucideIcons.mail),
                     title: const Text('Mail'),
-                    suffix: const Icon(FIcons.chevronRight),
+                    suffix: const Icon(FLucideIcons.chevronRight),
                   ),
                   FItem(
-                    prefix: const Icon(FIcons.bluetooth),
+                    prefix: const Icon(FLucideIcons.bluetooth),
                     title: const Text('Bluetooth'),
-                    suffix: const Icon(FIcons.chevronRight),
+                    suffix: const Icon(FLucideIcons.chevronRight),
                   ),
                 ],
               ),
@@ -193,19 +198,19 @@ void main() {
                 divider: divider,
                 children: [
                   FItem(
-                    prefix: const Icon(FIcons.wifi),
+                    prefix: const Icon(FLucideIcons.wifi),
                     title: const Text('WiFi'),
-                    suffix: const Icon(FIcons.chevronRight),
+                    suffix: const Icon(FLucideIcons.chevronRight),
                   ),
                   FItem(
-                    prefix: const Icon(FIcons.mail),
+                    prefix: const Icon(FLucideIcons.mail),
                     title: const Text('Mail'),
-                    suffix: const Icon(FIcons.chevronRight),
+                    suffix: const Icon(FLucideIcons.chevronRight),
                   ),
                   FItem(
-                    prefix: const Icon(FIcons.bluetooth),
+                    prefix: const Icon(FLucideIcons.bluetooth),
                     title: const Text('Bluetooth'),
-                    suffix: const Icon(FIcons.chevronRight),
+                    suffix: const Icon(FLucideIcons.chevronRight),
                   ),
                 ],
               ),
@@ -225,18 +230,18 @@ void main() {
                 divider: divider,
                 children: [
                   FItem(
-                    prefix: const Icon(FIcons.wifi),
+                    prefix: const Icon(FLucideIcons.wifi),
                     title: const Text('WiFi'),
                     details: const Text('Duobase (5G)'),
-                    suffix: const Icon(FIcons.chevronRight),
+                    suffix: const Icon(FLucideIcons.chevronRight),
                     onPress: () {},
                   ),
                   FItem(
-                    prefix: const Icon(FIcons.bluetooth),
+                    prefix: const Icon(FLucideIcons.bluetooth),
                     title: const Text('Bluetooth'),
                     subtitle: const Text('Fee, Fo, Fum'),
                     details: const Text('Duobase (5G)'),
-                    suffix: const Icon(FIcons.chevronRight),
+                    suffix: const Icon(FLucideIcons.chevronRight),
                     onPress: () {},
                   ),
                 ],
@@ -257,6 +262,9 @@ void main() {
         });
 
         testWidgets('focused on non-first bottom viewport - ${theme.name} - $divider', (tester) async {
+          FocusManager.instance.highlightStrategy = .alwaysTraditional;
+          addTearDown(() => FocusManager.instance.highlightStrategy = .automatic);
+
           final focusNode = autoDispose(FocusNode());
 
           await tester.pumpWidget(
@@ -268,27 +276,27 @@ void main() {
                 divider: divider,
                 children: [
                   FItem(
-                    prefix: const Icon(FIcons.wifi),
+                    prefix: const Icon(FLucideIcons.wifi),
                     title: const Text('WiFi'),
-                    suffix: const Icon(FIcons.chevronRight),
+                    suffix: const Icon(FLucideIcons.chevronRight),
                   ),
                   FItem(
                     focusNode: focusNode,
-                    prefix: const Icon(FIcons.mail),
+                    prefix: const Icon(FLucideIcons.mail),
                     title: const Text('Mail'),
-                    suffix: const Icon(FIcons.chevronRight),
+                    suffix: const Icon(FLucideIcons.chevronRight),
                     onPress: () {},
                   ),
                   FItem(
-                    prefix: const Icon(FIcons.bluetooth),
+                    prefix: const Icon(FLucideIcons.bluetooth),
                     title: const Text('Bluetooth'),
-                    suffix: const Icon(FIcons.chevronRight),
+                    suffix: const Icon(FLucideIcons.chevronRight),
                     onPress: () {},
                   ),
                   FItem(
-                    prefix: const Icon(FIcons.arrowDown),
+                    prefix: const Icon(FLucideIcons.arrowDown),
                     title: const Text('Last'),
-                    suffix: const Icon(FIcons.chevronRight),
+                    suffix: const Icon(FLucideIcons.chevronRight),
                   ),
                 ],
               ),
@@ -316,21 +324,21 @@ void main() {
                 divider: divider,
                 children: [
                   FItem(
-                    prefix: const Icon(FIcons.wifi),
+                    prefix: const Icon(FLucideIcons.wifi),
                     title: const Text('WiFi'),
-                    suffix: const Icon(FIcons.chevronRight),
+                    suffix: const Icon(FLucideIcons.chevronRight),
                     onPress: () {},
                   ),
                   FItem(
-                    prefix: const Icon(FIcons.mail),
+                    prefix: const Icon(FLucideIcons.mail),
                     title: const Text('Mail'),
-                    suffix: const Icon(FIcons.chevronRight),
+                    suffix: const Icon(FLucideIcons.chevronRight),
                     onPress: () {},
                   ),
                   FItem(
-                    prefix: const Icon(FIcons.bluetooth),
+                    prefix: const Icon(FLucideIcons.bluetooth),
                     title: const Text('Bluetooth'),
-                    suffix: const Icon(FIcons.chevronRight),
+                    suffix: const Icon(FLucideIcons.chevronRight),
                     onPress: () {},
                   ),
                 ],
@@ -350,16 +358,16 @@ void main() {
                   divider: divider,
                   children: [
                     FItem(
-                      prefix: const Icon(FIcons.wifi),
+                      prefix: const Icon(FLucideIcons.wifi),
                       title: const Text('WiFi'),
-                      suffix: const Icon(FIcons.chevronRight),
+                      suffix: const Icon(FLucideIcons.chevronRight),
                       onPress: () {},
                     ),
                     FItem(
-                      prefix: const Icon(FIcons.bluetooth),
+                      prefix: const Icon(FLucideIcons.bluetooth),
                       title: const Text('Bluetooth'),
                       subtitle: const Text('Fee, Fo'),
-                      suffix: const Icon(FIcons.chevronRight),
+                      suffix: const Icon(FLucideIcons.chevronRight),
                       onPress: () {},
                     ),
                   ],
@@ -380,6 +388,9 @@ void main() {
           });
 
           testWidgets('focused - ${theme.name} - $divider - $position', (tester) async {
+            FocusManager.instance.highlightStrategy = .alwaysTraditional;
+            addTearDown(() => FocusManager.instance.highlightStrategy = .automatic);
+
             await tester.pumpWidget(
               TestScaffold(
                 theme: theme.data,
@@ -388,17 +399,17 @@ void main() {
                   children: [
                     FItem(
                       autofocus: index == 0,
-                      prefix: const Icon(FIcons.wifi),
+                      prefix: const Icon(FLucideIcons.wifi),
                       title: const Text('WiFi'),
-                      suffix: const Icon(FIcons.chevronRight),
+                      suffix: const Icon(FLucideIcons.chevronRight),
                       onPress: () {},
                     ),
                     FItem(
                       autofocus: index == 1,
-                      prefix: const Icon(FIcons.bluetooth),
+                      prefix: const Icon(FLucideIcons.bluetooth),
                       title: const Text('Bluetooth'),
                       subtitle: const Text('Fee, Fo'),
-                      suffix: const Icon(FIcons.chevronRight),
+                      suffix: const Icon(FLucideIcons.chevronRight),
                       onPress: () {},
                     ),
                   ],
@@ -422,17 +433,17 @@ void main() {
                   children: [
                     FItem(
                       enabled: index == 0,
-                      prefix: const Icon(FIcons.wifi),
+                      prefix: const Icon(FLucideIcons.wifi),
                       title: const Text('WiFi'),
-                      suffix: const Icon(FIcons.chevronRight),
+                      suffix: const Icon(FLucideIcons.chevronRight),
                       onPress: () {},
                     ),
                     FItem(
                       enabled: index == 1,
-                      prefix: const Icon(FIcons.bluetooth),
+                      prefix: const Icon(FLucideIcons.bluetooth),
                       title: const Text('Bluetooth'),
                       subtitle: const Text('Fee, Fo'),
-                      suffix: const Icon(FIcons.chevronRight),
+                      suffix: const Icon(FLucideIcons.chevronRight),
                       onPress: () {},
                     ),
                   ],
@@ -455,10 +466,10 @@ void main() {
             child: FItemGroup(
               children: [
                 FItem(
-                  prefix: const Icon(FIcons.wifi),
+                  prefix: const Icon(FLucideIcons.wifi),
                   title: const Text('WiFi'),
                   details: const Text('FL (5G)'),
-                  suffix: const Icon(FIcons.chevronRight),
+                  suffix: const Icon(FLucideIcons.chevronRight),
                   onPress: () {},
                 ),
               ],
@@ -481,25 +492,59 @@ void main() {
       });
     }
 
+    testWidgets('desktop hovered', (tester) async {
+      await tester.pumpWidget(
+        TestScaffold(
+          theme: FTheme.neutral.light.desktop,
+          child: FItemGroup(
+            divider: .indented,
+            children: [
+              FItem(
+                prefix: const Icon(FLucideIcons.wifi),
+                title: const Text('WiFi'),
+                suffix: const Icon(FLucideIcons.chevronRight),
+                onPress: () {},
+              ),
+              FItem(
+                prefix: const Icon(FLucideIcons.bluetooth),
+                title: const Text('Bluetooth'),
+                subtitle: const Text('Fee, Fo'),
+                suffix: const Icon(FLucideIcons.chevronRight),
+                onPress: () {},
+              ),
+            ],
+          ),
+        ),
+      );
+
+      final gesture = await tester.createPointerGesture();
+      await tester.pump();
+
+      await gesture.moveTo(tester.getCenter(find.byType(FItem).at(0)));
+      await tester.pumpAndSettle();
+
+      await expectLater(find.byType(TestScaffold), matchesGoldenFile('item/group/desktop/hovered.png'));
+    });
+
     testWidgets('item style overrides group style', (tester) async {
       await tester.pumpWidget(
         TestScaffold(
           child: FItemGroup(
             children: [
               FItem(
-                prefix: const Icon(FIcons.wifi),
+                prefix: const Icon(FLucideIcons.wifi),
                 title: const Text('WiFi'),
                 details: const Text('FL (5G)'),
-                suffix: const Icon(FIcons.chevronRight),
+                suffix: const Icon(FLucideIcons.chevronRight),
                 onPress: () {},
               ),
               FItem(
-                style: FThemes.blue.dark.itemGroupStyle.itemStyle,
-                prefix: const Icon(FIcons.bluetooth),
+                style: TestScaffold.blueOverride.itemGroupStyle.itemStyles.base,
+                prefix: const Icon(FLucideIcons.bluetooth),
                 title: const Text('Bluetooth'),
                 subtitle: const Text('Fee, Fo'),
                 details: const Text('FL (5G)'),
-                suffix: const Icon(FIcons.chevronRight),
+                suffix: const Icon(FLucideIcons.chevronRight),
               ),
             ],
           ),
@@ -517,18 +562,18 @@ void main() {
             children: [
               FItem(
                 enabled: true,
-                prefix: const Icon(FIcons.wifi),
+                prefix: const Icon(FLucideIcons.wifi),
                 title: const Text('WiFi'),
                 details: const Text('FL (5G)'),
-                suffix: const Icon(FIcons.chevronRight),
+                suffix: const Icon(FLucideIcons.chevronRight),
                 onPress: () {},
               ),
               FItem(
-                prefix: const Icon(FIcons.bluetooth),
+                prefix: const Icon(FLucideIcons.bluetooth),
                 title: const Text('Bluetooth'),
                 subtitle: const Text('Fee, Fo'),
                 details: const Text('FL (5G)'),
-                suffix: const Icon(FIcons.chevronRight),
+                suffix: const Icon(FLucideIcons.chevronRight),
               ),
             ],
           ),
@@ -590,6 +635,57 @@ void main() {
       );
 
       await expectLater(find.byType(TestScaffold), matchesGoldenFile('item/group/builder/null-limited.png'));
+    });
+  });
+
+  group('intrinsic width', () {
+    setUp(() => debugCheckIntrinsicSizes = true);
+    tearDown(() => debugCheckIntrinsicSizes = false);
+
+    testWidgets('all children', (tester) async {
+      await tester.pumpWidget(
+        TestScaffold(
+          child: FItemGroup(
+            intrinsicWidth: true,
+            children: [
+              FItem(
+                prefix: const Icon(FLucideIcons.bluetooth),
+                title: const Text('Bluetooth'),
+                subtitle: const Text('Fee, Fo, Fum'),
+                details: const Text('FL (5G)'),
+                suffix: const Icon(FLucideIcons.chevronRight),
+                onPress: () {},
+              ),
+              FItem(
+                prefix: const Icon(FLucideIcons.wifi),
+                title: const Text('WiFi'),
+                subtitle: const Text('Connected'),
+                details: const Text('Duobase (5G)'),
+                suffix: const Icon(FLucideIcons.chevronRight),
+                onPress: () {},
+              ),
+            ],
+          ),
+        ),
+      );
+
+      await expectLater(find.byType(TestScaffold), matchesGoldenFile('item/group/intrinsic-width-all.png'));
+    });
+
+    testWidgets('minimal', (tester) async {
+      await tester.pumpWidget(
+        TestScaffold(
+          child: FItemGroup(
+            intrinsicWidth: true,
+            children: [
+              FItem(title: const Text('Bluetooth')),
+              FItem(title: const Text('WiFi')),
+            ],
+          ),
+        ),
+      );
+
+      await expectLater(find.byType(TestScaffold), matchesGoldenFile('item/group/intrinsic-width-minimal.png'));
     });
   });
 }

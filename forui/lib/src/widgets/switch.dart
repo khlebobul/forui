@@ -1,12 +1,19 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:meta/meta.dart';
 
 import 'package:forui/forui.dart';
+import 'package:forui/src/foundation/annotations.dart';
+import 'package:forui/src/theme/variant.dart';
 
+@Variants('FSwitch', {
+  'disabled': (2, 'The semantic variant when this widget is disabled and cannot be interacted with.'),
+  'error': (2, 'The semantic variant when this widget is in an error state.'),
+  'selected': (2, 'The semantic variant when this widget is selected/on.'),
+})
 part 'switch.design.dart';
 
 /// A control that allows the user to toggle between checked and unchecked.
@@ -14,10 +21,20 @@ part 'switch.design.dart';
 /// Typically used to toggle the on/off state of a single setting.
 ///
 /// See:
-/// * https://forui.dev/docs/form/switch for working examples.
+/// * https://forui.dev/docs/widgets/form/switch for working examples.
 /// * [FSwitchStyle] for customizing a switch's appearance.
-class FSwitch extends StatelessWidget {
+class FSwitch extends StatefulWidget {
   /// The style. Defaults to [FThemeData.switchStyle].
+  ///
+  /// To modify the current style:
+  /// ```dart
+  /// style: .delta(...)
+  /// ```
+  ///
+  /// To replace the style:
+  /// ```dart
+  /// style: FSwitchStyle(...)
+  /// ```
   ///
   /// ## CLI
   /// To generate and customize this style:
@@ -25,7 +42,10 @@ class FSwitch extends StatelessWidget {
   /// ```shell
   /// dart run forui style create switch
   /// ```
-  final FSwitchStyle Function(FSwitchStyle style)? style;
+  final FSwitchStyleDelta style;
+
+  /// Whether the label is positioned before the switch (leading) instead of after it (trailing). Defaults to false.
+  final bool leadingLabel;
 
   /// The label displayed next to the switch.
   final Widget? label;
@@ -77,8 +97,9 @@ class FSwitch extends StatelessWidget {
   final DragStartBehavior dragStartBehavior;
 
   /// Creates a [FSwitch].
-  const FSwitch({
-    this.style,
+  const new({
+    this.style = const .context(),
+    this.leadingLabel = false,
     this.label,
     this.description,
     this.error,
@@ -94,62 +115,16 @@ class FSwitch extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    final style = this.style?.call(context.theme.switchStyle) ?? context.theme.switchStyle;
-    final formStates = {if (!enabled) WidgetState.disabled, if (error != null) WidgetState.error};
-    final states = {if (value) WidgetState.selected, ...formStates};
-
-    // The label is wrapped in a GestureDetector to improve affordance.
-    return GestureDetector(
-      onTap: enabled ? () => onChange?.call(!value) : null,
-      child: FocusableActionDetector(
-        enabled: enabled,
-        autofocus: autofocus,
-        focusNode: focusNode,
-        onFocusChange: onFocusChange,
-        child: Semantics(
-          label: semanticsLabel,
-          enabled: enabled,
-          toggled: value,
-          child: FLabel(
-            axis: .horizontal,
-            states: formStates,
-            style: style,
-            label: label,
-            description: description,
-            error: error,
-            child: CupertinoSwitch(
-              value: value,
-              onChanged: (value) {
-                if (!enabled) {
-                  return;
-                }
-
-                onChange?.call(value);
-              },
-              applyTheme: false,
-              activeTrackColor: style.trackColor.resolve(states),
-              // Don't use [states] as it always contains [WidgetState.selected] but we want the unselected color.
-              inactiveTrackColor: style.trackColor.resolve(formStates),
-              thumbColor: style.thumbColor.resolve(states),
-              focusColor: style.focusColor,
-              autofocus: autofocus,
-              focusNode: focusNode,
-              onFocusChange: onFocusChange,
-              dragStartBehavior: dragStartBehavior,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+  State<FSwitch> createState() => _FSwitchState();
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
       ..add(DiagnosticsProperty('style', style))
+      ..add(FlagProperty('leadingLabel', value: leadingLabel, ifTrue: 'leadingLabel'))
       ..add(StringProperty('semanticsLabel', semanticsLabel))
+      ..add(DiagnosticsProperty('value', value))
       ..add(ObjectFlagProperty.has('onChange', onChange))
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'disabled'))
       ..add(FlagProperty('autofocus', value: autofocus, defaultValue: false, ifTrue: 'autofocus'))
@@ -159,66 +134,111 @@ class FSwitch extends StatelessWidget {
   }
 }
 
-/// [FSwitch]'s style.
-class FSwitchStyle extends FLabelStyle with _$FSwitchStyleFunctions {
-  /// This [FSwitch]'s color when focused.
+class _FSwitchState extends State<FSwitch> {
+  late bool _focused = widget.autofocus;
+
   @override
-  final Color focusColor;
+  Widget build(BuildContext context) {
+    final style = widget.style(context.theme.switchStyle);
+    final formVariants = <FFormFieldVariant>{
+      if (!widget.enabled) .disabled,
+      if (widget.error != null) .error,
+      if (_focused && context.accessibility.focusHighlight) .focused,
+    };
+    final variants = <FVariant>{if (widget.value) FSwitchVariant.selected, ...formVariants};
+    final (layout, labelStyle) = widget.leadingLabel
+        ? (FLabelLayout.horizontalLeading, style.leadingLabelStyle)
+        : (FLabelLayout.horizontalTrailing, style.trailingLabelStyle);
+
+    // The label is wrapped in a GestureDetector to improve affordance.
+    return GestureDetector(
+      onTap: widget.enabled ? () => widget.onChange?.call(!widget.value) : null,
+      child: Semantics(
+        // A visible label merges in as the accessible name, otherwise the name is announced twice.
+        label: widget.label == null ? widget.semanticsLabel : null,
+        enabled: widget.enabled,
+        focusable: widget.enabled,
+        focused: widget.enabled ? _focused : null,
+        toggled: widget.value,
+        child: FLabel(
+          layout: layout,
+          variants: formVariants,
+          style: labelStyle,
+          label: widget.label,
+          description: widget.description,
+          error: widget.error,
+          // CupertinoSwitch emits its own toggle node; exclude it so the switch presents as a single merged node
+          // instead of announcing its state (and enabled/focus) twice.
+          child: ExcludeSemantics(
+            child: CupertinoSwitch(
+              value: widget.value,
+              onChanged: (value) {
+                if (!widget.enabled) {
+                  return;
+                }
+
+                widget.onChange?.call(value);
+              },
+              applyTheme: false,
+              activeTrackColor: style.trackColor.resolve(variants),
+              // Don't use [variants] as it always contains [.selected] but we want the unselected color.
+              inactiveTrackColor: style.trackColor.resolve(formVariants),
+              thumbColor: style.thumbColor.resolve(variants),
+              focusColor: style.focusColor,
+              autofocus: widget.autofocus,
+              focusNode: widget.focusNode,
+              onFocusChange: (focused) {
+                widget.onFocusChange?.call(focused);
+                if (_focused != focused) {
+                  setState(() => _focused = focused);
+                }
+              },
+              dragStartBehavior: widget.dragStartBehavior,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// [FSwitch]'s style.
+class const FSwitchStyle({
+  /// This [FSwitch]'s color when focused.
+  @override required final Color focusColor,
 
   /// The track's color.
-  ///
-  /// The supported states are:
-  /// * [WidgetState.disabled]
-  /// * [WidgetState.error]
-  /// * [WidgetState.selected]
-  @override
-  final FWidgetStateMap<Color> trackColor;
+  @override required final FVariants<FSwitchVariantConstraint, FSwitchVariant, Color, Delta> trackColor,
 
   /// The thumb's color.
-  ///
-  /// The supported states are:
-  /// * [WidgetState.disabled]
-  /// * [WidgetState.error]
-  /// * [WidgetState.selected]
-  @override
-  final FWidgetStateMap<Color> thumbColor;
+  @override required final FVariants<FSwitchVariantConstraint, FSwitchVariant, Color, Delta> thumbColor,
 
+  /// The label style when [FSwitch.leadingLabel] is true.
+  @override required final FLabelStyle leadingLabelStyle,
+
+  /// The label style when [FSwitch.leadingLabel] is false (the default).
+  @override required final FLabelStyle trailingLabelStyle,
+}) with Diagnosticable, _$FSwitchStyleFunctions {
   /// Creates a [FSwitchStyle].
-  const FSwitchStyle({
-    required this.focusColor,
-    required this.trackColor,
-    required this.thumbColor,
-    required super.labelTextStyle,
-    required super.descriptionTextStyle,
-    required super.errorTextStyle,
-    super.labelPadding,
-    super.descriptionPadding,
-    super.errorPadding,
-    super.childPadding,
-  });
+  this;
 
   /// Creates a [FSwitchStyle] that inherits its properties.
-  factory FSwitchStyle.inherit({required FColors colors, required FStyle style}) {
-    final label = FLabelStyles.inherit(style: style).horizontalStyle;
+  factory inherit({required FColors colors, required FStyle style}) {
+    final labels = FLabelStyles.inherit(style: style);
     return .new(
       focusColor: colors.primary,
-      trackColor: FWidgetStateMap({
-        // Disabled
-        WidgetState.disabled & WidgetState.selected: colors.disable(colors.primary),
-        WidgetState.disabled: colors.disable(colors.border),
-
-        // Enabled / Error
-        WidgetState.selected: colors.primary,
-        WidgetState.any: colors.border,
-      }),
-      thumbColor: .all(colors.background),
-      labelTextStyle: style.formFieldStyle.labelTextStyle,
-      descriptionTextStyle: style.formFieldStyle.descriptionTextStyle,
-      errorTextStyle: style.formFieldStyle.errorTextStyle,
-      labelPadding: label.labelPadding,
-      descriptionPadding: label.descriptionPadding,
-      errorPadding: label.errorPadding,
-      childPadding: label.childPadding,
+      trackColor: FVariants(
+        colors.secondary,
+        variants: {
+          [.disabled]: colors.disable(colors.secondary),
+          //
+          [.selected]: colors.primary,
+          [.selected.and(.disabled)]: colors.disable(colors.primary),
+        },
+      ),
+      thumbColor: .all(colors.brightness == .light ? colors.background : colors.foreground),
+      leadingLabelStyle: labels.horizontalLeadingStyle,
+      trailingLabelStyle: labels.horizontalTrailingStyle,
     );
   }
 }

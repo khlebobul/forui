@@ -1,6 +1,2376 @@
+## 0.28.1
+
+### `FAutocomplete`
+* Fix `FAutocompleteControl.lifted(...)` calling `onChange` during build.
+
+
+### `FButton`
+* Fix `FButton` with a `semanticsLabel` not being focusable by assistive technologies.
+
+
+### `FCalendar` & `FLineCalendar`
+* Fix dates not being focusable by assistive technologies.
+
+
+### `FScaffold`
+* Fix `FScaffold` throwing when the bottom view inset is taller than the scaffold.
+
+
+### `FTappable`
+* Fix `FTappable(excludeSemantics: true)` not being focusable by assistive technologies.
+
+
+### `FTextField` & `FTextFormField`
+* Fix `FTextFieldControl.lifted(...)` calling `onChange` during build.
+* Fix `FTextFormField` with `FTextFieldControl.lifted(...)` throwing inside a `Form` when the value changes.
+
+
+### `FTileGroup`
+* Change `FTileGroupStyle.inherit(...)` description and error text styles to only inherit colors from
+  `FStyle.formFieldStyle`.
+
+* Fix `FTileGroupStyle.inherit(...)` description and error text styles not fully inheriting `typography.body.xs2`.
+
+
+## 0.28.0
+
+This update requires Flutter 3.50.0 and Dart 3.14.0.
+
+### `FAccordion`
+* Add `FAccordionItem.dividerBuilder`.
+* Add `FAccordionStyle.titleCrossAxisAlignment`.
+
+
+### `FBreadcrumb`
+* Fix `FBreadcrumbItem.collapsedTiles(...)` not exposing `onTapHide`.
+
+
+### `FItem` & `FTile`
+* Add `FItemContentStyle.titleSoftWrap`.
+* Add `FItemContentStyle.titleOverflow`.
+* Add `FItemContentStyle.titleMaxLines`.
+* Add `FItemContentStyle.titleTextHeightBehavior`.
+* Add `FItemContentStyle.subtitleSoftWrap`.
+* Add `FItemContentStyle.subtitleOverflow`.
+* Add `FItemContentStyle.subtitleMaxLines`.
+* Add `FItemContentStyle.subtitleTextHeightBehavior`.
+* Add `FRawItemContentStyle.childSoftWrap`.
+* Add `FRawItemContentStyle.childOverflow`.
+* Add `FRawItemContentStyle.childMaxLines`.
+* Add `FRawItemContentStyle.childTextHeightBehavior`.
+
+
+### `FOtpField`
+* Fix `FOtpField` items being laid out in reverse order in RTL.
+
+
+### `FSheet` & `FPersistentSheet`
+* **Breaking** Change bottom sheets to extend behind keyboards as iOS 26+ keyboards are translucent & rounded. Wrap the 
+  sheet's content in a `SafeArea` to keep it above the keyboard.
+* **Breaking** Rename `FModalSheetRoute(resizeToAvoidBottomInset: ...)` to `FModalSheetRoute(avoidBottomInset: ...)`.
+* **Breaking** Rename `FModalSheetRoute.resizeToAvoidBottomInset` to `FModalSheetRoute.avoidBottomInset`.
+* **Breaking** Rename `showFPersistentSheet(resizeToAvoidBottomInset: ...)` to `showFPersistentSheet(avoidBottomInset: ...)`.
+* **Breaking** Rename `showFSheet(resizeToAvoidBottomInset: ...)` to `showFSheet(avoidBottomInset: ...)`. .
+
+## 0.27.7
+
+### `FTimeField`
+* Fix 24-hour `FTimeField` rejecting `0`-hour.
+
+
+## 0.27.6
+
+### `FOverlay`
+* Fix `FOverlay` mutating a disposed render object when unmounted right after its child moves.
+
+
+### `FPointPortal`
+* Fix `FPointPortal` mutating a disposed render object when unmounted right after its child moves.
+
+
+### `FPortal`
+* Fix `FPortal` mutating a disposed render object when unmounted right after its child moves.
+
+
+## 0.27.5
+
+### `FTappable`
+* Fix `FTappable` not animating its bounce after being re-parented, e.g. after a `CupertinoSheetRoute` is shown over it.
+
+
+## 0.27.4
+
+### `FTooltip`
+* Fix `FTooltip` consuming the escape key when the tooltip is hidden.
+* Fix `FTooltip` not being dismissed by the escape key when shown via focus.
+
+
+## 0.27.3
+
+### `FToast`
+* Change toasts to auto-dismiss when `FAccessibility.accessibleNavigation` is true.
+
+* Fix toasts not being dismissible in both directions of an axis when `swipeToDismiss` contains both.
+
+
+## 0.27.2
+
+### `FBottomNavigationBar`
+* Fix `FBottomNavigationBar` double-padding inner content when `safeAreaBottom` is true.
+
+
+## 0.27.1
+
+### `FSelectMenuTile`
+* Fix the menu arrow's base being crossed by a border.
+
+
+## 0.27.0
+
+This update ships a refreshed tooltip & support for adding arrows to context menus and popovers. In addition, substantial 
+accessibility improvements and bug fixes have been made.
+
+### `FAvatar`
+* Fix `semanticsLabel` not being announced while the image is loading or has failed to load.
+* Fix the fallback being clipped at large text scales.
+
+
+### `FBreadcrumb`
+* Add `FBreadcrumbItem.collapsed(arrow: ...)`
+* Add `FBreadcrumbItem.collapsedTiles(arrow: ...)`.
+
+
+### `FCalendar`
+* Fix Tab & Shift+Tab not leaving the calendar.
+
+
+### `FContextMenu`
+* Add arrow & Home/End keyboard navigation to `FContextMenu`.
+* Add menu & menu item semantics roles to `FContextMenu`.
+* Add Shift+F10 (Control+Return on macOS) & menu key shortcuts to open `FContextMenu`.
+
+* Change `FContextMenu.autofocus` to default to true.
+* Change `FContextMenu` items to request focus when hovered.
+
+
+### `FFocusedOutline`
+* **Breaking** Fix outline being painted after a pointer click when the focus highlight is off.
+
+
+### `FItem` & `FItemGroup`
+* Add `FItem.semanticsButton`.
+* Add `FItem.semanticsChecked`.
+* Add `FItem.semanticsInMutuallyExclusiveGroup`.
+* Add `FInheritedItemCallbacks.hoverFocus`.
+* Add `FInheritedItemCallbacks.semanticsRole`.
+
+* Fix `FItem` advertising a no-op tap action to screen readers.
+* Fix `FItem` long-press action not exposed to screen readers when inside a group.
+
+
+### `FLabel`
+* Change error to be a live region on platforms without accessibility announcement support.
+
+* Fix label, description and error not being announced with the form field by screen readers.
+
+
+### `FPortal`
+* Add `FPortalArrowDecoration`.
+* Add `FPortalArrowStyle`.
+* Add `FPortalArrowAlignment`.
+* Add `FPortalGeometry`.
+
+* **Breaking** Change `portalBuilder` to receive the portal's resolved geometry as a third parameter.
+
+
+### `FPopover`
+* Add `FPopover.arrow`.
+* Add `FPopover.childFocusNode`.
+* Add `FPopoverStyle.arrowStyle`.
+
+
+### `FPopoverMenu`
+* Add `FPopoverMenu.arrow`.
+* Add `FPopoverMenu.childFocusNode`.
+* Add `FSubmenuItem.submenuArrow`
+* Add `FSubmenuTile.submenuArrow`.
+* Add arrow & Home/End keyboard navigation to `FPopoverMenu`.
+* Add menu & menu item semantics roles to `FPopoverMenu`.
+
+* Change `FPopoverMenu` items to request focus when hovered.
+* Change focused items and tiles to use the hovered appearance.
+
+
+### `FResizable`
+* Fix divider not being resizable by screen readers.
+* Fix keyboard resizing not calling `onResizeEnd`.
+* Fix default semantic value announcing unrounded extents.
+
+
+### `FSelect` & `FMultiSelect`
+* Add Backspace to clear a clearable `FSelect` while its field is focused.
+* Add Backspace to remove the last tag while a `FMultiSelect` field is focused.
+
+* Fix `FMultiSelect` label and description not being announced with the field by screen readers.
+* Fix `FMultiSelect` tags not announcing that activating them removes the item.
+* Fix items being announced as buttons instead of radio buttons in `FSelect` and checkboxes in `FMultiSelect`.
+* Fix `FMultiSelect` hint being merged into the field's semantic label instead of its hint.
+* Fix search result count changes not being announced to screen readers.
+
+
+### `FSelectMenuTile`
+* Add `FSelectMenuTile.menuArrow`.
+
+* Fix validation state not being exposed to screen readers when validation passes.
+
+
+### `FSlider`
+* Add Home/End to jump a thumb to the track's minimum/maximum.
+
+* Fix value tooltip not shown on keyboard focus.
+* Fix label and description not being announced with the slider by screen readers.
+* Fix thumbs not being adjustable by screen readers.
+* Fix announced increased/decreased values equaling the current value.
+* Fix disabled slider still being announced as enabled by screen readers.
+* Fix disabled slider's thumb still being focusable by screen readers.
+
+
+### `FTile` & `FTileGroup`
+* Fix `FTileGroup` label and description not naming the group for screen readers.
+
+
+### `FTappable`
+* Add `FTappable.hoverFocus`.
+* Add `FTappable.semanticsContainer`.
+* Add `FTappable.semanticsRole`.
+
+* Fix screen reader focus ring staying at the old position after scrolling when used as a text field affix.
+
+
+### `FTextField`
+* Fix obscured text shifting vertically while the last typed character is briefly revealed.
+
+
+### `FTooltip`
+* Add `FTooltip.arrow`.
+* Add `FTooltipStyle.arrowStyle`.
+
+* **Breaking** Change `FTooltip.spacing` default from 4 to 7.
+* **Breaking** Change `FTooltipStyle.inherit` to use a foreground background, and no border or shadow.
+* **Breaking** Change `FTooltipStyle.padding` default from `(14, 10)` to `(12, 6)`.
+
+* **Breaking** Remove `FTooltipStyle.shadow`.
+
+
+### `FToaster`
+* Fix `FToasterEntry.dismiss()` crashing when called before the toast's entrance animation starts.
+* Fix `onDismiss` being called twice when swiping a toast away while accessible navigation is enabled.
+* Fix pressing a toast resuming auto-dismiss instead of pausing it after all toasts were dismissed while paused.
+
+
+## 0.26.0
+
+This update replaces the deprecated `flutter/cupertino.dart` & `flutter/material.dart` libraries with the `cupertino_ui` 
+& `material_ui` packages introduced in Flutter 3.47.
+
+It also includes several QoL improvements, such as a new open range selection controller for `FCalendar`.
+
+Lastly, we have renamed the `forui_assets` package to `forui_lucide` to better reflect its contents, and introduced a
+new `forui_phosphor` package that contains the Phosphor Icons set.
+
+
+### `FAutocomplete`
+* Add `FAutocomplete.clearIconBuilder`.
+* Add `FAutocomplete.enableAutocompletion`.
+
+
+### `FCalendar`
+* Add `FDateSelectionController.openRange(...)`.
+* Add `FDateSelectionControl.managedOpenRange(...)` and `FDateSelectionControl.liftedOpenRange(...)`.
+
+* Fix day, month and year labels being clipped before reaching the calendar edge while paging.
+
+
+### `FDateField`
+* Add `FDateField.clearIconBuilder`.
+
+* Fix Tamil (`ta`) defaulting to English.
+
+
+### `FDateTimePicker` & `FTimePicker`
+* Fix minute wheel showing only `00` in 24-hour mode in locales that use non-western numerals.
+
+
+### `FLabel`
+* Change `FLabel`'s horizontal layouts to place the gap between the label and child in `labelPadding`,
+  `descriptionPadding` and `errorPadding` instead of `childPadding`.
+
+* Fix dead space around the control even when no label, description, and error are provided.
+* Fix controls not being flush with the layout edges, misaligning them with sibling form fields.
+
+
+### `FSelect` & `FMultiSelect`
+* Add `FSelect.clearIconBuilder`.
+* Add `FMultiSelect.clearIconBuilder` and `FMultiSelect.defaultClearIconBuilder`.
+* Add `FSelectSearchFieldProperties.clearIconBuilder`.
+
+
+### `FSlider`
+* Change `FSliderStyle.labelPadding`'s default from `EdgeInsets.only(bottom: 5)` to `EdgeInsets.only(bottom: 15)`.
+
+
+### `FTappable`
+* Add `FTappable(selectable: ...)` to control whether descendant text participates in an enclosing `SelectionArea`.
+  Defaults to false.
+
+* Fix labeled (`excludeSemantics`) and grouped (`FTappableGroup`) tappables dropping `SemanticsAction.tap`.
+
+
+### `FTextField`
+* **Breaking** Change `FFieldClearIconBuilder` to be generic. Use `FFieldClearIconBuilder<FTextFieldStyle>` instead.
+
+
+### `FTimeField`
+* Add `FTimeField.clearIconBuilder`.
+
+* Fix Tamil (`ta`) defaulting to English.
+* Fix Assamese (`as`) and Tamil (`ta`) merging the minute and period into a single segment.
+
+### Others
+* **Breaking** Migrate from deprecated `flutter/cupertino.dart` to `cupertino_ui` package.
+* **Breaking** Migrate from deprecated `flutter/material.dart` to `material_ui` package.
+* **Breaking** Rename `forui_assets` package to `forui_lucide`. Update direct imports to `package:forui_lucide/forui_lucide.dart`.
+
+
+## 0.25.0
+
+This update continues with our ongoing effort to improve Forui's accessibility. It also includes several QoL improvements
+and bugfixes.
+
+### `FAutocomplete`
+* Add `FAutocomplete.contentOverlayLocation`.
+
+
+### `FBreadcrumb`
+* Add `FBreadcrumbItem.collapsed(menuSemanticsLabel: ...)` and `FBreadcrumbItem.collapsedTiles(menuSemanticsLabel: ...)`.
+
+* **Breaking** Change `FBreadcrumbItem.collapsed(semanticsLabel: ...)` and
+  `FBreadcrumbItem.collapsedTiles(semanticsLabel: ...)` to label the trigger. Use `menuSemanticsLabel` to label the menu.
+
+* Fix `FBreadcrumbItem` ignoring `autofocus`, `focusNode`, `onFocusChange`, `onHoverChange`, `onVariantChange` and
+  `FBreadcrumbStyle.focusedOutlineStyle`.
+* Fix `FBreadcrumbItem` without an `onPress` being announced as a disabled button and changing color on hover.
+
+
+### `FButton`
+* Add `FButton.onDisabledPress`.
+* Add `FButton.semanticsTooltip`.
+
+
+### `FContextMenu`
+* Add `FContextMenu.overlayLocation`.
+
+
+### `FDateField`
+* Add `FDateFieldCalendarProperties.overlayLocation`.
+
+
+### `FDialog`
+* Add `FDialogRouteStyle.defaultBarrierFilter`.
+* Add `FDialogRoute.capturedScopes`.
+
+* **Breaking** Change `FDialogRouteStyle.barrierFilter` and `FDialogStyle.backgroundFilter` to accept a `BuildContext`.
+* **Breaking** Remove `FDialogRouteStyle.inherit(colors: ...)`. Use `FDialogRouteStyle.inherit()` instead.
+
+* Fix `showFDialog` not restyling the dialog and barrier when the theme changes while open.
+
+
+### `FHeaderAction`
+* Add `FHeaderAction.semanticsTooltip`.
+
+
+### `FIcons`
+We have replaced the `FIconBuilder` function with `FIcon` to fix widgets flickering whenever the same `FThemeData` is
+rebuilt.
+
+* Add `FIcon`.
+
+* **Breaking** Remove `FIconBuilder`. Use `FIcon` instead.
+* **Breaking** Remove `FIcons.iconData(...)`. Use `FIcon(...)` instead.
+
+* Fix widgets flickering when an equal `FThemeData` is recreated.
+
+
+### `FItem` & `FTile`
+* Add `FItem.semanticsTooltip` and `FTile.semanticsTooltip`.
+
+
+### `FModalBarrier` & `FAnimatedModalBarrier`
+* **Breaking** Change `FAnimatedModalBarrier.filter` to accept a `BuildContext`.
+
+
+### `FOverlay`
+* Add `FOverlay.overlayLocation`.
+
+
+### `FPagination`
+* Fix `FPagination`'s previous and next buttons being enabled on the first and last pages.
+* Fix `FPagination`'s ellipsis being announced by screen readers.
+* Fix `FPagination`'s page buttons being announced without their page number.
+
+
+### `FPointPortal`
+* Add `FPointPortal.overlayLocation`.
+
+
+### `FPopover`
+* Add `FPopover.overlayLocation`.
+* Add `FPopover.traversalGrouped`.
+
+* **Breaking** Change `FPopoverStyle.barrierFilter` and `FPopoverStyle.backgroundFilter` to accept a `BuildContext`.
+
+* Fix `FPopover` content not being traversed immediately after its child.
+
+
+### `FPopoverMenu`
+* Add `FPopoverMenu.overlayLocation`, `FSubmenuItem.submenuOverlayLocation` and `FSubmenuTile.submenuOverlayLocation`.
+
+
+### `FPortal`
+* Add `FPortal.overlayLocation`.
+* Add `FPortal.traversalGrouped`.
+
+* Fix `FPortal` content not being traversed immediately after its child.
+
+
+### `FSelect` & `FMultiSelect`
+* Add `FSelect.contentOverlayLocation` and `FMultiSelect.contentOverlayLocation`.
+
+
+### `FSelectMenuTile`
+* Add `FSelectMenuTile.menuOverlayLocation`.
+
+
+### `FSheet`
+* Add `FModalSheetStyle.defaultBarrierFilter`.
+* Add `FModalSheetRoute.capturedScopes`.
+
+* **Breaking** Change `FModalSheetStyle.barrierFilter` to accept a `BuildContext`.
+* **Breaking** Remove `FModalSheetStyle.inherit(colors: ...)`. Use `FModalSheetStyle.inherit()` instead.
+
+* Fix `showFSheet` content not restyling when the theme changes while open.
+
+
+### `FTappable`
+* Add `FTappable.onDisabledPress`.
+* Add `FTappable.semanticsTooltip`.
+
+* Fix pressed effect applying to ancestor tappables when a nested tappable is pressed.
+
+
+### `FTheme`
+* Add `FTheme.capture` and `FCapturedTheme`.
+
+
+### `FTimeField`
+* Add `FTimeFieldPickerProperties.overlayLocation`.
+
+
+### `FToast` & `FToaster`
+* Fix toasts not restyling when the theme changes while shown.
+
+
+### `FTooltip`
+* Add `FTooltip.overlayLocation`.
+
+* **Breaking** Remove `FTooltip.semanticsLabel`. Set `semanticsTooltip` on the trigger instead.
+
+
+## 0.24.3
+
+### `FAutocomplete`
+* Fix crash when an external focus node is reused by another widget after `FAutocomplete` is disposed.
+* Fix `FAutocomplete` not responding to focus changes after its focus node is swapped.
+
+
+### `FSelect` & `FMultiSelect`
+* Fix crash when the search field's external controller is modified after the popover closes.
+
+
+## 0.24.2
+
+### `FHeader`
+* Fix `FHeader.nested` crashing when given a tight width constraint.
+
+
+## 0.24.1
+
+### `FTooltip`
+* Add `FTooltipStyle.constraints`.
+
+
+## 0.24.0
+
+This update ships a refreshed CLI with a richer, more interactive experience, including the ability to build your own
+custom theme.
+
+The default layouts of several widgets, such as `FCard`, were too hard to customize through the style API. They've
+been removed and can instead be generated in your project with the CLI or copied from forui.dev, then modified
+directly.
+
+Lastly, we've shipped several accessibility improvements as part of our ongoing effort. Most notably, all widgets now
+automatically reduce or disable motion to match the OS's accessibility settings.
+
+### `FAccessibility`
+* Add `FAccessibility`, `FAccessibilityScope`, and `FAccessibilityMotion`.
+
+
+### `FAccordionItem`
+* Change `FAccordionItem` to expand and collapse instantly when motion is reduced or disabled.
+
+* Fix `FAccordionItem` header not exposing its expanded state.
+
+
+### `FAlert`
+* Add `FAlert.liveRegion`.
+
+
+### `FAutocomplete`
+* Change `FAutocomplete` to announce the number of suggestions to screen readers.
+
+* Fix `FAutocomplete` not exposing its expanded state to screen readers.
+* Fix `FAutocomplete` not announcing the inline completion to screen readers.
+* Fix `FAutocomplete` arrow keys not navigating past the first suggestion on web.
+
+
+### `FAvatar`
+* Change `FAvatar` to skip its cross-fade when animations are disabled.
+
+* Fix `FAvatarStyle.fadeInDuration` being ignored.
+
+
+### `FBadge`
+* **Breaking** Remove `FBadgeContentStyle`. Use `FBadgeStyle.labelTextStyle` and `FBadgeStyle.padding` instead.
+* **Breaking** Remove `FBadgeStyle.contentStyle`. Use `FBadgeStyle.labelTextStyle` and `FBadgeStyle.padding` instead.
+
+
+### `FBottomNavigationBar` & `FBottomNavigationBarItem`
+* Add `FBottomNavigationBarData.length`.
+* Add `FBottomNavigationBarItem.semanticsLabel`.
+
+* Change `FBottomNavigationBarItem` to announce its position, e.g. "Tab 2 of 4", to screen readers.
+
+
+### `FBreadcrumb`
+* Fix collapsed `FBreadcrumb` trigger not exposing its expanded state.
+
+
+### `FCalendar`
+* Add PageUp/PageDown, Shift+PageUp/PageDown, and Home/End keyboard navigation to the grids.
+
+* Change `FCalendar` to jump between pages when animations are disabled.
+* Improve `FCalendar` accessibility.
+
+* Fix calendar month/year header not exposing its expanded state.
+* Fix calendar days not exposing their selected state to screen readers.
+
+
+### `FCard`
+`FCard` no longer provides a built-in content layout. Generate one with the CLI or copy it from forui.dev, then
+customize the widget directly instead of through the style API.
+
+* Add `FCard.builder`.
+* Add `FCardStyle.titleTextStyle`, `FCardStyle.subtitleTextStyle`, and `FCardStyle.padding`.
+
+* **Breaking** Rename `FCard.raw` to `FCard(child: ...)` instead.
+
+* **Breaking** Remove `FCard(...)`. Run `dart run forui snippet create` instead.
+* **Breaking** Remove `FCardContentStyle`. Use `FCardStyle.titleTextStyle`, `FCardStyle.subtitleTextStyle`, and
+  `FCardStyle.padding` instead.
+
+
+### `FCheckbox`
+* Change `FCheckbox` to swap instantly when animations are disabled.
+
+* Fix `FCheckbox` not exposing its checkbox role and checked state.
+
+
+### `FCircularProgress`
+* Change `FCircularProgress` to render statically when animations are disabled.
+
+
+### `FCollapsible`
+* Fix `FCollapsible` keeping collapsed content focusable and announced by screen readers.
+
+
+### `FColors`
+* **Breaking** Remove all predefined color schemes except `FColors.neutralLight` and `FColors.neutralDark`. Run
+  `dart run forui theme create` to generate a custom theme.
+
+
+### `FContextMenu`
+* Change `FContextMenu` to fade without scaling when motion is reduced.
+
+* Fix `FContextMenu` background filter overflowing its rounded bounds.
+
+
+### `FDateField`
+* Fix `FDateField.calendar` not displaying its selected date when driven by a lifted selection control.
+* Fix combined `FDateField` not dismissing its calendar on Escape while the input is focused.
+* Fix `FDateField` trigger not exposing its expanded state to screen readers.
+
+
+### `FDateSelectionControl`
+* Add `FDateSelectionControl.liftedSingle(...)`, `FDateSelectionControl.liftedMulti(...)` and
+  `FDateSelectionControl.liftedRange(...)`.
+
+* **Breaking** Remove `FDateSelectionControl.lifted(...)`. Use `FDateSelectionControl.liftedSingle(...)`,
+  `FDateSelectionControl.liftedMulti(...)` or `FDateSelectionControl.liftedRange(...)` instead.
+
+
+### `FDateTimePicker`
+* Change `hour24` to `bool?`. Defaults to `MediaQuery.alwaysUse24HourFormat`.
+* Change `FDateTimePicker` wheels to expose adjustable value and label semantics to screen readers.
+
+
+### `FDeterminateProgress`
+* Change `FDeterminateProgress` to jump to its value when animations are disabled.
+
+* Fix `FDeterminateProgress` not exposing its value to screen readers.
+
+
+### `FDialog`
+`FDialog` no longer provides a built-in content layout. Generate one with the CLI or copy it from forui.dev, then
+customize the widget directly instead of through the style API.
+
+* Add `FDialogStyle.titleTextStyle` and `FDialogStyle.bodyTextStyle`.
+
+* Change `FDialog` to fade without scaling when motion is reduced.
+* **Breaking** Rename `FDialog.raw(...)` to `FDialog(...)`.
+
+* **Breaking** Remove `FDialog(...)`. Run `dart run forui snippet create` instead.
+* **Breaking** Remove `FDialogContentStyle`. Use `FDialogStyle.titleTextStyle` and `FDialogStyle.bodyTextStyle` instead.
+
+* Fix `FDialog` background filter overflowing its rounded bounds.
+
+
+### `FHeaderAction`
+* Add `semanticsLabel` to `FHeaderAction.x`.
+
+* Change `FHeaderAction.back` and `FHeaderAction.x` to default to localized semantics labels.
+
+* Fix `FHeaderAction.selected` not being forwarded to screen readers.
+
+
+### `FIcons`
+* Add `FIcons.error`.
+
+
+### `FItem` & `FTile`
+* Add `expanded`.
+
+
+### `FLabel`
+* Change `FLabel` to show errors instantly when motion is reduced or disabled.
+
+
+### `FLineCalendar`
+* Change `FLineCalendar` days to announce their today status and mutually exclusive selection to screen readers.
+
+
+### `FPicker`
+* Add `FPickerWheel.semanticsLabel` and `FPickerWheel.semanticsValueBuilder`.
+
+* Change `FPicker` to jump to selected items when motion is reduced or disabled.
+* Change `FPickerWheel` to expose adjustable value and label semantics to screen readers.
+
+
+### `FPopover`
+* Change `FPopover` (and `FSelect`, `FAutocomplete`) to fade without scaling when motion is reduced.
+
+* Fix `FPopover` background filter overflowing its rounded bounds.
+* Fix `FPopover` not dismissing on Escape while focus is on the trigger.
+
+
+### `FPopoverMenu`
+* Add `physics` to `FPopoverMenu` and `FPopoverMenu.tiles`.
+
+* Fix `FSubmenuItem` and `FSubmenuTile` triggers not exposing their expanded state.
+* Fix `FPopoverMenu` background filter overflowing its rounded bounds.
+
+
+### `FPortal` & `FPointPortal`
+* Fix portal (and dependents like `FPopover`, `FSelect`, and `FAutocomplete`) rendering behind the soft keyboard when
+  shown inside a scrollable within a Material `Scaffold`.
+
+
+### `FProgress`
+* Change `FProgress` to render a static partial fill when animations are disabled.
+
+
+### `FRadio`
+* Change `FRadio` to update instantly when animations are disabled.
+
+* Fix `FRadio` not exposing its radio role and checked state.
+
+
+### `FResizable`
+* Fix `FResizable` resetting regions to their initial sizes when the main-axis constraint changes (e.g. window resize).
+
+
+### `FSelect` & `FMultiSelect`
+* Fix `FSelect` and `FMultiSelect` trigger not exposing its expanded state.
+* Fix `FMultiSelect` not exposing its invalid state when validation fails.
+* Fix `FSelect` not opening on Space.
+
+
+### `FSelectMenuTile`
+* Fix `FSelectMenuTile` trigger not exposing its expanded state.
+
+
+### `FSheet` & `FPersistentSheet`
+* Change `FSheet` and `FPersistentSheet` to cross-fade instead of sliding when motion is reduced.
+
+
+### `FSidebarItem`
+* Change `FSidebarItem` to reveal instantly when motion is reduced or disabled, keeping its fade under reduced.
+
+* Fix collapsible `FSidebarItem` not exposing its expanded state.
+
+
+### `FSwitch`
+* Fix `FSwitch` announcing its state twice to screen readers.
+
+
+### `FTabs`
+* **Breaking** Rename `FTabsStyle.height` to `FTabsStyle.minHeight`.
+* Change `FTabs` to switch tabs instantly when motion is reduced or disabled.
+
+* Fix `FTabs` clipping labels taller than the tab bar. Tabs now grow to fit the tallest label and center the rest.
+
+
+### `FTappable`
+* Add `button`, `checked`, `expanded`, `hint`, and `inMutuallyExclusiveGroup`.
+
+* Change `FTappable` to skip its press bounce when animations are disabled.
+
+
+### `FTextFormField`
+* **Breaking** Remove `FTextFormField.password(error: ...)`. It was erroneously included even though it did nothing.
+
+
+### `FTheme` & `FThemes`
+* Add `FTheme.neutral`.
+
+* **Breaking** Remove `FThemes`. Use `FTheme.neutral`, or run `dart run forui theme create` to generate a custom theme.
+
+
+### `FTimeField`
+* Change `hour24` to `bool?`. Defaults to `MediaQuery.alwaysUse24HourFormat`.
+
+* Fix `FTimeField.picker` trigger not exposing its expanded state to screen readers.
+
+
+### `FTimePicker`
+* Change `hour24` to `bool?`. Defaults to `MediaQuery.alwaysUse24HourFormat`.
+* Change `FTimePicker` wheels to expose adjustable value and label semantics to screen readers.
+
+
+### `FToast`
+* Add a screen reader announcement via a live region when a toast appears.
+
+* Change toasts to appear and dismiss instantly, and to not auto-dismiss, when accessible navigation is enabled.
+* Change toasts to appear instantly when motion is reduced or disabled.
+* Change the toast stack to expand and collapse instantly when motion is reduced or disabled.
+
+
+### `FTooltip`
+* Add `FTooltip.semanticsLabel` to expose the tip to screen readers as the child's tooltip.
+
+* Change the default `FTooltipStyle.hoverExitDuration` to 100ms from `Duration.zero`.
+* Change `FTooltip` to fade without scaling when motion is reduced.
+
+* Fix `FTooltip` dismissing when the pointer moves from the target onto the tip.
+
+
+### Others
+* Add italic support to the bundled `Inter` font.
+
+* Change form field error messages to display a leading `FIcons.error` icon.
+* Change the bundled `Inter` font to a variable font.
+
+* Fix focus outlines and highlights persisting after a pointer click when Flutter web semantics are enabled. Focus
+  decorations now follow `FocusManager.highlightMode`.
+
+
+## 0.23.0
+
+This update introduces the long-awaited context menu, a revamped calendar, and support for multiple typefaces.
+
+
+### `FCalendar` (New)
+`FCalendar` was one of the first complex widgets we implemented back in 2024, and it is showing its age. We have 
+re-implemented `FCalendar` with more selection modes, a controller for programmatic navigation, and updated styling
+and an API similar to other widgets. 
+
+* Add `FDateSelectionControl`.
+* Add `FDateSelectionController`.
+
+* **Breaking** Re-implement `FCalendar`.
+* **Breaking** Change `FCalendarControl` to handle programmatic navigation. See `FDateSelectionControl` for handling date selection.
+* **Breaking** Change `FCalendarController` to handle programmatic navigation. See `FDateSelectionController` for handling date selection.
+
+
+### `FCheckbox`
+* Add support for styling the label in the `focused` state.
+
+
+### `FCollapsible`
+* Add `FCollapsible.axis` to collapse the child horizontally.
+
+
+### `FContextMenu` (New)
+* Add `FContextMenu`.
+
+
+### `FDateField`
+* Add split grid and wheel calendar modes via `FDateFieldGridSplitCalendarProperties` and `FDateFieldWheelCalendarProperties`.
+* Add `FDateField.selectionControl` to control the selected date.
+* Add `FDateField.validator` as a top-level parameter.
+
+* **Breaking** Change `FDateFieldCalendarProperties` to a sealed class. Use `FDateFieldGridCalendarProperties` for the
+  default grid calendar.
+* **Breaking** Move the calendar's selectable range, today's date, `dayBuilder`, `autoHide`, `popoverBuilder`, and
+  popover positioning onto the `calendar` properties.
+* **Breaking** Change `FDateFieldPopoverBuilder`'s second argument from `FDateFieldController` to `FCalendarController`.
+
+* **Breaking** Remove `FDateFieldController` and `FDateFieldControl`. Use `FDateField.selectionControl`
+ (`FDateSelectionControl`) and `FDateField.validator` instead.
+* **Breaking** Remove `FDateField.calendar(initialType: ...)`.
+
+
+### `FFormField`
+* Add `FFormFieldVariant.focused`.
+* Add `FFormFieldErrorVariant.focused`.
+
+
+### `FItem` & `FTile`
+* Fix nested `FTappable`-based widgets (e.g. `FButton` in a prefix or suffix) not receiving their own taps when the
+  enclosing tile is inside an `FItemGroup` or `FTileGroup`.
+
+
+### `FLineCalendar`
+* Add `FLineCalendar.selectable` to determine whether a date can be selected.
+
+* **Breaking** Change `FLineCalendarControl.managed(controller: ...)` to accept `FDateSelectionController<DateTime?>`
+  instead of `FCalendarController<DateTime?>`.
+
+* **Breaking** Remove `FLineCalendarControl.managed(selectable: ...)`. Use `FLineCalendar.selectable` instead.
+* **Breaking** Remove `FLineCalendarControl.lifted(selectable: ...)`. Use `FLineCalendar.selectable` instead.
+
+
+### `FLocalizations`
+* **Breaking** Remove `FLocalizations.fullDate`. Use `DateFormat.yMMMMd` instead.
+* **Breaking** Remove `FLocalizations.year`. Use `DateFormat.y` instead.
+* **Breaking** Remove `FLocalizations.yearMonth`. Use `DateFormat.yMMMM` instead.
+* **Breaking** Remove `FLocalizations.abbreviatedMonth`. Use `DateFormat.MMM` instead.
+* **Breaking** Remove `FLocalizations.day`. Use `DateFormat.d` instead.
+* **Breaking** Remove `FLocalizations.shortDate`. Use `DateFormat.yMd` instead.
+
+
+### `FPointPortal` (New)
+* Add `FPointPortal`.
+
+
+### `FRadio`
+* Add support for styling the label in the `focused` state.
+
+
+### `FResizable`
+* Add `FResizableRegion.flex(...)` for proportionally-sized regions.
+
+* **Breaking** Change `FResizableRegion` to a sealed class with `FResizableRegion.fixed(...)` and
+  `FResizableRegion.flex(...)`.
+* **Breaking** Rename `FResizableRegion(...)` to `FResizableRegion.fixed(...)`.
+* **Breaking** Rename `FResizableRegion.region(...)` to `FResizableRegion.fixed(...)`.
+* **Breaking** Rename `FResizableRegion(initialExtent: ...)` to `FResizableRegion.fixed(extent: ...)`.
+
+
+### `FSelect` & `FMultiSelect`
+* Add support for styling the label in the `focused` state.
+
+* Fix `FMultiSelect` retaining the highlight on the first item instead of the last tapped item.
+
+
+### `FSelectMenuTile`
+* Add support for styling the label in the `focused` state.
+
+
+### `FSwitch`
+* Add support for styling the label in the `focused` state.
+
+* Fix `FSwitch` throwing when a `focusNode` is provided.
+* Fix `FSwitch` registering two focus nodes, causing it to be a duplicate stop when tabbing through.
+
+
+### `FTappable` & `FTappableGroup`
+* Fix `FTappable` throwing a null check error when unmounted mid-gesture inside an `FTappableGroup`.
+
+
+### `FTypography` & `FTypeface`
+
+We've added support for multiple typefaces by introducing a `FTypeface` that contains a text scale and changing 
+`FTypography` to contain a `display` and `body` typeface.
+
+* Add `FTypeface`, a single typeface's text scale.
+* Add `FTypeface.fontFamilyFallback`.
+* Add `FTypography.body` and `FTypography.display` typefaces.
+
+* **Breaking** Split `FTypography` into two `FTypeface`s. Replace `typography.<token>` with `typography.body.<token>` 
+  (e.g. `typography.sm` becomes `typography.body.sm`).
+* **Breaking** Rename `FTypographyExtension` to `FScalableExtension`.
+
+
+## 0.22.3
+
+Relax SDK constraints to allow Flutter and Dart beta/pre-release versions.
+
+### `FSelect` & `FMultiSelect`
+* Fix `FSelect` & `FMultiSelect`'s popovers causing ancestor scrollables to jump when opened.
+
+
+## 0.22.2
+
+### `FAutocomplete`
+* Add `FAutocomplete.onItemPress` callback.
+
+
+## 0.22.1
+
+### Others
+* Fix `icon-mapping` CLI snippet referencing Lucide brand icons removed in 0.22.0.
+
+
+## 0.22.0
+
+### `FAccordionItem`
+* **Breaking** Change `FAccordionItem.icon` from `Widget` to `Widget?`. Defaults to `FIcons.chevronDown`.
+
+
+### `FAlert`
+* Add `FAlert.clipBehavior` to clip the alert's content to the inner path of its decoration. Defaults to `Clip.none`.
+
+* **Breaking** Change `FAlert.icon` from `Widget` to `Widget?`. Defaults to `FIcons.circleAlert`.
+
+
+### `FAutocomplete`
+* Add `FAutocomplete.text(...)`.
+* Add `FAutocomplete.textBuilder(...)`.
+* Add `FAutocomplete.format`.
+* Add `FAutocomplete.parse`.
+
+* **Breaking** Add `FAutocompleteContentStyle` parameter to `FAutocomplete.contentErrorBuilder` callback.
+* **Breaking** Change `FAutocomplete` to `FAutocomplete<T>`.
+* **Breaking** Change `FAutoCompleteContentBuilder` to `FAutocompleteContentBuilder<T>`.
+* Change `FAutocomplete.contentLoadingBuilder` to nullable; pass `null` to hide the popover while loading.
+* Change `FAutocomplete.contentEmptyBuilder` to nullable; pass `null` to hide the popover when there are no results.
+* Change `FAutocomplete.contentErrorBuilder`; pass `null` to hide the popover when there is an error.
+
+* Fix `FAutocomplete` not showing context menu by default.
+* Fix `FAutocomplete` not notifying control's `onChange` callback when a suggestion is selected via tap or tab completion.
+* Fix `FAutocomplete` committing the first suggestion when `TextInputAction.next` or Tab is pressed while the popover
+  is open and no inline typeahead completion is available.
+* Fix `FAutocomplete` popover staying open after Tab moves focus to another form field.
+
+### `FAvatar`
+* **Breaking** Add `FAvatarStyle.fallbackIcon`. Defaults to `FIcons.userRound`.
+
+
+### `FBreadcrumb`
+* Add `icon` parameter to `FBreadcrumbItem.collapsed` and `FBreadcrumbItem.collapsedTiles`. Defaults to
+  `FIcons.ellipsis`.
+
+* Change `FBreadcrumb.divider` default to resolve from `FIcons.chevronRight`.
+* **Breaking** Change `FBreadcrumbItem.cacheExtent` to `FBreadcrumbItem.scrollCacheExtent`.
+
+
+### `FButton`
+* Fix `FButton` announcing both `semanticsLabel` and child semantics when `semanticsLabel` is set.
+
+
+### `FCalendar`
+* **Breaking** Add `FCalendarHeaderStyle.previousIcon`, `FCalendarHeaderStyle.toggleIcon`, and
+  `FCalendarHeaderStyle.nextIcon`. Defaults to `FIcons.chevronLeft` and `FIcons.chevronRight`.
+
+
+### `FCard`
+* Add `FCard.clipBehavior` to clip the card's content to the inner path of its decoration. Defaults to `Clip.none`.
+
+
+### `FCheckbox`
+* **Breaking** Add `FCheckboxStyle.icon`. Defaults to `FIcons.check`.
+
+
+### `FCircularProgress`
+* **Breaking** Change `FCircularProgress.icon` from `IconData` to `FIconBuilder`. The default, `.loader`, and
+  `.pinwheel` constructors resolve their icon from `FIcons` at build time.
+
+
+### `FColors`
+* Add `ThemeExtension` support via `FColors(extensions: ...)`, `FColors.extension<T>()`, and `FColors.extensions`.
+
+
+### `FDateField`
+* Change `FDateField.defaultIconBuilder` to resolve the calendar icon from `FIcons.calendar`.
+* Change `FDateField` date format localizations to match CLDR 42. 
+
+### `FDialog`
+* Add `FDialog.resizeToAvoidInsets` to opt out of view insets padding.
+* Add `FDialog.clipBehavior` to clip the dialog's content to the inner path of its decoration. Defaults to `Clip.none`.
+
+
+### `FHeaderAction`
+* Change `FHeaderAction.back` and `FHeaderAction.x` to resolve their icons from `FIcons.arrowLeft` and `FIcons.x`.
+
+* Fix `FHeaderAction.style` type from `FHeaderActionStyle?` to `FHeaderActionStyleDelta`.
+
+
+### `FIcons`
+Add `FIcons`, a set of semantic icon tokens exposed via `FThemeData.icons`. This allows the icons used by widgets to be
+customized globally. Defaults to Lucide-backed set, `FIcons.lucide()`.
+
+* Add `FIconBuilder` typedef and `FIcons.iconData` helper for wrapping an `IconData` as a builder.
+
+
+### `FItem` & `FItemGroup`
+* **Breaking** Change `FItemGroup.cacheExtent` to `FItemGroup.scrollCacheExtent`.
+* **Breaking** Remove `FItemContentStyle.inherit(suffixedPadding: ...)` and
+  `FItemContentStyle.inherit(unsuffixedPadding: ...)`. Padding is now inlined based on the new `touch` parameter.
+* **Breaking** Remove `FRawItemContentStyle.inherit(padding: ...)`. Padding is now inlined based on the new `touch`
+  parameter.
+* **Breaking** Rename `FItemStyle.rawItemContentStyle` to `FItemStyle.rawContentStyle`.
+* **Breaking** Rename `FItemStyle.margin` to `FItemStyle.padding`.
+* **Breaking** Rename `FItemStyle.decoration` to `FItemStyle.contentDecoration`.
+* Remove `FItemStyle.menuInsets(...)`. Use `FItemContentStyle.inherit(touch: ...)` and
+  `FRawItemContentStyle.inherit(touch: ...)` instead.
+* Remove `FItemStyle.selectInsets(...)`. Use `FItemContentStyle.inherit(touch: ...)` and
+  `FRawItemContentStyle.inherit(touch: ...)` instead.
+
+* Fix `FItemGroup` content not clipping properly at rounded corners.
+
+
+### `FLineCalendar`
+* Add `FLineCalendarScrollControl`.
+* Add `FLineCalendarScrollController`.
+* Add `FLineCalendar.scrollControl`.
+
+* **Breaking** Move `FLineCalendar.start`, `end`, `today`, `initialScroll`, and `initialScrollAlignment` to
+  `FLineCalendarScrollControl.managed(...)`.
+* **Breaking** Rename `FLineCalendar.cacheExtent` to `FLineCalendar.scrollCacheExtent`.
+
+
+### `FPagination`
+* Add settable `FPaginationController.pages`, `FPaginationController.siblings`, and `FPaginationController.showEdges`.
+
+* Change `FPagination.previous` and `FPagination.next` defaults to resolve from `FIcons.chevronLeft` and
+  `FIcons.chevronRight`.
+
+
+### `FPopover`
+* Add `FPopover.popoverClipBehavior` to clip the popover's content to the inner path of its decoration. Defaults to
+  `Clip.none`.
+
+
+### `FPopoverMenu`
+* Add `FSubmenuItem.submenuHideRegion`.
+* Add `FSubmenuTile.submenuHideRegion`.
+
+* Change `FSubmenuItem.suffix` and `FSubmenuTile.suffix` defaults to resolve from `FIcons.chevronRight`.
+
+* **Breaking** Change `FPopoverMenu.cacheExtent` to `FPopoverMenu.scrollCacheExtent`.
+* **Breaking** Change `FSubmenuItem.submenuCacheExtent` to `FSubmenuItem.submenuScrollCacheExtent`.
+* **Breaking** Change `FSubmenuTile.submenuCacheExtent` to `FSubmenuItem.submenuScrollCacheExtent.
+
+* Fix `FPopoverMenu` content not clipping properly at rounded corners.
+
+
+### `FResizable`
+* Add `FResizableDividerStyle.hapticFeedback`. Defaults to `FHapticFeedback.lightImpact`.
+* Add `FResizableController.hapticFeedbackVelocity`. Defaults to `6.5`.
+
+* **Breaking** Add `FResizableDividerThumbStyle.icon`. Defaults to `FIcons.gripVertical` (horizontal axis) or
+  `FIcons.gripHorizontal` (vertical axis).
+* Change `FResizableStyles.inherit(...)` to require a `hapticFeedback` parameter.
+
+* Fix horizontal `FResizable` not mirroring under `TextDirection.rtl`.
+
+
+### `FSelect` & `FMultiSelect`
+* Add `FSelect.retainFocus`. Defaults to `true` on desktop and `false` on touch.
+
+* **Breaking** Add `FMultiSelectFieldStyle.clearIcon`. Defaults to `FIcons.x`.
+* **Breaking** Add `FMultiSelectTagStyle.icon`. Defaults to `FIcons.x`.
+* **Breaking** Add `FSelectScrollHandleStyle.upIcon` and `FSelectScrollHandleStyle.downIcon`. Defaults to
+  `FIcons.chevronUp` and `FIcons.chevronDown`.
+
+* Change `FSelect.defaultIconBuilder` and `FMultiSelect.defaultIconBuilder` to resolve the chevron from
+  `FIcons.chevronDown`.
+* Change `FSelectSearchFieldProperties.defaultIconBuilder` to resolve the search icon from `FIcons.search`.
+
+* Fix `FSelect` retaining field focus after an item is selected on touch devices.
+
+
+### `FSelectMenuTile`
+* Change `FSelectMenuTile.suffix` default to resolve from `FIcons.chevronsUpDown`.
+
+* **Breaking** Change `FSelectMenuTile.cacheExtent` to `FSelectMenuTile.scrollCacheExtent`.
+
+
+### `FSelectTile` & `FSelectTileGroup`
+* **Breaking** Change `FSelectTile.checkedIcon` and `FSelectTile.uncheckedIcon` from `Widget` to `Widget?`. Defaults
+  to `FIcons.check`; the unchecked variant is rendered transparent to preserve layout.
+* **Breaking** Change `FSelectTileGroup.cacheExtent` to `FSelectTileGroup.scrollCacheExtent`.
+
+
+### `FSidebar` & `FSidebarItem`
+* **Breaking** Add `FSidebarItemStyle.collapsibleIcon`. Defaults to `FIcons.chevronRight`.
+
+
+### `FSlider`
+* Add `FSliderHaptic` enum.
+* Add `FSliderStyle.collisionHapticFeedback`.
+* Add `FSliderStyle.tickHapticFeedback`.
+* Add `FSliderController.hapticFeedbackVelocity`.
+
+* **Breaking** Change `FSliderController.slide(...)` to return `FSliderHaptic?`.
+* **Breaking** Change `FSliderController.step(...)` to return `bool`.
+* **Breaking** Change `FSliderController.tap(...)` to return `({FSliderActiveThumb? thumb, bool haptic})` instead of `bool?`.
+
+
+### `FStyle` & `FThemeData`
+* Add `FThemeData.hapticFeedback`.
+* Add `FThemeData.icons` for theming icons used by Forui widgets. See `FIcons`.
+* Add `ThemeExtension` support via `FStyle(extensions: ...)`, `FStyle.extension<T>()`, and `FStyle.extensions`.
+
+* **Breaking** Remove `FStyle.hapticFeedback`. Use `FThemeData.hapticFeedback` instead.
+* **Breaking** Remove `colors`, `typography`, and `style` parameters from `FThemeData.copyWith`. Rebuild `FThemeData`
+  directly to change these.
+
+
+### `FTappable`
+* Add `onPressDown`.
+* Add `onPressCancel`.
+* Add `onPressMove`.
+* Add `onPressUp`.
+* Add `onLongPressDown`.
+* Add `onLongPressCancel`.
+* Add `onLongPressStart`.
+* Add `onLongPressMove`.
+* Add `onLongPressEnd`.
+* Add `onDoubleTapDown`.
+* Add `onDoubleTapCancel`.
+* Add `onSecondaryPressDown`.
+* Add `onSecondaryPressCancel`.
+* Add `onSecondaryPressUp`.
+* Add `onSecondaryLongPressDown`.
+* Add `onSecondaryLongPressCancel`.
+* Add `onSecondaryLongPressStart`.
+* Add `onSecondaryLongPressMove`.
+* Add `onSecondaryLongPressEnd`.
+
+
+### `FTextField`
+* Add `FTextFieldStyle.constraints`, enforcing a minimum height per size variant.
+
+* Change `FTextField.defaultObscureIconBuilder` to resolve eye icons from `FIcons.eye` and `FIcons.eyeClosed`.
+* Change `FTextField.defaultClearIconBuilder` to resolve the clear icon from `FIcons.x`.
+
+
+### `FTimeField`
+* Change `FTimeField.defaultIconBuilder` to resolve the clock icon from `FIcons.clock4`.
+* Change `FTimeField` time format localizations to match CLDR 42.
+
+### `FToast` & `FToaster`
+* Add `FToast.clipBehavior` to clip the toast's content to the inner path of its decoration. Defaults to `Clip.none`.
+
+* Change `FToasterStyle.toastAlignment` default to `FToastAlignment.topCenter` on touch devices.
+* Change `showFToast`/`showRawFToast` default `swipeToDismiss` to derive from the resolved alignment.
+
+
+### `FTileGroup`
+* **Breaking** Change `FTileGroup.cacheExtent` to `FTileGroup.scrollCacheExtent`.
+
+* Fix `FTileGroup` content not clipping properly at rounded corners.
+
+
+### `FTypography`
+* Add `FTypographyExtension`.
+* Add `FTypographyExtension` support via `FTypography(extensions: ...)`, `FTypography.extension<T>()`, and
+  `FTypography.extensions`.
+
+
+### Others
+* Change CLI to print generated file paths as `file://` URIs so they are clickable in JetBrains IDEs.
+* Change `forui theme create` to split the generated theme across `theme.dart`, `colors.dart`,
+  `typography.dart`, and `style.dart`.
+* Change `forui style create` default output directory from `lib/theme` to `lib/theme/styles`.
+
+* Fix spurious `LicenseRegistry` entries, including a hyphen-only "package" name, caused by separator rows in `LICENSE`.
+
+
+## 0.21.3
+
+### `FDeterminateProgress`
+* **Breaking** Change `FDeterminateProgressMotion.duration` to be the total animation duration regardless of value
+  delta.
+
+* Fix `FDeterminateProgress` track fill desyncing from the value when a non-linear motion curve is used.
+
+
+### `FHeader`
+* Fix `FHeader` ignoring `FHeaderStyle.decoration` on the root variant.
+
+
+## 0.21.2
+
+### `FSelectMenuTile`
+* Fix `FSelectMenuTile` rendering an extra border when a custom style is supplied inside a `FTileGroup`.
+
+
+## 0.21.1
+
+### `FHeader`
+* Add `FHeaderStyle.constraints`.
+
+* Fix `FHeader.nested` rendering taller than `FHeader` on desktop themes.
+
+
+## 0.21.0
+
+### `FTypography`
+* Add `FTypography.defaultFontFamily` static constant.
+
+* Change default leading distribution from proportional to even.
+* **Breaking** Rename `FTypography.defaultFontFamily` to `FTypography.fontFamily`.
+
+* Fix default text styles created by `FTypography` to include a `fontFamily`.
+
+
+### `FButton`
+* Add `FButton(prefixBuilder: ...)`.
+* Add `FButton(suffixBuilder: ...)`.
+* Add `FButton(builder: ...)`.
+* Add `FButton.icon(builder: ...)`.
+* Add `FButtonContentBuilder` typedef.
+* Add `FButtonIconContentBuilder` typedef.
+* Add `FButtonContentStyle.constraints` and `FButtonIconContentStyle.constraints` to enforce minimum size.
+
+
+### `FCheckbox`
+* Add `FCheckbox(leadingLabel: ...)`.
+* Add `FCheckboxStyle.leadingLabelStyle`.
+* Add `FCheckboxStyle.trailingLabelStyle`.
+
+* **Breaking** Change `FCheckboxStyle` to not extend `FLabelStyle`. Use `FCheckboxStyle.leadingLabelStyle` and
+  `FCheckboxStyle.trailingLabelStyle` instead.
+
+
+### `FDateField`
+* Add `FDateField.defaultFormat`.
+
+* **Breaking** Change `FDateField.calendar(format: ...)` from `DateFormat?` to
+  `String Function(BuildContext, DateTime, DateFormat)`.
+
+
+### `FDateTimePicker`
+* Add `FDateTimePicker`.
+* Add `FDateTimePickerController`.
+* Add `FDateTimePickerStyle`.
+
+
+### `FDialog`
+We've changed `FDialog`'s default styling to be more aesthetically pleasing.
+
+* Add `FDialog.image` parameter.
+* Add `FDialogContentStyle.titlePadding`.
+* Add `FDialogContentStyle.bodyPadding`.
+* Add `FDialogContentStyle.imageSpacing`.
+* Add `FDialogContentStyle.expandActions`.
+* Add `FDialogContentStyles` extension type.
+* Add `FDialogStyle.slidePressHapticFeedback`.
+
+* **Breaking** Change `FDialogContentStyle` fields to have defaults instead of being required.
+* **Breaking** Change `VerticalContent` alignment from center to start.
+* **Breaking** Remove `FDialogContentStyle.bodySpacing`. Use `FDialogContentStyle.titleSpacing` instead.
+
+
+### `FHapticFeedback`
+* Add `FHapticFeedback`.
+
+
+### `FLabel`
+* Add `FLabelLayout` enum.
+
+* **Breaking** Replace `FLabel(axis: ...)` with `FLabel(layout: ...)`. Use `FLabelLayout.horizontalEnd` instead of
+  `Axis.horizontal` and `FLabelLayout.vertical` instead of `Axis.vertical`.
+* **Breaking** Replace `FLabelStyles.horizontalStyle` with `FLabelStyles.horizontalLeadingStyle` and
+  `FLabelStyles.horizontalTrailingStyle`.
+
+
+### `FItem`
+* Add `FInheritedItemCallbacks`.
+* Add `FItemMixin.submenu(...)` shorthand for `FSubmenuItem`.
+
+
+### `FItemGroup`
+* Add `FItemGroupStyle.slidePressHapticFeedback`.
+
+
+### `FLineCalendar`
+We've changed `FLineCalendar`'s default styling to be more aesthetically pleasing.
+
+* **Breaking** Change `FLineCalendarStyle.padding` to `FLineCalendarStyle.itemSpacing`.
+
+* Fix widget inspector crashing when tapping on a line calendar item.
+
+
+### `FRadio`
+* Add `FRadio(leadingLabel: ...)`.
+* Add `FRadioStyle.leadingLabelStyle`.
+* Add `FRadioStyle.trailingLabelStyle`.
+
+* **Breaking** Change `FRadioStyle` to not extend `FLabelStyle`. Use `FRadioStyle.leadingLabelStyle` and
+  `FRadioStyle.trailingLabelStyle` instead.
+
+
+### `FPopover`
+* Add `FPopoverStyle.motion`.
+* Add `FPopoverController.show(animated:)`.
+* Add `FPopoverController.hide(animated:)`.
+* Add `FPopoverController.toggle(animated:)`.
+
+* **Breaking** Remove `FPopoverControl.managed(motion: ...)`. Configure motion via `FPopoverStyle` instead.
+* **Breaking** Remove `FPopoverControl.lifted(motion: ...)`. Configure motion via `FPopoverStyle` instead.
+* **Breaking** Remove `FPopoverController(motion: ...)`. Configure motion via `FPopoverStyle` instead.
+
+* Fix root and nested popovers with barriers incorrectly being dismissed with a single tap.
+
+
+### `FPopoverMenu`
+* Add `FPopoverMenu.faded`.
+* Add `FPopoverMenuMotion`.
+* Add `FPopoverMenuStyle.menuMotion`.
+* Add `FSubmenuItem`.
+* Add `FSubmenuTile`.
+* Add `FPopoverMenuStyle.hoverEnterDuration`.
+* Add `FPopoverMenuStyle.minWidth`.
+* Add `FPopoverMenuStyle.hapticFeedback`.
+
+* Fix `FPopoverMenuStyle` tiles not having a selected decoration style.
+* Fix `FPopoverMenuStyle` items not showing card background.
+* Fix `FPopoverMenu` not resetting active submenu state when menu is closed.
+
+
+### `FTextField`
+* Add `FTextFieldStyle.cursorWidth`.
+* Add `FTextFieldStyle.cursorOpacityAnimates`.
+
+
+### `FTabs`
+* Add swipe/scroll navigation when `expands` is true, with `BouncingScrollPhysics` by default.
+* Add `FTabs.contentPhysics` to customize the content area's scroll physics.
+
+* **Breaking** Remove `FTabs.swipeablePhysics`. Use `FTabs.contentPhysics` instead.
+
+
+### `FTile`
+* Add `FTileMixin.submenu(...)` shorthand for `FSubmenuTile`.
+* Add `FTileMixin.tile(variant: ...)`.
+* Add `FTileMixin.raw(variant: ...)`.
+
+
+### `FTileGroup`
+* Add `FTileGroupStyle.slidePressHapticFeedback`.
+
+
+### `FTimeField`
+* Add `FTimeField.defaultFormat`.
+
+* **Breaking** Change `FTimeField.picker(format: ...)` from `DateFormat?` to
+  `String Function(BuildContext, FTime, DateFormat)`.
+
+
+### `FTimePicker`
+* Add `FTimePickerStyle.hapticFeedback`.
+* Add `FTimePickerStyle.hourFlex`.
+* Add `FTimePickerStyle.minuteFlex`.
+* Add `FTimePickerStyle.periodFlex`.
+
+* Change `FTimePickerStyle.inherit(...)` to accept `touch` parameter.
+
+
+### `FSlider`
+* **Breaking** Remove `FSliderStyle.tooltipMotion`. Configure motion via `FTooltipStyle.motion` instead.
+
+
+### `FTooltip` & `FTooltipGroup`
+* Add `FTooltipStyle.hapticFeedback`.
+* Add `FTooltipStyle.motion`.
+* Add `FTooltipStyle.hoverEnterDuration`.
+* Add `FTooltipStyle.hoverExitDuration`.
+* Add `FTooltipStyle.longPressExitDuration`.
+* Add `FTooltipGroup.style`.
+* Add `FTooltipController.show(animated:)`.
+* Add `FTooltipController.hide(animated:)`.
+* Add `FTooltipController.toggle(animated:)`.
+
+* **Breaking** Remove `FTooltipControl.managed(motion: ...)`. Configure motion via `FTooltipStyle` instead.
+* **Breaking** Remove `FTooltipControl.lifted(motion: ...)`. Configure motion via `FTooltipStyle` instead.
+* **Breaking** Remove `FTooltipController(motion: ...)`. Configure motion via `FTooltipStyle` instead.
+* **Breaking** Remove `FTooltip(hoverEnterDuration: ...)`. Configure via `FTooltipStyle` instead.
+* **Breaking** Remove `FTooltip(hoverExitDuration: ...)`. Configure via `FTooltipStyle` instead.
+* **Breaking** Remove `FTooltip(longPressExitDuration: ...)`. Configure via `FTooltipStyle` instead.
+* **Breaking** Remove `FTooltipGroup(hoverEnterDuration: ...)`. Configure via `FTooltipStyle` instead.
+* **Breaking** Remove `FTooltipGroup(hoverExitDuration: ...)`. Configure via `FTooltipStyle` instead.
+* **Breaking** Remove `FTooltipGroup(longPressExitDuration: ...)`. Configure via `FTooltipStyle` instead.
+
+
+### `FOtpField`
+* Add `FOtpField`.
+
+
+### `FOverlay`
+* Add `FOverlay`.
+* Add `FOverlayControl`.
+
+
+### `FPicker`
+* Add `FPickerStyle.hapticFeedback`.
+
+* Change `FPickerStyle.inherit(...)` to accept `touch` parameter.
+
+
+### `FPortal`
+* **Breaking** Replace `FPortal(controller: ...)` with `FPortal(control: .managed(controller: ...))`.
+
+* Fix portal not repositioning when the child widget changes size.
+
+
+### `FStyle`
+* Add `FStyle.hapticFeedback`.
+
+
+### `FSwitch`
+* Add `FSwitch(leadingLabel: ...)`.
+* Add `FSwitchStyle.leadingLabelStyle`.
+* Add `FSwitchStyle.trailingLabelStyle`.
+
+* **Breaking** Change `FSwitchStyle` to not extend `FLabelStyle`. Use `FSwitchStyle.leadingLabelStyle` and
+  `FSwitchStyle.trailingLabelStyle` instead.
+
+
+## 0.20.4
+
+### `FSelect`
+* Fix `onChange` not being called when clearing via the clear button.
+
+
+## 0.20.3
+
+### `FToaster`
+* Fix `SelectableText` and other widgets that require an `Overlay` ancestor not working inside toasts.
+
+
+
+## 0.20.2
+
+### `FSelectMenuTile`
+* Fix `FSelectMenuTile` not inheriting the primary tile style from the parent `FTileGroup`.
+
+
+### `FTileGroup`
+* Fix `FTileGroupStyle.tileStyles` type to `FTileStyles`.
+
+## 0.20.1
+
+### `FCalendar`
+* Fix inconsistent border radius.
+
+### `FPortal`
+* Fix incomplete view insets being applied when a keyboard is sliding up while the portal is being built.
+
+
+
+## 0.20.0
+
+This update builds upon the styling overhaul by introducing desktop and touch variants of each theme and making widget
+sizes consistent across each platform.
+
+### `FAlert`
+* Add `FAlertVariant.primary`.
+
+* **Breaking** Change `FAlert.variant` type from `FAlertVariant?` to `FAlertVariant`. Use `FAlertVariant.primary` instead
+  of `null`.
+* **Breaking** Change `FAlertStyle.decoration` type from `BoxDecoration` to `Decoration`.
+
+
+### `FAutocomplete`
+* Add `FAutocomplete.contentCutout`.
+* Add `FAutocomplete.contentCutoutBuilder`.
+* Add `FAutocomplete.contentUseViewPadding`.
+* Add `FAutocomplete.contentUseViewInsets`.
+* Add `FAutocomplete.retainFocus`.
+* Add `FAutocomplete.popoverBuilder`.
+* Add `FAutocomplete.size`.
+* Add `FAutocompleteFieldSizeStyles`.
+* Add `FAutocompleteFieldStyle`.
+
+* Change `FAutocompleteFieldStyle.typeaheadTextStyle` type from `FVariants<..., TextStyle, ...>` to
+  `FVariants<..., TextStyle?, ...>`.
+* Change `FAutocompleteSection` layout to better align with the latest shadcn version.
+
+* **Breaking** Rename `FAutocompleteStyle.fieldStyle` to `FAutocompleteStyle.fieldStyles`. Type changed from
+  `FTextFieldStyle` to `FAutocompleteFieldSizeStyles`.
+* **Breaking** Move `FAutocompleteStyle.composingTextStyle` and `FAutocompleteStyle.typeaheadTextStyle` to
+  `FAutocompleteFieldStyle`.
+* **Breaking** Remove `FAutocomplete.defaultClearable`. Use `FTextField.defaultClearable` instead.
+* **Breaking** Remove `FAutocomplete.defaultBuilder`. Use `FTextField.defaultBuilder` instead.
+* **Breaking** Remove `FAutocomplete.defaultPopoverBuilder`. Use `FPopover.defaultPopoverBuilder` instead.
+
+* Fix `FAutocomplete` not closing suggestions popover when pressing enter/done.
+* Fix `FAutocomplete` showing typeahead text when disabled or unfocused.
+
+
+### `FBadge`
+* Add `FBadgeVariant.primary`.
+
+* **Breaking** Change `FBadge.variant` type from `FBadgeVariant?` to `FBadgeVariant`. Use `FBadgeVariant.primary` instead
+  of `null`.
+* **Breaking** Change `FBadgeStyle.decoration` type from `BoxDecoration` to `Decoration`.
+* **Breaking** Remove `FBadgeStyles.defaultBadgeRadius`. Use `FBorderRadius.pill` instead.
+
+
+### `FBreadcrumb`
+* Add `FBreadcrumbItem.collapsed(cutout: ...)`.
+* Add `FBreadcrumbItem.collapsed(cutoutBuilder: ...)`.
+* Add `FBreadcrumbItem.collapsed(intrinsicWidth: ...)`.
+
+
+### `FBottomNavigationBar`
+* Add `FBottomNavigationBarStyle.slideableItems` for slide-across interaction.
+
+* **Breaking** Change `FBottomNavigationBarStyle.decoration` type from `BoxDecoration` to `Decoration`.
+* **Breaking** Change `FBottomNavigationBarItemStyle.inherit` icon and text colors/variants.
+
+
+### `FButton`
+* Add `FButtonVariant.primary`.
+* Add `FButtonSizeVariant.md`.
+
+* **Breaking** Change `FButton.variant` type from `FButtonVariant?` to `FButtonVariant`. Use `FButtonVariant.primary`
+  instead of `null`.
+* **Breaking** Change `FButton.size` type from `FButtonSizeVariant?` to `FButtonSizeVariant`. Use `FButtonSizeVariant.md`
+  instead of `null`.
+* **Breaking** Change `FButtonStyle.decoration` type from `FVariants<..., BoxDecoration, BoxDecorationDelta>` to
+  `FVariants<..., Decoration, DecorationDelta>`.
+
+
+### `FCalendar`
+* Add `FCalendarControl.defaultSelectable`.
+
+* **Breaking** Change `FCalendarStyle.decoration` type from `BoxDecoration` to `Decoration`.
+
+
+### `FCard`
+* **Breaking** Change `FCardStyle.decoration` type from `BoxDecoration` to `Decoration`.
+
+
+### `FCheckbox`
+* **Breaking** Change `FCheckboxStyle.decoration` type from `FVariants<..., BoxDecoration, BoxDecorationDelta>` to
+  `FVariants<..., Decoration, DecorationDelta>`.
+
+
+### `FCircularProgress`
+* Add `FCircularProgress.size`.
+* Add `FCircularProgressSizeStyles` and `FCircularProgressSizeVariant`.
+
+* **Breaking** Rename `FThemeData.circularProgressStyle` to `FThemeData.circularProgressStyles`. Type changed from
+  `FCircularProgressStyle` to `FCircularProgressSizeStyles`.
+
+
+### `FDeterminateProgress`
+* **Breaking** Change `FDeterminateProgressStyle.trackDecoration` and `fillDecoration` types from `BoxDecoration` to
+  `Decoration`.
+
+
+### `FDateField`
+* Add `FDateField.formFieldKey`.
+* Add `FDateFieldCalendarProperties.cutout`.
+* Add `FDateFieldCalendarProperties.cutoutBuilder`.
+* Add `FDateFieldCalendarProperties.popoverBuilder`.
+* Add `FDateFieldCalendarProperties.useViewPadding`.
+* Add `FDateFieldCalendarProperties.useViewInsets`.
+* Add `FDateField.popoverBuilder`.
+* Add `FDateField.size`.
+
+* **Breaking** Change `FDateField.prefixBuilder` type from `FFieldIconBuilder<FDateFieldStyle>?` to
+  `FFieldIconBuilder<FTextFieldStyle>?`.
+* **Breaking** Change `FDateField.suffixBuilder` type from `FFieldIconBuilder<FDateFieldStyle>?` to
+  `FFieldIconBuilder<FTextFieldStyle>?`.
+* **Breaking** Rename `FDateFieldStyle.fieldStyle` to `FDateFieldStyle.fieldStyles`. Type changed from
+  `FTextFieldStyle` to `FTextFieldSizeStyles`.
+* **Breaking** Remove `FDateField.defaultFieldBuilder`. Use `FTextField.defaultBuilder` instead.
+* **Breaking** Remove `FDateField.defaultPopoverBuilder`. Use `FPopover.defaultPopoverBuilder` instead.
+
+* Fix `FDateField.calendar` clear button not resetting controller value to null.
+
+
+### `FDialog`
+* Add `FDialogStyle.slideableActions` for slide-across interaction between dialog actions.
+
+* **Breaking** Change `FDialogStyle.decoration` type from `BoxDecoration` to `Decoration`.
+
+
+### `FHeader`
+* Add `FHeaderVariant.root`.
+* Add `FHeaderStyle.slidableActions` for slide-across interaction between header actions.
+
+* **Breaking** Change `FHeaderStyle.decoration` type from `BoxDecoration` to `Decoration`.
+
+
+### `FItem` & `FItemGroup`
+* Add `FItemVariant.primary`.
+* Add `FItem.onDoubleTap`.
+* Add `FItemGroup.intrinsicWidth`.
+* Add `FItemStyle.shape` for clipping items.
+* Add `FItemGroupStyle.slideableItems` for slide-across interaction.
+* Add `FItemContentStyle.unsuffixedPadding`.
+
+* **Breaking** Change `FItemStyle.decoration` type from `FVariants<..., BoxDecoration, BoxDecorationDelta>` to
+  `FVariants<..., Decoration, DecorationDelta>`.
+* **Breaking** Change `FItemGroupStyle.decoration` type from `BoxDecoration` to `Decoration`.
+* **Breaking** Rename `FItemStyle.border` to `FItemStyle.shape`.
+* **Breaking** Rename `FItemContentStyle.padding` to `FItemContentStyle.suffixedPadding`.
+
+* Fix `FItemDivider.indented` not masking the gap area with the item's background color.
+* Fix `FItem` not being clipped to its shape.
+* Fix `FItem` long press triggering an empty callback instead of falling back to `onPress` when `onLongPress` is null.
+
+
+### `FLineCalendar`
+* Add `FLineCalendar.defaultBuilder`.
+
+* **Breaking** Change `FLineCalendarStyle.decoration` type from `FVariants<..., BoxDecoration, BoxDecorationDelta>` to
+  `FVariants<..., Decoration, DecorationDelta>`.
+
+
+### `FModalBarrier` & `FAnimatedModalBarrier`
+* Add `FModalBarrier.defaultCutoutBuilder`.
+* Add `FModalBarrier.cutout`.
+* Add `FModalBarrier.cutoutBuilder`.
+* Add `FAnimatedModalBarrier.cutout`.
+* Add `FAnimatedModalBarrier.cutoutBuilder`.
+
+* Fix `FModalBarrier` incorrectly excluding semantics when barrier is dismissible.
+
+
+### `FPagination`
+* **Breaking** Change `FPaginationStyle.itemDecoration` type from `FVariants<..., BoxDecoration, BoxDecorationDelta>`
+  to `FVariants<..., Decoration, DecorationDelta>`.
+
+
+### `FPopover`
+* Add `FPopover.cutout`.
+* Add `FPopover.cutoutBuilder`.
+* Add `FPopover.useViewPadding`.
+* Add `FPopover.useViewInsets`.
+* Add `FPopover.defaultBuilder`.
+* Add `FPopover.defaultPopoverBuilder`.
+
+* **Breaking** Rename `FPopoverStyle.viewPadding` to `FPopoverStyle.popoverPadding`.
+* **Breaking** Change `FPopoverStyle.decoration` type from `BoxDecoration` to `Decoration`.
+
+
+### `FPopoverMenu`
+* Add `FPopoverMenu.cutout`.
+* Add `FPopoverMenu.cutoutBuilder`.
+* Add `FPopoverMenu.intrinsicWidth`.
+* Add `FPopoverMenu.useViewPadding`.
+* Add `FPopoverMenu.useViewInsets`.
+* Add `FPopoverMenu.defaultItemBuilder`.
+* Add `FPopoverMenu.defaultTileBuilder`.
+
+* Change `FPopoverMenu` to intrinsically size to menu contents.
+
+* **Breaking** Remove `FPopoverMenu.defaultBuilder`. Use `FPopover.defaultBuilder` instead.
+
+
+### `FPortal`
+* Add `FPortal.useViewPadding`.
+* Add `FPortal.useViewInsets`.
+* Add `FPortal.padding`.
+
+* **Breaking** Change `FPortal.barrier` type from `Widget?` to `Widget Function(RenderBox? cutout)?`.
+* **Breaking** Remove `FPortal.viewInsets`. Use `FPortal.useViewPadding`, `FPortal.useViewInsets`, and `FPortal.padding`
+  instead.
+
+* Fix portal not recalculating overflow whenever the child moves.
+
+
+### `FProgress`
+* **Breaking** Change `FProgressStyle.trackDecoration` and `fillDecoration` types from `BoxDecoration` to `Decoration`.
+
+
+### `FResizable`
+* Add `FResizable.defaultLabel`.
+
+* **Breaking** Change `FResizableDividerThumbStyle.decoration` type from `BoxDecoration` to `Decoration`.
+
+
+### `FScaffold`
+* **Breaking** Change `FScaffoldStyle.headerDecoration` and `footerDecoration` types from `BoxDecoration` to
+  `Decoration`.
+
+
+### `FSelect` & `FMultiSelect`
+* Add `FSelect.formFieldKey`.
+* Add `FMultiSelect.formFieldKey`.
+* Add `FSelect.contentCutout`.
+* Add `FSelect.contentCutoutBuilder`.
+* Add `FSelect.contentUseViewPadding`.
+* Add `FSelect.contentUseViewInsets`.
+* Add `FMultiSelect.contentCutout`.
+* Add `FMultiSelect.contentCutoutBuilder`.
+* Add `FMultiSelect.contentUseViewPadding`.
+* Add `FMultiSelect.contentUseViewInsets`.
+* Add `FSelect.popoverBuilder`.
+* Add `FMultiSelect.popoverBuilder`.
+* Add `FMultiSelect.size`.
+* Add `FMultiSelectFieldSizeStyles`.
+* Add `FSelect.size`.
+* Add `FSelectSearchFieldProperties.size`.
+
+* Change `FSelectSection` layout to better align with the latest shadcn version.
+
+* **Breaking** Change `FMultiSelect.prefixBuilder` type from `FFieldIconBuilder<FMultiSelectStyle>?` to
+  `FFieldIconBuilder<FMultiSelectFieldStyle>?`.
+* **Breaking** Change `FMultiSelect.suffixBuilder` type from `FFieldIconBuilder<FMultiSelectStyle>?` to
+  `FFieldIconBuilder<FMultiSelectFieldStyle>?`.
+* **Breaking** Change `FSelect.prefixBuilder` type from `FFieldIconBuilder<FSelectStyle>?` to
+  `FFieldIconBuilder<FTextFieldStyle>?`.
+* **Breaking** Change `FSelect.suffixBuilder` type from `FFieldIconBuilder<FSelectStyle>?` to
+  `FFieldIconBuilder<FTextFieldStyle>?`.
+* **Breaking** Change `FSelectSearchFieldProperties.prefixBuilder` type from `FFieldIconBuilder<FSelectSearchStyle>?`
+  to `FFieldIconBuilder<FTextFieldStyle>?`.
+* **Breaking** Change `FSelectSearchFieldProperties.suffixBuilder` type from `FFieldIconBuilder<FSelectSearchStyle>?`
+  to `FFieldIconBuilder<FTextFieldStyle>?`.
+* **Breaking** Change `FMultiSelectTagBuilder` `style` parameter type from `FMultiSelectStyle` to
+  `FMultiSelectFieldStyle`.
+* **Breaking** Move `FMultiSelectStyle.tagStyle` to `FMultiSelectFieldStyle.tagStyle`.
+* **Breaking** Rename `FMultiSelectStyle.fieldStyle` to `FMultiSelectStyle.fieldStyles`. Type changed from
+  `FMultiSelectFieldStyle` to `FMultiSelectFieldSizeStyles`.
+* **Breaking** Rename `FSelectStyle.fieldStyle` to `FSelectStyle.fieldStyles`. Type changed from `FTextFieldStyle` to
+  `FTextFieldSizeStyles`.
+* **Breaking** Rename `FSelectSearchStyle.fieldStyle` to `FSelectSearchStyle.fieldStyles`. Type changed from
+  `FTextFieldStyle` to `FTextFieldSizeStyles`.
+* **Breaking** Remove `FSelect.defaultFieldBuilder`. Use `FTextField.defaultBuilder` instead.
+* **Breaking** Remove `FSelect.defaultPopoverBuilder`. Use `FPopover.defaultPopoverBuilder` instead.
+* **Breaking** Remove `FSelect.defaultValidator`. Use `FFormFieldProperties.defaultValidator` instead.
+* **Breaking** Remove `FMultiSelect.defaultPopoverBuilder`. Use `FPopover.defaultPopoverBuilder` instead.
+* **Breaking** Remove `FMultiSelect.defaultValidator`. Use `FFormFieldProperties.defaultValidator` instead.
+* **Breaking** Remove `FSelectSearchFieldProperties.defaultClearable`. Use `FTextField.defaultClearable` instead.
+
+* Fix `FSelect` and `FMultiSelect` autofocusing first item on touch devices.
+
+
+### `FSidebar`
+* **Breaking** Change `FSidebarStyle.decoration` type from `BoxDecoration` to `Decoration`.
+
+
+### `FSelectGroup`
+* Add `FSelectGroup.formFieldKey`.
+
+
+### `FSlider`
+* Add `FSlider.formFieldKey`.
+* Add `FSlider.defaultTooltipBuilder`.
+* Add `FSlider.defaultSemanticValueFormatter`.
+
+* Fix disabled slider ticks showing through active track due to transparency.
+
+
+### `FTabs`
+* **Breaking** Change `FTabsStyle.decoration` and `indicatorDecoration` types from `BoxDecoration` to `Decoration`.
+
+* Fix `FTabs` showing Material hover overlay on tabs.
+
+
+### `FTappable` & `FTappableGroup`
+* Add `FTappableGroup` that enables slide-across interaction between `FTappable`s.
+* Add slide-across long press support to `FTappableGroup`.
+* Add `FTappable.defaultBuilder`.
+
+* **Breaking** Change `FTappableStyle.pressedEnterDuration` default from 200ms to 100ms.
+* **Breaking** Change `FTappableStyle.pressedExitDuration` default from 0ms to 100ms.
+* **Breaking** Change `FTappableMotion.bounceUpDuration` default from 120ms to 100ms.
+
+* Fix incorrectly handling of platform changes.
+
+
+### `FSelectMenuTile`
+* Add `FSelectMenuTile.formFieldKey`.
+* Add `FSelectMenuTile.menuCutout`.
+* Add `FSelectMenuTile.menuCutoutBuilder`.
+* Add `FSelectMenuTile.menuIntrinsicWidth`.
+* Add `FSelectMenuTile.menuUseViewPadding`.
+* Add `FSelectMenuTile.menuUseViewInsets`.
+
+
+### `FSelectTileGroup`
+* Add `FSelectTileGroup.formFieldKey`.
+* Add `FSelectTileGroup.intrinsicWidth`.
+
+
+### `FTimeField`
+* Add `FTimeField.formFieldKey`.
+* Add `FTimeFieldPickerProperties.cutout`.
+* Add `FTimeFieldPickerProperties.cutoutBuilder`.
+* Add `FTimeFieldPickerProperties.popoverBuilder`.
+* Add `FTimeFieldPickerProperties.useViewPadding`.
+* Add `FTimeFieldPickerProperties.useViewInsets`.
+* Add `FTimeField.clearable`.
+* Add `FTimeField.popoverBuilder`.
+* Add `FTimeField.size`.
+
+* **Breaking** Rename `FTimeFieldStyle.fieldStyle` to `FTimeFieldStyle.fieldStyles`. Type changed from
+  `FTextFieldStyle` to `FTextFieldSizeStyles`.
+* **Breaking** Remove `FTimeField.defaultFieldBuilder`. Use `FTextField.defaultBuilder` instead.
+* **Breaking** Remove `FTimeField.defaultPopoverBuilder`. Use `FPopover.defaultPopoverBuilder` instead.
+
+* Fix `FTimeField.picker` not showing hint text when no initial time is provided.
+* Fix `FTimeField.picker` clear button not resetting controller value to null.
+
+
+### `FTextField` & `FTextFormField`
+* Add `FTextFormField.formFieldKey`.
+* Add `FTextField.size` and `FTextFormField.size` for `sm`, `md`, and `lg` size variants.
+* Add `FTextFieldSizeStyles` and `FTextFieldSizeVariant`.
+* Add `FTextField.prefixIconBuilder`.
+* Add `FTextField.defaultBuilder`.
+* Add `FTextField.defaultClearable`.
+* Add `FTextField.defaultClearIconBuilder`.
+* Add `FTextField.defaultObscureIconBuilder`.
+* Add `FTextField.defaultContextMenuBuilder`.
+
+* **Breaking** Remove `FTextFormField.defaultErrorBuilder`. Use `FFormFieldProperties.defaultErrorBuilder` instead.
+
+* Fix `FTextFormField` incorrectly forwarding `key` to inner `Input` widget, causing `GlobalKey` collisions.
+* Fix `FTextField.clearable` clear icon not appearing immediately when text changes while focused.
+* Fix `FTextFormField.onTapOutside` not being used internally.
+
+
+### `FTheme` & `FBasicTheme`
+* Add `FBorderRadius` with size tokens (`xs`, `sm`, `md`, `lg`, `xl`, `xl2`, `xl3`, `pill`).
+* Add color scheme constants to `FColors`.
+* Add `FTypography.xs3`.
+* Add `FTypography.xs2`.
+* Add `FTypography.inherit(touch: ...)`.
+* Add `FThemeData(touch: ...)`.
+
+* Re-add `FColors.disable(background: ...)` optional parameter for alpha-blending disabled colors against a background.
+* **Breaking** Change `FThemes.*.light`/`dark` from `FThemeData` to `FThemes.*.*.desktop/touch`.
+* **Breaking** Rename `FThemeData.textFieldStyle` to `FThemeData.textFieldStyles`. Type changed from `FTextFieldStyle`
+  to `FTextFieldSizeStyles`.
+* **Breaking** Change default `FTheme`/`FBasicTheme` text size from `md` to `sm`.
+* **Breaking** Change `FStyle.borderRadius` from `BorderRadius` to `FBorderRadius`.
+* **Breaking** Remove `FLerpBorderRadius`. Use `BorderRadius` instead.
+* **Breaking** Rename `FTypography.base` to `FTypography.md`.
+* **Breaking** Change `FTypography` default sizes — each token is now one level larger.
+
+
+### `FTile` & `FTileGroup`
+* Add `FTileStyles.primary` resolving via `FItemVariant.primary`.
+* Add `FTile.onDoubleTap`.
+* Add `FTileGroup.intrinsicWidth`.
+* Add `FTileStyle.shape` for clipping standalone tiles.
+* Add `FTileGroupStyle.slideableTiles` for slide-across interaction.
+
+* **Breaking** Change `FTileGroupStyle.decoration` type from `BoxDecoration` to `Decoration`.
+
+* Fix `FTile` long press triggering an empty callback instead of falling back to `onPress` when `onLongPress` is null.
+
+
+### `FToast`
+* Change `FToast` layout to better align with the latest shadcn version.
+
+* **Breaking** Change `FToastStyle.decoration` type from `BoxDecoration` to `Decoration`.
+
+
+### `FTooltip`
+* Add `FTooltip.useViewPadding`.
+* Add `FTooltip.useViewInsets`.
+* Add `FTooltip.defaultBuilder`.
+
+* **Breaking** Change `FTooltipStyle.decoration` type from `BoxDecoration` to `Decoration`.
+
+
+### Others
+* Add `Decorations` extension on `Decoration` for extracting common visual properties.
+* Add `FPlatformVariantConstraint` extension type.
+* Add `Sentinels`.
+* Add `FPortal.defaultBuilder`.
+* Add `FFormFieldProperties.defaultValidator`.
+
+* Change default border shape from `RoundedRectangleBorder` to `RoundedSuperellipseBorder`.
+
+* **Breaking** Rename `desktop` parameter to `touch` (with inverted logic) and change from `bool desktop = false` to
+  `required bool touch` in all `.inherit()` constructors and `FThemeData(...)`.
+
+* Fix widget `.inherit()` constructors not using `FStyle.borderWidth` for `BorderSide` widths.
+* Fix `FVariants.resolve` returning `base` instead of `null` when a variant is explicitly set to `null`.
+
+
+## 0.19.0
+
+This is a minor follow-up that adds some missing features and addresses some QoL issues discovered after the 0.18.0 release.
+
+### `FAlert`
+* Add `FAlertStyles.primary` and `FAlertStyles.destructive` getters.
+
+
+### `FBadge`
+* Add `FBadgeStyles.primary`, `FBadgeStyles.secondary`, `FBadgeStyles.destructive`, and `FBadgeStyles.outline` getters.
+
+
+### `FButton`
+* Add `FButton.onDoubleTap` callback.
+* Add `FButtonStyles.primary`, `FButtonStyles.secondary`, `FButtonStyles.destructive`, `FButtonStyles.outline`, and
+  `FButtonStyles.ghost` getters.
+* Add `FButtonSizeStyles.xs`, `FButtonSizeStyles.sm`, and `FButtonSizeStyles.lg` getters.
+
+* **Breaking** Remove `FButtonSizes` typedef. Use `FButtonSizeStyles` instead.
+
+
+### `FDivider`
+* Add `FDividerStyles.horizontal` and `FDividerStyles.vertical` getters.
+
+
+### `FHeader`
+* Add `FHeaderAction.onDoubleTap` callback.
+* Add `FHeaderStyles.root` and `FHeaderStyles.nested` getters.
+
+
+### `FItem`
+* Add `FItemStyles.primary` and `FItemStyles.destructive` getters.
+
+
+### `FResizable`
+* Add `FResizableAxisVariant.horizontal`.
+* Add `FResizableStyles.horizontal` and `FResizableStyles.vertical` getters.
+
+
+### `FSelect` & `FMultiSelect`
+* Add `FMultiSelectTag.onDoubleTap` callback.
+
+
+### `FSlider`
+* Add `FSliderAxisVariant.horizontal`.
+* Add `FSliderStyles.horizontal` and `FSliderStyles.vertical` getters.
+
+
+### `FTappable`
+* Add `FTappable.onDoubleTap` callback.
+
+* Fix bounce animation triggering for all pointer types instead of only those with matching callbacks.
+* Fix `onVariantChange` callback receiving a mutated set instead of the original previous set.
+
+
+### `FThemeData`
+* **Breaking** Change `FThemeData` variant-based field types to use wrapped extension types (`FAlertStyles`,
+  `FBadgeStyles`, etc.).
+
+
+### `FTile`
+* Add `FTileStyles.primary` and `FTileStyles.destructive` getters.
+
+
+### `FToaster`
+* Add `dismissThreshold` to `showFToast`, `showRawFToast`, and `FToasterState.show`.
+
+
+### Others
+* Add `DecorationDelta`, `EdgeInsetsGeometryDelta`, `EdgeInsetsDelta`, `EdgeInsetsDirectionalDelta`, and 
+  `ShapeDecorationDelta` delta classes.
+
+* **Breaking** Change `TextStyleDelta.delta(decoration: ...)` from `TextDecoration?` to
+  `TextDecoration? Function()?`. `TextDecoration` is slated to become final in a future Flutter release.
+* **Breaking** Change `EdgeInsets`, `EdgeInsetsDirectional`, and `EdgeInsetsGeometry` fields in style deltas to accept
+  delta types (`EdgeInsetsDelta`, `EdgeInsetsDirectionalDelta`, `EdgeInsetsGeometryDelta`) instead of raw values.
+
+
+## 0.18.1
+* Fix lifted controls causing `setState() during build` assertion error when used inside a `Form`.
+
+
+## 0.18.0+1
+Fix banner image.
+
+
+## 0.18.0
+
+This update overhauls the Styling API as outlined in [Styling 2.0](https://github.com/duobaseio/forui/blob/main/design_docs/shipped/styling_2.0.md). 
+It also adjusts the default styling and colors.
+
+### Key Styling 2.0 Improvements
+
+Simplified style modification using deltas:
+
+```dart
+// Before:
+FAutocomplete(
+  style: (style) => style.copyWith(
+    contentStyle: (content) => content.copyWith(
+      sectionStyle: (section) => section.copyWith(
+        itemStyle: (item) => item.copyWith(
+          tappableStyle: (tappable) => tappable.copyWith(
+            motion: FTappableMotion.none,
+          ),
+        ),
+      ),
+    ),
+  ),
+)
+
+// After:
+FAutocomplete(
+  style: .delta(
+    contentStyle: .delta(
+      sectionStyle: .delta(
+        itemStyle: .delta(
+          tappableStyle: .delta(
+            motion: FTappableMotion.none,
+          ),
+        ),
+      ),
+    ),
+  ),
+)
+```
+
+`FVariants` replaces `FWidgetStateMap` with order-independent, tier-based resolution:
+
+```dart
+// Before
+FWidgetStateMap({
+  WidgetState.hovered: A(),            // Matches first for {hovered, focused}
+  WidgetState.hovered & .focused: B(), // Never reached
+  WidgetState.any: base,               // Easy to omit
+})
+
+// After
+FVariants(
+  base, // Required — no more accidentally omitted defaults
+  variants: {
+    [.hovered.and(.focused)]: A(), // More specific than .hovered alone
+    [.hovered]: B(),               // Order doesn't matter
+    [.disabled]: C(),              // Semantic tier always beats interaction variants, avoiding hovered from being applied when disabled.
+  },
+)
+```
+
+Widget-specific variants replace `WidgetState`s for better type-safety and discoverability:
+
+```dart
+// Before: compiles fine, but scrolledUnder is meaningless for a tappable
+FTappableStyle(
+  decoration: FWidgetStateMap({
+    WidgetState.scrolledUnder: BoxDecoration(...),  // Does FTappableStyle support scrolledUnder? Who knows.
+  }),
+)
+
+// After:
+extension type const FTappableVariant {
+  /// The semantic variant when this widget is disabled and cannot be interacted with.
+  static const disabled = FTappableVariant();
+
+  /// The interaction variant when the user drags their mouse cursor over the given widget.
+  static const hovered = FTappableVariant();
+
+  /// The interaction variant when the user is actively pressing down on the given widget.
+  static const pressed = FTappableVariant();
+}
+
+FTappableStyle(
+  decoration: FVariants(
+    const BoxDecoration(),
+    variants: {
+      [.hovered]: BoxDecoration(...), // Only FTappableVariant allowed (which works well with autocomplete)
+    }
+  ),
+)
+```
+
+Automated fixes via [Data Driven Fixes](https://github.com/flutter/flutter/blob/master/docs/contributing/Data-driven-Fixes.md)
+are not available for most of these changes due to the tool's limitations.
+
+
+### `FAccordion`
+* **Breaking** Rename `FAccordionItem.onStateChange` to `FAccordionItem.onVariantChange`.
+
+
+### `FAlert`
+* Change variants to match latest shadcn/ui.
+
+
+### `FBadge`
+* Change destructive variant to match latest shadcn/ui.
+
+
+### `FBottomNavigationBarItem`
+* **Breaking** Rename `FBottomNavigationBarItem.onStateChange` to `FBottomNavigationBarItem.onVariantChange`.
+
+
+### `FButton`
+* Add `FButton.variant`.
+* Add `FButton.size`.
+* Add `FButtonSizeVariant`
+* Add `FButtonSizeVariantConstraint`.
+* Add `FButtonSizeStyles` extension type.
+* Add `FButtonSizes` type alias.
+* Add `FButtonSizesDelta` type alias.
+
+* Change destructive variant to match latest shadcn/ui.
+* Change base `FButtonStyle` values to scale more appropriately with different sizes.
+* Change `FButtonVariant.outline` default background color from transparent to `background`.
+* **Breaking** Remove `FButtonStyle.inherit`. Use `FButtonSizeStyles.inherit` instead.
+* **Breaking** Remove `FButtonContentStyle.inherit`. Construct `FButtonContentStyle` directly instead.
+* **Breaking** Remove `FButtonIconContentStyle.inherit`. Construct `FButtonIconContentStyle` directly instead.
+* **Breaking** Rename `FButton.onStateChange` to `FButton.onVariantChange`.
+* **Breaking** Rename `FButtonData.states` to `FButtonData.variants`.
+
+* Fix `FButton` not having default styles for selected state.
+
+
+### `FCalendar`
+* Change default background color to `card`.
+
+
+### `FCard`
+* Change default background color to `card`.
+
+
+### `FCircularProgress`
+* **Breaking** Remove `FCircularProgress.loader(icon: ...)`. This shouldn't have been included.
+* **Breaking** Remove `FCircularProgress.pinwheel(icon: ...)`. This shouldn't have been included.
+
+
+### `FDateField`
+* **Breaking** Rename `FDateFieldStyle.selectFieldStyle` to `FDateFieldStyle.fieldStyle`.
+* **Breaking** Remove `FDateFieldStyle.iconStyle`. Use nested `FDateFieldStyle.fieldStyle.iconStyle` instead.
+
+
+### `FDialog`
+* Add `FDialogContentStyle.titleSpacing`, `FDialogContentStyle.bodySpacing`, and `FDialogContentStyle.contentSpacing`.
+
+* Change default styling to be more visually pleasing.
+* **Breaking** Change `FDialog` and `FDialog.adaptive` to use "primary first" action ordering. In horizontal layouts,
+  the actions list is reversed so the primary action is at the end.
+* **Breaking** Change `showFDialog`'s `style` parameter from `FDialogStyle Function(FDialogStyle)?` to `FDialogStyleDelta?`.
+* **Breaking** Change `showFDialog`'s `routeStyle` parameter from `FDialogRouteStyle Function(FDialogRouteStyle)?` to
+  `FDialogRouteStyleDelta?`.
+
+
+### `FSheet` & `FPersistentSheet`
+* **Breaking** Change `showFSheet`'s `style` parameter from `FModalSheetStyle Function(FModalSheetStyle)?` to
+  `FModalSheetStyleDelta?`.
+* **Breaking** Change `showFPersistentSheet`'s `style` parameter from `FPersistentSheetStyle Function(FPersistentSheetStyle)?`
+  to `FPersistentSheetStyleDelta?`.
+
+
+### `FHeaderAction`
+* **Breaking** Rename `FHeaderAction.onStateChange` to `FHeaderAction.onVariantChange`.
+
+
+### `FLabel`
+* Add transition between different states.
+* Add `FLabelMotion`.
+
+
+### `FItem` & `FItemGroup`
+* Add destructive `FItem` variant.
+* Add default styling for selected `FItem`s.
+
+* **Breaking** Change `FItemGroupStyle.itemStyle` to `FItemStyles` instead of `FItemStyle`.
+* **Breaking** Change `FItemData.style` to `FItemStyles?` instead of `FItemStyle?`.
+* **Breaking** Change `FInheritedItemData.merge(style: ...)` to `FInheritedItemData.merge(styles: ...)`.
+* **Breaking** Change `FItemContentStyle.inherit(...)` signature.
+* **Breaking** Change `FRawItemContentStyle.inherit(...)` signature.
+* **Breaking** Rename `FItem.onStateChange` to `FItem.onVariantChange`.
+
+
+### `FPicker`
+* Change error message when given unbounded constraints to be more descriptive.
+
+
+### `FPopover`
+* Change default background color to `card`.
+* Change `FPopoverController(motion: ...)` from `FPopoverMotion` to `FPopoverMotionDelta`.
+
+
+### `FRadio`
+* Add transition between different states. 
+* Add `FRadioMotion.transitionDuration`.
+* Add `FRadioMotion.transitionCurve`.
+
+* **Breaking** Rename `FRadioMotion.duration` to `FRadioMotion.selectDuration`.
+* **Breaking** Rename `FRadioMotion.reverseDuration` to `FRadioMotion.unselectDuration`.
+* **Breaking** Rename `FRadioMotion.curve` to `FRadioMotion.selectCurve`.
+
+
+### `FSelect` & `FMultiSelect`
+* **Breaking** Add `enabled` parameter to `FMultiSelectTagBuilder`.
+
+* Change default background color to `card`.
+* **Breaking** Change `FMultiSelectFieldStyle.iconStyle` type from `IconThemeData` to `FWidgetStateMap<IconThemeData>`.
+  Wrap existing values with `.all(...)`, e.g. `.all(IconThemeData(...))`.
+* **Breaking** Change `FSelectSearchFieldProperties.autofocus` to default to true on desktop and false on touch devices.
+* **Breaking** Rename `FSelectStyle.selectFieldStyle` to `FSelectStyle.fieldStyle`.
+* **Breaking** Rename `FSelectSearchStyle.textFieldStyle` to `FSelectSearchStyle.fieldStyle`.
+* **Breaking** Remove `FSelectStyle.iconStyle`. Use `FSelectStyle.fieldStyle.iconStyle` instead.
+* **Breaking** Remove `FSelectSearchStyle.iconStyle`. Use `FSelectSearchStyle.fieldStyle.iconStyle` instead.
+* **Breaking** Rename `FMultiSelectTag.onStateChange` to `FMultiSelectTag.onVariantChange`.
+* Unmark `FSelect.contentScrollHandle` as deprecated.
+
+* Fix search field not receiving focus when popover opens even with `FSelectSearchFieldProperties.autofocus` set to `true`.
+* Fix `FMultiSelect` still allowing tags to be removed when disabled.
+
+
+### `FSelectGroup`
+* Add transition between different states.
+
+* Fix `FSelectGroupItem`s not inheriting disabled and error state from `FSelectGroup`.
+
+
+### `FSelectTile`
+* **Breaking** Rename `FSelectTile.onStatesChange` to `FSelectTile.onVariantChange`.
+
+
+### `FSidebar`
+* **Breaking** Rename `FSidebarGroup.onActionStateChange` to `FSidebarGroup.onActionVariantChange`.
+* **Breaking** Rename `FSidebarItem.onStateChange` to `FSidebarItem.onVariantChange`.
+
+
+### `FSlider`
+* Change `FSlider`'s default error style to not affect the entire slider.
+
+
+### `FTabs`
+* Add `FTabs.expands`.
+
+* Change `FTabController(motion: ...)` from `FTabMotion` to `FTabMotionDelta`.
+
+
+### `FTappable`
+* Add `FTappableMotion.bounceFloor` to limit maximum shrink to an absolute pixel value regardless of widget size.
+
+* **Breaking** Change `FTappableVariantChangeCallback` signature from `void Function(Set<FTappableVariant>)` to
+`void Function(Set<FTappableVariant> previous, Set<FTappableVariant> current)`.
+* **Breaking** Rename `FTappable.onStateChange` to `FTappable.onVariantChange`.
+
+* Fix disabled `FTappable` still being able to receive focus.
+
+
+### `FTile` & `FTileGroup`
+* Add destructive `FTile` variant.
+* Add `FTileContentStyle`.
+* Add `FRawTileContentStyle`.
+* Add `FTileStyles`.
+
+* Change default background color to `card`.
+* **Breaking** Rename `FTile.onStateChange` to `FTile.onVariantChange`.
+* **Breaking** Change `FTileGroupStyle.tileStyle` to `FTileGroupStyle.tileStyles` (`FTileStyles` instead of `FTileStyle`).
+
+
+### `FTextField` & `FTextFormField`
+* Add `FTextFieldStyle.iconStyle`.
+
+* Change default cursor color from blue to `primary`.
+* Change default background color to `card`.
+* Change `FTextFieldStyle.clearButtonStyle` to not bounce by default.
+* Change `FTextFieldStyle.obscureButtonStyle` to not bounce by default.
+* **Breaking** Change `FTextFieldStyle.fillColor` to color.
+* **Breaking** Change `FFieldBuilder` to use `Set<FTextFieldVariant>` instead of `Set<WidgetState>`.
+* **Breaking** Change `FFieldIconBuilder` to use `Set<FTextFieldVariant>` instead of `Set<WidgetState>`.
+* **Breaking** Change `FPasswordFieldIconBuilder` to use `Set<FTextFieldVariant>` instead of `Set<WidgetState>`.
+* **Breaking** Remove `FTextField.statesController`.
+* **Breaking** Remove `FTextFormField.statesController`.
+* **Breaking** Remove `FTextFieldStyle.filled`.
+
+
+### `FTheme` & `FThemes`
+* Add `FThemes.neutral`.
+* Add `FTheme.textDirection`.
+* Add `FTheme.tooltipGroupActiveDuration`.
+* Add `FBasicTheme.tooltipGroupActiveDuration`.
+* Add `FThemeData.itemStyles`.
+* Add `FThemeData.tileStyles`.
+* Add `FColors.card`.
+* Add `FColors.lerpColor(...)`.
+
+* **Breaking** Change `FThemes` colors to match latest shadcn/ui.
+* **Breaking** Rename `FTheme` to `FBasicTheme`.
+* **Breaking** Rename `FAnimatedTheme` to `FTheme`.
+* **Breaking** Rename `FAnimatedThemeMotion` to `FThemeMotion`.
+* **Breaking** Change `FThemeData.copyWith(...)` to accept `Delta`s instead of callbacks.
+* **Breaking** Change `FColors.disabledOpacity` to be a multiplicative factor rather than an absolute opacity value.
+* **Breaking** Change `FColors.disable` to multiply the color's existing opacity by `disabledOpacity` instead of
+  alpha-blending against a background.
+
+
+### `FTooltip`
+* Add `FTooltipGroup` for grouping tooltips so subsequent ones appear instantly after the first.
+
+* Change default background color to `card`.
+* Change `FTooltip` fields to be nullable and inherit from the enclosing `FTooltipGroup`.
+* Change `FTooltipController(motion: ...)` from `FTooltipMotion` to `FTooltipMotionDelta`.
+
+
+### `FTimeField`
+* Change error message when localizations are missing to be more descriptive.
+* **Breaking** Rename `FTimeFieldStyle.selectFieldStyle` to `FTimeFieldStyle.fieldStyle`.
+* **Breaking** Remove `FTimeFieldStyle.iconStyle`. Use `FTimeFieldStyle.fieldStyle.iconStyle` instead.
+
+* Fix `FTimeField` incorrectly handling traversal when no localizations are provided.
+
+
+### `FTimePicker`
+* Change error message when given unbounded constraints to be more descriptive.
+
+
+### `FToast`
+* Change default background color to `card`.
+* Change `FToastAlignment` from an enum to final class to allow fine-grained control over positioning.
+
+
+### Others
+
+* Change all widget styles to implement their widget-specific delta types.
+* **Breaking** Change all widget `style` parameters from callback type `FXxxStyle Function(FXxxStyle)?` to delta type
+  `FXxxStyleDelta?`. Pass a style or `.delta(param: value)` to partially modify specific properties.
+* **Breaking** Change `copyWith` for all styles to uses delta instead of callbacks for nested styles/motions, sentinel
+  values for nullable fields.
+* **Breaking** Replace all instances of `FWidgetStateMap` with `FVariants`.
+* **Breaking** Remove `call` method from all styles.
+* **Breaking** Remove `FWidgetStatesDelta`.
+* **Breaking** Remove `FValueNotifier` - use `ValueNotifier` instead.
+
+* Fix default styles across various widgets incorrectly using `primary` color.
+* Fix CLI incorrectly parsing `FStyle`.
+
+
 ## 0.17.0
 
-This update overhauls the API by introducing [controls](https://forui.dev/docs/controls) to support declarative state
+This update overhauls the API by introducing [controls](https://forui.dev/docs/concepts/controls) to support declarative state
 and adding support for the new dot-shorthand syntax.
 
 To simplify updating to the latest version, we've included [Data Driven Fixes](https://github.com/flutter/flutter/blob/master/docs/contributing/Data-driven-Fixes.md).

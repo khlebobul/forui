@@ -12,10 +12,10 @@ class _InputDateField extends FDateField {
   final MouseCursor? mouseCursor;
   final bool canRequestFocus;
   final bool clearable;
+  final FFieldClearIconBuilder<FTextFieldStyle> clearIconBuilder;
   final int baselineInputYear;
-  final FDateFieldCalendarProperties? calendar;
 
-  const _InputDateField({
+  new({
     this.popoverControl = const .managed(),
     this.textInputAction,
     this.textAlign = TextAlign.start,
@@ -27,9 +27,12 @@ class _InputDateField extends FDateField {
     this.mouseCursor,
     this.canRequestFocus = true,
     this.clearable = false,
+    this.clearIconBuilder = FTextField.defaultClearIconBuilder,
     this.baselineInputYear = 2000,
-    this.calendar = const FDateFieldCalendarProperties(),
-    super.control,
+    super.calendar = const FDateFieldGridCalendarProperties(),
+    super.selectionControl,
+    super.validator,
+    super.size,
     super.style,
     super.autofocus,
     super.focusNode,
@@ -44,6 +47,7 @@ class _InputDateField extends FDateField {
     super.autovalidateMode,
     super.forceErrorText,
     super.errorBuilder,
+    super.formFieldKey,
     super.key,
   }) : super._();
 
@@ -65,7 +69,7 @@ class _InputDateField extends FDateField {
       ..add(DiagnosticsProperty('mouseCursor', mouseCursor))
       ..add(FlagProperty('canRequestFocus', value: canRequestFocus, ifTrue: 'canRequestFocus'))
       ..add(FlagProperty('clearable', value: clearable, ifTrue: 'clearable'))
-      ..add(DiagnosticsProperty('calendar', calendar))
+      ..add(ObjectFlagProperty.has('clearIconBuilder', clearIconBuilder))
       ..add(IntProperty('baselineInputYear', baselineInputYear));
   }
 }
@@ -80,7 +84,6 @@ class _InputDateFieldState extends _FDateFieldState<_InputDateField> {
   void initState() {
     super.initState();
     _popoverController = widget.popoverControl.create(_handleOnPopoverChange, this);
-    _controller = widget.control.create(_handleOnChange, this);
   }
 
   @override
@@ -89,20 +92,12 @@ class _InputDateFieldState extends _FDateFieldState<_InputDateField> {
     _popoverController = widget.popoverControl
         .update(old.popoverControl, _popoverController, _handleOnPopoverChange, this)
         .$1;
-    _controller = widget.control.update(old.control, _controller, _handleOnChange, this).$1;
   }
 
   @override
   void dispose() {
     widget.popoverControl.dispose(_popoverController, _handleOnPopoverChange);
-    widget.control.dispose(_controller, _handleOnChange);
     super.dispose();
-  }
-
-  void _handleOnChange() {
-    if (widget.control case FDateFieldManagedControl(:final onChange?)) {
-      onChange(_controller.value);
-    }
   }
 
   void _handleOnPopoverChange() {
@@ -112,8 +107,21 @@ class _InputDateFieldState extends _FDateFieldState<_InputDateField> {
   }
 
   @override
+  void _handleOnSelectionChange() {
+    super._handleOnSelectionChange();
+    if (_popoverController.status.isForwardOrCompleted && _selectionController.value != null) {
+      _syncCalendar();
+    }
+  }
+
+  void _show() {
+    _syncCalendar();
+    _popoverController.show();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final style = widget.style?.call(context.theme.dateFieldStyle) ?? context.theme.dateFieldStyle;
+    final style = widget.style(context.theme.dateFieldStyle);
     return CallbackShortcuts(
       bindings: {
         const SingleActivator(.enter): () {
@@ -122,20 +130,24 @@ class _InputDateFieldState extends _FDateFieldState<_InputDateField> {
         },
       },
       child: DateInput(
-        controller: _controller,
-        calendarController: _controller.calendar,
-        onTap: widget.calendar == null ? null : _popoverController.show,
+        controller: _selectionController,
+        selectionController: _selectionController,
+        onTap: _show,
+        size: widget.size,
+        platformVariant: context.platformVariant,
         style: style,
         label: widget.label,
         description: widget.description,
         errorBuilder: widget.errorBuilder,
         clearable: widget.clearable,
+        clearIconBuilder: widget.clearIconBuilder,
         enabled: widget.enabled,
         onSaved: widget.onSaved,
         onReset: widget.onReset,
-        validator: _controller.validator,
+        validator: widget.validator,
         autovalidateMode: widget.autovalidateMode,
         forceErrorText: widget.forceErrorText,
+        formFieldKey: widget.formFieldKey,
         focusNode: _focus,
         textInputAction: widget.textInputAction,
         textAlign: widget.textAlign,
@@ -146,26 +158,20 @@ class _InputDateFieldState extends _FDateFieldState<_InputDateField> {
         onEditingComplete: widget.onEditingComplete,
         mouseCursor: widget.mouseCursor,
         canRequestFocus: widget.canRequestFocus,
-        prefixBuilder: widget.prefixBuilder == null
-            ? null
-            : (context, _, states) => widget.prefixBuilder!(context, style, states),
-        suffixBuilder: widget.suffixBuilder == null
-            ? null
-            : (context, _, states) => widget.suffixBuilder!(context, style, states),
+        prefixBuilder: widget.prefixBuilder,
+        suffixBuilder: widget.suffixBuilder,
         localizations: FLocalizations.of(context) ?? FDefaultLocalizations(),
         baselineYear: widget.baselineInputYear,
-        builder: switch (widget.calendar) {
-          null => (context, _, states, child) => widget.builder(context, style, states, child),
-          final properties => (context, _, states, child) => _CalendarPopover(
-            popoverController: _popoverController,
-            calendarController: _controller.calendar,
-            style: style,
-            properties: properties,
-            autofocus: false,
-            fieldFocusNode: null,
-            child: widget.builder(context, style, states, child),
-          ),
-        },
+        builder: (context, _, variants, child) => _CalendarPopover(
+          calendarController: _calendarController!,
+          selectionController: _selectionController,
+          popoverController: _popoverController,
+          style: style,
+          properties: widget._calendar!,
+          autofocus: false,
+          fieldFocusNode: null,
+          child: widget.builder(context, style, variants, child),
+        ),
       ),
     );
   }
@@ -182,9 +188,10 @@ class _InputOnlyDateField extends FDateField {
   final MouseCursor? mouseCursor;
   final bool canRequestFocus;
   final bool clearable;
+  final FFieldClearIconBuilder<FTextFieldStyle> clearIconBuilder;
   final int baselineInputYear;
 
-  const _InputOnlyDateField({
+  new({
     this.textInputAction,
     this.textAlign = TextAlign.start,
     this.textAlignVertical,
@@ -195,8 +202,10 @@ class _InputOnlyDateField extends FDateField {
     this.mouseCursor,
     this.canRequestFocus = true,
     this.clearable = false,
+    this.clearIconBuilder = FTextField.defaultClearIconBuilder,
     this.baselineInputYear = 2000,
-    super.control,
+    super.selectionControl,
+    super.size,
     super.style,
     super.autofocus,
     super.focusNode,
@@ -210,9 +219,11 @@ class _InputOnlyDateField extends FDateField {
     super.onReset,
     super.autovalidateMode,
     super.forceErrorText,
+    super.validator,
     super.errorBuilder,
+    super.formFieldKey,
     super.key,
-  }) : super._();
+  }) : super._(calendar: null);
 
   @override
   State<_InputOnlyDateField> createState() => _InputOnlyDateFieldState();
@@ -231,6 +242,7 @@ class _InputOnlyDateField extends FDateField {
       ..add(DiagnosticsProperty('mouseCursor', mouseCursor))
       ..add(FlagProperty('canRequestFocus', value: canRequestFocus, ifTrue: 'canRequestFocus'))
       ..add(FlagProperty('clearable', value: clearable, ifTrue: 'clearable'))
+      ..add(ObjectFlagProperty.has('clearIconBuilder', clearIconBuilder))
       ..add(IntProperty('baselineInputYear', baselineInputYear));
   }
 }
@@ -240,47 +252,27 @@ class _InputOnlyDateFieldState extends _FDateFieldState<_InputOnlyDateField> {
   String get _focusLabel => 'InputOnlyDateField';
 
   @override
-  void initState() {
-    super.initState();
-    _controller = widget.control.create(_handleOnChange, this);
-  }
-
-  @override
-  void didUpdateWidget(covariant _InputOnlyDateField old) {
-    super.didUpdateWidget(old);
-    _controller = widget.control.update(old.control, _controller, _handleOnChange, this).$1;
-  }
-
-  @override
-  void dispose() {
-    widget.control.dispose(_controller, _handleOnChange);
-    super.dispose();
-  }
-
-  void _handleOnChange() {
-    if (widget.control case FDateFieldManagedControl(:final onChange?)) {
-      onChange(_controller.value);
-    }
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final style = widget.style?.call(context.theme.dateFieldStyle) ?? context.theme.dateFieldStyle;
+    final style = widget.style(context.theme.dateFieldStyle);
     return DateInput(
-      controller: _controller,
-      calendarController: _controller.calendar,
+      controller: _selectionController,
+      selectionController: _selectionController,
       onTap: null,
+      size: widget.size,
+      platformVariant: context.platformVariant,
       style: style,
       label: widget.label,
       description: widget.description,
       errorBuilder: widget.errorBuilder,
       clearable: widget.clearable,
+      clearIconBuilder: widget.clearIconBuilder,
       enabled: widget.enabled,
       onSaved: widget.onSaved,
       onReset: widget.onReset,
-      validator: _controller.validator,
       autovalidateMode: widget.autovalidateMode,
       forceErrorText: widget.forceErrorText,
+      validator: widget.validator,
+      formFieldKey: widget.formFieldKey,
       focusNode: _focus,
       textInputAction: widget.textInputAction,
       textAlign: widget.textAlign,
@@ -291,15 +283,11 @@ class _InputOnlyDateFieldState extends _FDateFieldState<_InputOnlyDateField> {
       onEditingComplete: widget.onEditingComplete,
       mouseCursor: widget.mouseCursor,
       canRequestFocus: widget.canRequestFocus,
-      prefixBuilder: widget.prefixBuilder == null
-          ? null
-          : (context, _, states) => widget.prefixBuilder!(context, style, states),
-      suffixBuilder: widget.suffixBuilder == null
-          ? null
-          : (context, _, states) => widget.suffixBuilder!(context, style, states),
+      prefixBuilder: widget.prefixBuilder,
+      suffixBuilder: widget.suffixBuilder,
       localizations: FLocalizations.of(context) ?? FDefaultLocalizations(),
       baselineYear: widget.baselineInputYear,
-      builder: (context, _, states, child) => widget.builder(context, style, states, child),
+      builder: (context, _, variants, child) => widget.builder(context, style, variants, child),
     );
   }
 }

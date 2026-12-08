@@ -13,54 +13,6 @@ class FLocalizationsTr extends FLocalizations {
   FLocalizationsTr([String locale = 'tr']) : super(locale);
 
   @override
-  String fullDate(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMMd(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String year(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.y(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String yearMonth(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMM(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String abbreviatedMonth(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.MMM(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String day(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.d(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String shortDate(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.yMd(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
   String get barrierLabel => 'opaklık katmanı';
 
   @override
@@ -70,6 +22,60 @@ class FLocalizationsTr extends FLocalizations {
 
   @override
   String get autocompleteNoResults => 'Eşleşme bulunamadı.';
+
+  @override
+  String autocompleteResults(int count) {
+    return '$count sonuç mevcut';
+  }
+
+  @override
+  String autocompleteSuggestion(String suggestion) {
+    return 'Öneri: $suggestion';
+  }
+
+  @override
+  String bottomNavigationBarTabSemanticsLabel(int tabIndex, int tabCount) {
+    return '$tabCount sekmeden $tabIndex. sekme';
+  }
+
+  @override
+  String get breadcrumbCollapsedSemanticsLabel => 'Daha fazla';
+
+  @override
+  String get calendarNextMonthSemanticsLabel => 'Sonraki ay';
+
+  @override
+  String get calendarNextYearSemanticsLabel => 'Sonraki yıl';
+
+  @override
+  String get calendarNextYearsSemanticsLabel => 'Sonraki yıllar';
+
+  @override
+  String get calendarPreviousMonthSemanticsLabel => 'Önceki ay';
+
+  @override
+  String get calendarPreviousYearSemanticsLabel => 'Önceki yıl';
+
+  @override
+  String get calendarPreviousYearsSemanticsLabel => 'Önceki yıllar';
+
+  @override
+  String get calendarShowDaysSemanticsHint => 'Günleri göster';
+
+  @override
+  String get calendarShowMonthPickerSemanticsHint => 'Ay seçiciyi göster';
+
+  @override
+  String get calendarShowMonthYearPickerSemanticsHint => 'Ay ve yıl seçiciyi göster';
+
+  @override
+  String get calendarShowYearPickerSemanticsHint => 'Yıl seçiciyi göster';
+
+  @override
+  String get calendarTodaySemanticsLabel => 'Bugün';
+
+  @override
+  String get contextMenuSemanticsLabel => 'Bağlam menüsü';
 
   @override
   String get dateFieldHint => 'Tarih seçin';
@@ -84,7 +90,21 @@ class FLocalizationsTr extends FLocalizations {
   String get shortDateSuffix => '';
 
   @override
+  String get dateTimePickerToday => 'Bugün';
+
+  @override
   String get dialogSemanticsLabel => 'İletişim kutusu';
+
+  @override
+  String get headerBackSemanticsLabel => 'Geri';
+
+  @override
+  String get headerCloseSemanticsLabel => 'Kapat';
+
+  @override
+  String paginationPageSemanticsLabel(int page) {
+    return 'Sayfa $page';
+  }
 
   @override
   String get paginationPreviousSemanticsLabel => 'Önceki';
@@ -102,6 +122,9 @@ class FLocalizationsTr extends FLocalizations {
   String get multiSelectHint => 'Öğeleri seç';
 
   @override
+  String get multiSelectTagSemanticsLabel => 'Kaldır';
+
+  @override
   String get selectHint => 'Bir öğe seçin';
 
   @override
@@ -111,6 +134,11 @@ class FLocalizationsTr extends FLocalizations {
   String get selectNoResults => 'Eşleşen sonuç yok.';
 
   @override
+  String selectResults(int count) {
+    return '$count sonuç mevcut';
+  }
+
+  @override
   String get selectScrollUpSemanticsLabel => 'Yukarı kaydır';
 
   @override
@@ -118,6 +146,25 @@ class FLocalizationsTr extends FLocalizations {
 
   @override
   String get sheetSemanticsLabel => 'sayfa';
+
+  @override
+  String get sliderSwitchThumbsSemanticsHint => 'Tutamaçlar arasında geçiş yapmak için iki kez dokunun';
+
+  @override
+  String get sliderSelectMinThumbSemanticsLabel => 'Minimum tutamacı seç';
+
+  @override
+  String get sliderSelectMaxThumbSemanticsLabel => 'Maksimum tutamacı seç';
+
+  @override
+  String sliderMinSemanticsValue(String value) {
+    return 'Minimum, $value';
+  }
+
+  @override
+  String sliderMaxSemanticsValue(String value) {
+    return 'Maksimum, $value';
+  }
 
   @override
   String get textFieldEmailLabel => 'E-posta';
@@ -148,4 +195,10 @@ class FLocalizationsTr extends FLocalizations {
 
   @override
   String get timeFieldInvalidDateError => 'Geçersiz zaman.';
+
+  @override
+  String get timePickerHourSemanticsLabel => 'Saat';
+
+  @override
+  String get timePickerMinuteSemanticsLabel => 'Dakika';
 }

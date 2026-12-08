@@ -1,14 +1,16 @@
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 
+import 'package:material_ui/material_ui.dart';
 import 'package:meta/meta.dart';
 
 import 'package:forui/forui.dart';
+import 'package:forui/src/foundation/annotations.dart';
 import 'package:forui/src/widgets/sheet/sheet.dart';
 
+@SentinelValues(FModalSheetStyle, {'barrierFilter': 'Sentinels.imageFilterFunction'})
 part 'modal_sheet.design.dart';
 
 /// Shows a modal sheet that appears from the given [side].
@@ -16,8 +18,7 @@ part 'modal_sheet.design.dart';
 /// A modal sheet is an alternative to a menu or a dialog and prevents the user from interacting with the rest of the
 /// app.
 ///
-/// [context] is used to look up the [Navigator] and [FSheetStyle] for the sheet. It is only used when the method is
-/// called. Its corresponding widget can be safely removed from the tree before the sheet is closed.
+/// [context] is used to look up the [Navigator] and [FSheetStyle] for the sheet.
 ///
 /// [useRootNavigator] ensures that the root navigator displays the sheet when `true`. This is useful in the case that a
 /// modal sheet needs to be displayed above all other content but the caller is inside another [Navigator].
@@ -29,8 +30,10 @@ part 'modal_sheet.design.dart';
 /// is [FLayout.ttb] or [FLayout.btt]. Consider setting [mainAxisMaxRatio] to null if this sheet has a scrollable child,
 /// i.e. [ListView], along the main axis, to have the sheet be draggable.
 ///
-/// [resizeToAvoidBottomInset] determines whether the sheet should avoid the system's bottom view inset, typically the
-/// keyboard, by shifting the entire sheet upwards. This is only applied if [side] is [FLayout.btt]. Default to true.
+/// [avoidBottomInset] determines whether the sheet should avoid the system's bottom view inset, typically the keyboard,
+/// by exposing it to the [builder] as bottom padding. Like a home indicator, the inset is not covered by [useSafeArea].
+/// Wrap the sheet's content in a [SafeArea] to keep it above the inset. This is only applied if [side] is [FLayout.btt].
+/// Default to true.
 ///
 /// [barrierLabel] defaults to [FLocalizations.barrierLabel].
 ///
@@ -42,6 +45,16 @@ part 'modal_sheet.design.dart';
 /// Returns a `Future` that resolves to the value (if any) that was passed to [Navigator.pop] when the modal sheet was
 /// closed.
 ///
+/// To modify the current style:
+/// ```dart
+/// style: .delta(...)
+/// ```
+///
+/// To replace the style:
+/// ```dart
+/// style: FModalSheetStyle(...)
+/// ```
+///
 /// ## CLI
 /// To generate and customize this widget's style:
 ///
@@ -50,7 +63,7 @@ part 'modal_sheet.design.dart';
 /// ```
 ///
 /// See:
-/// * https://forui.dev/docs/overlay/sheet for working examples.
+/// * https://forui.dev/docs/widgets/overlay/sheet for working examples.
 /// * [showFPersistentSheet] for displaying a sheet above the current widget.
 /// * [FModalSheetRoute] for more information about the various arguments.
 /// * [FSheetStyle] for customizing a switch's appearance.
@@ -61,10 +74,10 @@ Future<T?> showFSheet<T>({
   required WidgetBuilder builder,
   required FLayout side,
   bool useRootNavigator = false,
-  FModalSheetStyle Function(FModalSheetStyle style)? style,
+  FModalSheetStyleDelta style = const .context(),
   double? mainAxisMaxRatio = 9 / 16,
   bool useSafeArea = false,
-  bool resizeToAvoidBottomInset = true,
+  bool avoidBottomInset = true,
   String? barrierLabel,
   bool barrierDismissible = true,
   BoxConstraints constraints = const BoxConstraints(),
@@ -81,10 +94,11 @@ Future<T?> showFSheet<T>({
 
   return navigator.push(
     FModalSheetRoute<T>(
-      style: style?.call(context.theme.modalSheetStyle) ?? context.theme.modalSheetStyle,
+      style: style(context.theme.modalSheetStyle),
       side: side,
       builder: builder,
       mainAxisMaxRatio: mainAxisMaxRatio,
+      capturedFTheme: FTheme.capture(from: context, to: navigator.context),
       capturedThemes: InheritedTheme.capture(from: context, to: navigator.context),
       barrierOnTapHint: localizations.barrierOnTapHint(localizations.sheetSemanticsLabel),
       barrierLabel: barrierLabel ?? localizations.barrierLabel,
@@ -95,7 +109,7 @@ Future<T?> showFSheet<T>({
       transitionAnimationController: transitionAnimationController,
       anchorPoint: anchorPoint,
       useSafeArea: useSafeArea,
-      resizeToAvoidBottomInset: resizeToAvoidBottomInset,
+      avoidBottomInset: avoidBottomInset,
       onClosing: onClosing,
     ),
   );
@@ -110,7 +124,7 @@ Future<T?> showFSheet<T>({
 /// app without preventing the user from interacting with the app.
 ///
 /// See:
-/// * https://forui.dev/docs/overlay/sheet for working examples.
+/// * https://forui.dev/docs/widgets/overlay/sheet for working examples.
 /// * [FSheetStyle] for customizing a switch's appearance.
 /// * [showFSheet] for displaying a FModalSheetRoute.
 /// * [showFPersistentSheet] for displaying a sheet above the current widget.
@@ -125,6 +139,9 @@ class FModalSheetRoute<T> extends PopupRoute<T> {
   /// The side.
   final FLayout side;
 
+  /// The captured [FTheme].
+  final FCapturedTheme? capturedFTheme;
+
   /// Stores a list of captured [InheritedTheme]s that are wrapped around the sheet.
   ///
   /// Consider setting this attribute when the [FModalSheetRoute] is created through [Navigator.push] and its friends.
@@ -132,7 +149,8 @@ class FModalSheetRoute<T> extends PopupRoute<T> {
 
   /// The main axis's max constraint ratio for the sheet, depending on [side]. Defaults to 9 / 16.
   ///
-  /// The main axis is the width if [side] is [FLayout.ltr] or [FLayout.rtl], and the height if [side] is [FLayout.ttb] or
+  /// The main axis is the width if [side] is [FLayout.ltr] or [FLayout.rtl], and the height if [side] is [FLayout.ttb]
+  /// or
   /// [FLayout.btt].
   ///
   /// Consider setting this to null if this sheet has a scrollable child, i.e. [ListView], along the main axis, to have
@@ -177,7 +195,7 @@ class FModalSheetRoute<T> extends PopupRoute<T> {
   final bool useSafeArea;
 
   /// Whether the sheet should avoid the system's bottom view inset, typically the keyboard. Defaults to true.
-  final bool resizeToAvoidBottomInset;
+  final bool avoidBottomInset;
 
   /// The semantic hint text that informs users what will happen if they tap on the widget. Announced in the format of
   /// 'Double tap to ...'.
@@ -206,11 +224,12 @@ class FModalSheetRoute<T> extends PopupRoute<T> {
   AnimationController? _animationController;
 
   /// Creates a [FModalSheetRoute].
-  FModalSheetRoute({
+  new({
     required this.style,
     required this.side,
     required this.builder,
     this.mainAxisMaxRatio = 9 / 16,
+    this.capturedFTheme,
     this.capturedThemes,
     this.barrierOnTapHint,
     this.barrierLabel,
@@ -220,7 +239,7 @@ class FModalSheetRoute<T> extends PopupRoute<T> {
     this.transitionAnimationController,
     this.anchorPoint,
     this.useSafeArea = false,
-    this.resizeToAvoidBottomInset = true,
+    this.avoidBottomInset = true,
     this.onClosing,
     super.settings,
   });
@@ -249,7 +268,7 @@ class FModalSheetRoute<T> extends PopupRoute<T> {
       anchorPoint: anchorPoint,
       draggable: draggable,
       useSafeArea: useSafeArea,
-      resizeToAvoidBottomInset: resizeToAvoidBottomInset,
+      avoidBottomInset: avoidBottomInset,
       builder: builder,
       onChange: (size) => _didChangeBarrierSemanticsClip(switch (side) {
         .ttb => .fromLTRB(0, size.height, 0, 0),
@@ -265,13 +284,16 @@ class FModalSheetRoute<T> extends PopupRoute<T> {
       },
     );
 
-    return capturedThemes?.wrap(sheet) ?? sheet;
+    // The scopes are nested inside the captured themes so that their live values shadow the snapshots.
+    final wrapped = capturedFTheme?.wrap(sheet) ?? sheet;
+    return capturedThemes?.wrap(wrapped) ?? wrapped;
   }
 
   @override
   Widget buildModalBarrier() {
+    final Widget barrier;
     if (style.barrierFilter != null && !offstage) {
-      return Builder(
+      barrier = Builder(
         builder: (context) => FAnimatedModalBarrier(
           animation: animation!.drive(CurveTween(curve: barrierCurve)),
           filter: style.barrierFilter,
@@ -284,7 +306,7 @@ class FModalSheetRoute<T> extends PopupRoute<T> {
         ),
       );
     } else {
-      return Builder(
+      barrier = Builder(
         builder: (context) => FModalBarrier(
           filter: null,
           onDismiss: barrierDismissible ? () => Navigator.pop(context) : null,
@@ -296,6 +318,8 @@ class FModalSheetRoute<T> extends PopupRoute<T> {
         ),
       );
     }
+
+    return capturedFTheme?.wrap(barrier) ?? barrier;
   }
 
   @override
@@ -332,39 +356,34 @@ class FModalSheetRoute<T> extends PopupRoute<T> {
 }
 
 /// A modal sheet's style.
-class FModalSheetStyle extends FSheetStyle with Diagnosticable, _$FModalSheetStyleFunctions {
+class const FModalSheetStyle({
   /// {@macro forui.widgets.FPopoverStyle.barrierFilter}
-  @override
-  final ImageFilter Function(double animation)? barrierFilter;
+  @override final ImageFilter Function(BuildContext context, double animation)? barrierFilter,
 
-  /// The motion-related properties for a modal sheet.
-  @override
-  final FModalSheetMotion motion;
-
+  /// The motion-related properties for a modal sheet. Defaults to [FModalSheetMotion].
+  @override final FModalSheetMotion motion = const FModalSheetMotion(),
+  super.flingVelocity,
+  super.closeProgressThreshold,
+}) extends FSheetStyle with Diagnosticable, _$FModalSheetStyleFunctions {
   /// Creates a [FSheetStyle].
-  const FModalSheetStyle({
-    this.barrierFilter,
-    this.motion = const FModalSheetMotion(),
-    super.flingVelocity,
-    super.closeProgressThreshold,
-  });
+  this;
 
-  /// Creates a [FSheetStyle] that inherits its colors from the given [FColors].
-  FModalSheetStyle.inherit({required FColors colors})
-    : this(barrierFilter: (v) => ColorFilter.mode(.lerp(Colors.transparent, colors.barrier, v)!, .srcOver));
+  /// The default [barrierFilter]. Tints the content behind the barrier.
+  static ImageFilter defaultBarrierFilter(BuildContext context, double animation) =>
+      ColorFilter.mode(FColors.lerpColor(Colors.transparent, context.theme.colors.barrier, animation)!, .srcOver);
+
+  /// Creates a [FSheetStyle] that inherits its properties.
+  new inherit() : this(barrierFilter: FModalSheetStyle.defaultBarrierFilter);
 }
 
 /// The motion-related properties for a modal sheet.
-class FModalSheetMotion extends FSheetMotion with Diagnosticable, _$FModalSheetMotionFunctions {
+class const FModalSheetMotion({
   /// The barrier's curve. Defaults to [Curves.easeOutCubic].
-  @override
-  final Curve barrierCurve;
-
+  @override final Curve barrierCurve = Curves.easeOutCubic,
+  super.expandDuration,
+  super.collapseDuration,
+  super.curve,
+}) extends FSheetMotion with Diagnosticable, _$FModalSheetMotionFunctions {
   /// Creates a [FModalSheetMotion].
-  const FModalSheetMotion({
-    this.barrierCurve = Curves.easeOutCubic,
-    super.expandDuration,
-    super.collapseDuration,
-    super.curve,
-  });
+  this;
 }

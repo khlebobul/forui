@@ -1,3 +1,71 @@
+## 0.28.0
+Add support for Forui `0.28.0`.
+
+
+## 0.27.0
+Add support for Forui `0.27.0`.
+
+
+## 0.26.0
+
+### `FCalendar`
+* Add `useFOpenRangeSelectionController(...)`.
+
+
+## 0.25.0
+Add support for Forui `0.25.0`.
+
+
+## 0.24.0
+Add support for Forui `0.24.0`.
+
+
+## 0.23.0
+
+### `FCalendar`
+* Add `useFDateSelectionController(...)`.
+* Add `useFDatesSelectionController(...)`.
+* Add `useFRangeSelectionController(...)`.
+* Add `useFGridCalendarController(...)`.
+* Add `useFGridSplitCalendarController(...)`.
+* Add `useFWheelCalendarController(...)`.
+
+* **Breaking** Remove `useFDateCalendarController(...)`. Use `useFDateSelectionController(...)` instead.
+* **Breaking** Remove `useFDatesCalendarController(...)`. Use `useFDatesSelectionController(...)` instead.
+* **Breaking** Remove `useFRangeCalendarController(...)`. Use `useFRangeSelectionController(...)` instead.
+
+### `FDateField`
+* **Breaking** Remove `useFDateFieldController`.
+
+
+## 0.22.1
+
+Relax SDK constraints to allow Flutter and Dart beta/pre-release versions.
+
+
+## 0.22.0
+
+### `FLineCalendar`
+* Add `useFLineCalendarScrollController(...)`.
+
+
+## 0.21.0
+* **Breaking** Remove `useFPopoverController(motion: ...)`. Configure motion via `FPopoverStyle` instead.
+* **Breaking** Remove `useFTooltipController(motion: ...)`. Configure motion via `FTooltipStyle` instead.
+
+
+## 0.20.0
+Add support for Forui `0.20.0`.
+
+
+## 0.19.0
+Add support for Forui `0.19.0`.
+
+
+## 0.18.0
+Add support for Forui `0.18.0`.
+
+
 ## 0.17.0
 To simplify updating to the latest version, we've included [Data Driven Fixes](https://github.com/flutter/flutter/blob/master/docs/contributing/Data-driven-Fixes.md).
 This allows you to run automated fixes on your codebase to update it to be compatible with the latest version of `forui_hooks`.

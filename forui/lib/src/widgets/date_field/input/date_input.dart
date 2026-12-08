@@ -5,19 +5,22 @@ import 'package:forui/forui.dart';
 import 'package:forui/src/foundation/input/input.dart';
 import 'package:forui/src/foundation/input/input_controller.dart';
 import 'package:forui/src/localizations/localization.dart';
+import 'package:forui/src/localizations/localizations_en.dart';
 import 'package:forui/src/widgets/date_field/input/date_input_controller.dart';
 
 @internal
 class DateInput extends Input<DateTime?> {
-  final FCalendarController<DateTime?> calendarController;
+  final FDateSelectionController<DateTime?> selectionController;
   final FDateFieldStyle style;
   final int baselineYear;
 
-  const DateInput({
-    required this.calendarController,
+  const new({
+    required this.selectionController,
     required this.style,
     required this.baselineYear,
     required super.controller,
+    required super.size,
+    required super.platformVariant,
     required super.builder,
     required super.label,
     required super.description,
@@ -42,7 +45,9 @@ class DateInput extends Input<DateTime?> {
     required super.prefixBuilder,
     required super.suffixBuilder,
     required super.clearable,
+    required super.clearIconBuilder,
     required super.localizations,
+    required super.formFieldKey,
     super.key,
   });
 
@@ -53,29 +58,8 @@ class DateInput extends Input<DateTime?> {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(DiagnosticsProperty('calendarController', calendarController))
+      ..add(DiagnosticsProperty('selectionController', selectionController))
       ..add(DiagnosticsProperty('style', style))
-      ..add(ObjectFlagProperty.has('builder', builder))
-      ..add(ObjectFlagProperty.has('errorBuilder', errorBuilder))
-      ..add(FlagProperty('enabled', value: enabled, ifFalse: 'disabled'))
-      ..add(ObjectFlagProperty.has('onSaved', onSaved))
-      ..add(ObjectFlagProperty.has('validator', validator))
-      ..add(EnumProperty('autovalidateMode', autovalidateMode))
-      ..add(StringProperty('forceErrorText', forceErrorText))
-      ..add(DiagnosticsProperty('focusNode', focusNode))
-      ..add(EnumProperty('textInputAction', textInputAction))
-      ..add(EnumProperty('textAlign', textAlign))
-      ..add(DiagnosticsProperty('textAlignVertical', textAlignVertical))
-      ..add(EnumProperty('textDirection', textDirection))
-      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
-      ..add(FlagProperty('expands', value: expands, ifTrue: 'expands'))
-      ..add(ObjectFlagProperty.has('onEditingComplete', onEditingComplete))
-      ..add(DiagnosticsProperty('mouseCursor', mouseCursor))
-      ..add(ObjectFlagProperty.has('onTap', onTap))
-      ..add(FlagProperty('canRequestFocus', value: canRequestFocus, ifTrue: 'canRequestFocus'))
-      ..add(DiagnosticsProperty('prefixBuilder', prefixBuilder))
-      ..add(DiagnosticsProperty('suffixBuilder', suffixBuilder))
-      ..add(DiagnosticsProperty('localizations', localizations))
       ..add(IntProperty('baselineYear', baselineYear));
   }
 }
@@ -86,11 +70,11 @@ class _DateInputState extends InputState<DateInput, DateTime?> {
     super.didUpdateWidget(old);
     if (widget.localizations != old.localizations) {
       localizations = scriptNumerals.contains(widget.localizations.localeName)
-          ? FDefaultLocalizations()
+          ? FLocalizationsEn()
           : widget.localizations;
       inputController.dispose();
       inputController = createController();
-    } else if (widget.calendarController != old.calendarController) {
+    } else if (widget.selectionController != old.selectionController) {
       inputController.dispose();
       inputController = createController();
     }
@@ -98,8 +82,12 @@ class _DateInputState extends InputState<DateInput, DateTime?> {
 
   @override
   @protected
-  InputController createController() =>
-      DateInputController(widget.calendarController, localizations, widget.style.textFieldStyle, widget.baselineYear);
+  InputController createController() => DateInputController(
+    widget.selectionController,
+    localizations,
+    widget.style.fieldStyles.resolve({widget.size, widget.platformVariant}),
+    widget.baselineYear,
+  );
 
   @override
   @protected
@@ -107,11 +95,11 @@ class _DateInputState extends InputState<DateInput, DateTime?> {
 
   @override
   @protected
-  FTextFieldStyle get textFieldStyle => widget.style.textFieldStyle;
+  FTextFieldStyle get textFieldStyle => widget.style.fieldStyles.resolve({widget.size, widget.platformVariant});
 
   @override
   @protected
-  DateTime? get value => widget.calendarController.value;
+  DateTime? get value => widget.selectionController.value;
 
   @override
   @protected

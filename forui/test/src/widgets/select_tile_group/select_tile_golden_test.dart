@@ -1,9 +1,12 @@
-import 'package:flutter/material.dart';
+@Tags(['golden'])
+library;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:forui/forui.dart';
 import 'package:forui/src/widgets/select_tile_group/select_tile.dart';
+
 import '../../test_scaffold.dart';
 
 void main() {
@@ -22,11 +25,11 @@ void main() {
               controller: controller,
               selected: false,
               child: FSelectTile(
-                style: TestScaffold.blueScreen.tileGroupStyle.tileStyle,
+                style: TestScaffold.blueScreen.tileGroupStyle.tileStyles.base,
                 title: const Text('Bluetooth'),
                 subtitle: const Text('Fee, Fo, Fum'),
                 details: const Text('Duobase (5G)'),
-                suffix: const Icon(FIcons.chevronRight),
+                suffix: const Icon(FLucideIcons.chevronRight),
                 value: 1,
               ),
             ),
@@ -43,11 +46,11 @@ void main() {
               controller: controller,
               selected: false,
               child: FSelectTile(
-                style: TestScaffold.blueScreen.tileStyle,
+                style: TestScaffold.blueScreen.tileStyles.base,
                 title: const Text('Bluetooth'),
                 subtitle: const Text('Fee, Fo, Fum'),
                 details: const Text('Duobase (5G)'),
-                suffix: const Icon(FIcons.chevronRight),
+                suffix: const Icon(FLucideIcons.chevronRight),
                 value: 1,
               ),
             ),
@@ -70,12 +73,12 @@ void main() {
               controller: controller,
               selected: true,
               child: FSelectTile(
-                style: TestScaffold.blueScreen.tileStyle,
+                style: TestScaffold.blueScreen.tileStyles.base,
                 enabled: false,
                 title: const Text('Bluetooth'),
                 subtitle: const Text('Fee, Fo, Fum'),
                 details: const Text('Duobase (5G)'),
-                suffix: const Icon(FIcons.chevronRight),
+                suffix: const Icon(FLucideIcons.chevronRight),
                 value: 1,
               ),
             ),
@@ -92,12 +95,12 @@ void main() {
               controller: controller,
               selected: false,
               child: FSelectTile(
-                style: TestScaffold.blueScreen.tileStyle,
+                style: TestScaffold.blueScreen.tileStyles.base,
                 enabled: false,
                 title: const Text('Bluetooth'),
                 subtitle: const Text('Fee, Fo, Fum'),
                 details: const Text('Duobase (5G)'),
-                suffix: const Icon(FIcons.chevronRight),
+                suffix: const Icon(FLucideIcons.chevronRight),
                 value: 1,
               ),
             ),
@@ -120,7 +123,7 @@ void main() {
                 title: Text('Bluetooth'),
                 subtitle: Text('Fee, Fo, Fum'),
                 details: Text('Duobase (5G)'),
-                suffix: Icon(FIcons.chevronRight),
+                suffix: Icon(FLucideIcons.chevronRight),
                 value: 1,
               ),
             ),
@@ -144,7 +147,7 @@ void main() {
                 title: Text('Bluetooth'),
                 subtitle: Text('Fee, Fo, Fum'),
                 details: Text('Duobase (5G)'),
-                suffix: Icon(FIcons.chevronRight),
+                suffix: Icon(FLucideIcons.chevronRight),
                 value: 1,
               ),
             ),
@@ -174,7 +177,7 @@ void main() {
                 title: Text('Bluetooth'),
                 subtitle: Text('Fee, Fo, Fum'),
                 details: Text('Duobase (5G)'),
-                suffix: Icon(FIcons.chevronRight),
+                suffix: Icon(FLucideIcons.chevronRight),
                 value: 1,
               ),
             ),
@@ -198,7 +201,7 @@ void main() {
                 title: Text('Bluetooth'),
                 subtitle: Text('Fee, Fo, Fum'),
                 details: Text('Duobase (5G)'),
-                suffix: Icon(FIcons.chevronRight),
+                suffix: Icon(FLucideIcons.chevronRight),
                 value: 1,
               ),
             ),
@@ -219,7 +222,7 @@ void main() {
               controller: controller,
               selected: true,
               child: const FSelectTile.suffix(
-                prefix: Icon(FIcons.bluetooth),
+                prefix: Icon(FLucideIcons.bluetooth),
                 title: Text('Bluetooth'),
                 subtitle: Text('Fee, Fo, Fum'),
                 details: Text('Duobase (5G)'),
@@ -243,7 +246,7 @@ void main() {
               controller: controller,
               selected: false,
               child: const FSelectTile.suffix(
-                prefix: Icon(FIcons.bluetooth),
+                prefix: Icon(FLucideIcons.bluetooth),
                 title: Text('Bluetooth'),
                 subtitle: Text('Fee, Fo, Fum'),
                 details: Text('Duobase (5G)'),

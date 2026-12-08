@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 
+import 'package:material_ui/material_ui.dart';
 import 'package:meta/meta.dart';
 
 import 'package:forui/forui.dart';
@@ -13,7 +13,7 @@ part 'accordion.design.dart';
 /// A vertically stacked set of interactive headings, each revealing a section of content.
 ///
 /// See:
-/// * https://forui.dev/docs/data/accordion for working examples.
+/// * https://forui.dev/docs/widgets/data/accordion for working examples.
 /// * [FAccordionController] for customizing the accordion's behavior.
 /// * [FAccordionItem] for adding items to an accordion.
 /// * [FAccordionStyle] for customizing an accordion's appearance.
@@ -25,13 +25,23 @@ class FAccordion extends StatefulWidget {
 
   /// The style. Defaults to [FThemeData.accordionStyle].
   ///
+  /// To modify the current style:
+  /// ```dart
+  /// style: .delta(...)
+  /// ```
+  ///
+  /// To replace the style:
+  /// ```dart
+  /// style: FAccordionStyle(...)
+  /// ```
+  ///
   /// ## CLI
   /// To generate and customize this style:
   ///
   /// ```shell
   /// dart run forui style create accordion
   /// ```
-  final FAccordionStyle Function(FAccordionStyle style)? style;
+  final FAccordionStyleDelta style;
 
   /// The individual accordion items and separators.
   ///
@@ -41,7 +51,7 @@ class FAccordion extends StatefulWidget {
   final List<Widget> children;
 
   /// Creates a [FAccordion].
-  const FAccordion({required this.children, this.control = const .managed(), this.style, super.key});
+  const new({required this.children, this.control = const .managed(), this.style = const .context(), super.key});
 
   @override
   State<FAccordion> createState() => _FAccordionState();
@@ -83,18 +93,20 @@ class _FAccordionState extends State<FAccordion> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final style = widget.style?.call(context.theme.accordionStyle) ?? context.theme.accordionStyle;
-    return Column(
-      children: [
-        for (final (index, child) in widget.children.indexed)
-          if (child is FAccordionItemMixin)
-            InheritedAccordionData(index: index, controller: _controller, style: style, child: child)
-          else
-            child,
-      ],
-    );
-  }
+  Widget build(BuildContext context) => Column(
+    children: [
+      for (final (index, child) in widget.children.indexed)
+        if (child is FAccordionItemMixin)
+          InheritedAccordionData(
+            index: index,
+            controller: _controller,
+            style: widget.style(context.theme.accordionStyle),
+            child: child,
+          )
+        else
+          child,
+    ],
+  );
 }
 
 @internal
@@ -110,13 +122,8 @@ class InheritedAccordionData extends InheritedWidget {
   final int index;
   final Set<int> expanded;
 
-  InheritedAccordionData({
-    required this.controller,
-    required this.style,
-    required this.index,
-    required super.child,
-    super.key,
-  }) : expanded = controller.expanded;
+  new({required this.controller, required this.style, required this.index, required super.child, super.key})
+    : expanded = controller.expanded;
 
   @override
   bool updateShouldNotify(covariant InheritedAccordionData old) =>
@@ -134,73 +141,58 @@ class InheritedAccordionData extends InheritedWidget {
 }
 
 /// The [FAccordion]'s style.
-class FAccordionStyle with Diagnosticable, _$FAccordionStyleFunctions {
+class const FAccordionStyle({
   /// The title's text style.
-  ///
-  /// {@macro forui.foundation.doc_templates.WidgetStates.tappable}
   @override
-  final FWidgetStateMap<TextStyle> titleTextStyle;
+  required final FVariants<FTappableVariantConstraint, FTappableVariant, TextStyle, TextStyleDelta> titleTextStyle,
 
   /// The child's default text style.
-  @override
-  final TextStyle childTextStyle;
-
-  /// The padding around the title. Defaults to `EdgeInsets.symmetric(vertical: 15)`.
-  @override
-  final EdgeInsetsGeometry titlePadding;
-
-  /// The padding around the content. Defaults to `EdgeInsets.only(bottom: 15)`.
-  @override
-  final EdgeInsetsGeometry childPadding;
+  @override required final TextStyle childTextStyle,
 
   /// The icon's style.
-  ///
-  /// {@macro forui.foundation.doc_templates.WidgetStates.tappable}
   @override
-  final FWidgetStateMap<IconThemeData> iconStyle;
+  required final FVariants<FTappableVariantConstraint, FTappableVariant, IconThemeData, IconThemeDataDelta> iconStyle,
 
   /// The focused outline style.
-  @override
-  final FFocusedOutlineStyle focusedOutlineStyle;
+  @override required final FFocusedOutlineStyle focusedOutlineStyle,
 
   /// The divider's color.
-  @override
-  final FDividerStyle dividerStyle;
+  @override required final FDividerStyle dividerStyle,
 
   /// The tappable's style.
-  @override
-  final FTappableStyle tappableStyle;
+  @override required final FTappableStyle tappableStyle,
 
-  /// The motion-related properties.
-  @override
-  final FAccordionMotion motion;
+  /// The padding around the title. Defaults to `EdgeInsets.symmetric(vertical: 16)`.
+  @override final EdgeInsetsGeometry titlePadding = const .symmetric(vertical: 16),
 
+  /// The vertical alignment of the title and icon. Defaults to [CrossAxisAlignment.start].
+  @override final CrossAxisAlignment titleCrossAxisAlignment = .start,
+
+  /// The padding around the content. Defaults to `EdgeInsets.only(bottom: 16)`.
+  @override final EdgeInsetsGeometry childPadding = const .only(bottom: 16),
+
+  /// The motion-related properties. Defaults to [FAccordionMotion].
+  @override final FAccordionMotion motion = const FAccordionMotion(),
+}) with Diagnosticable, _$FAccordionStyleFunctions {
   /// Creates a [FAccordionStyle].
-  const FAccordionStyle({
-    required this.titleTextStyle,
-    required this.childTextStyle,
-    required this.iconStyle,
-    required this.focusedOutlineStyle,
-    required this.dividerStyle,
-    required this.tappableStyle,
-    this.titlePadding = const .symmetric(vertical: 15),
-    this.childPadding = const .only(bottom: 15),
-    this.motion = const FAccordionMotion(),
-  });
+  this;
 
   /// Creates a [FDividerStyles] that inherits its properties.
-  FAccordionStyle.inherit({required FColors colors, required FTypography typography, required FStyle style})
+  new inherit({required FColors colors, required FTypography typography, required FStyle style, required bool touch})
     : this(
-        titleTextStyle: FWidgetStateMap({
-          WidgetState.hovered | WidgetState.pressed: typography.base.copyWith(
-            fontWeight: .w500,
-            color: colors.foreground,
-            decoration: .underline,
+        titleTextStyle: .from(
+          typography.display.sm.copyWith(fontWeight: .w500, color: colors.foreground),
+          variants: {
+            [.hovered, .pressed]: .delta(decoration: () => .underline),
+          },
+        ),
+        childTextStyle: typography.body.sm.copyWith(color: colors.foreground),
+        iconStyle: .all(
+          IconThemeData(
+            color: colors.mutedForeground,
+            size: touch ? typography.display.lg.fontSize : typography.display.md.fontSize,
           ),
-          WidgetState.any: typography.base.copyWith(fontWeight: .w500, color: colors.foreground),
-        }),
-        childTextStyle: typography.sm.copyWith(color: colors.foreground),
-        iconStyle: .all(IconThemeData(color: colors.mutedForeground, size: 20)),
+        ),
         focusedOutlineStyle: style.focusedOutlineStyle,
         dividerStyle: FDividerStyle(color: colors.border, padding: .zero),
         tappableStyle: style.tappableStyle.copyWith(motion: FTappableMotion.none),
@@ -208,57 +200,44 @@ class FAccordionStyle with Diagnosticable, _$FAccordionStyleFunctions {
 }
 
 /// Motion-related properties for [FAccordion].
-class FAccordionMotion with Diagnosticable, _$FAccordionMotionFunctions {
-  /// A [FAccordionMotion] with no motion effects.
-  static const FAccordionMotion none = FAccordionMotion(
-    revealTween: FImmutableTween(begin: 1, end: 1),
-    iconTween: FImmutableTween(begin: 1, end: 1),
-  );
-
+///
+/// When [FAccessibility.motion] is:
+/// * [FAccessibilityMotion.reduced], only the fade transition is applied.
+/// * [FAccessibilityMotion.disabled], no motion is applied.
+class const FAccordionMotion({
   /// The expand animation's duration. Defaults to 200ms.
-  @override
-  final Duration expandDuration;
-
-  /// The collapse animation's duration. Defaults to 200ms.
-  @override
-  final Duration collapseDuration;
+  @override final Duration expandDuration = const Duration(milliseconds: 200),
 
   /// The expand animation's curve. Defaults to [Curves.easeOutCubic].
   ///
   /// It is recommended to change this and [collapseCurve] to [Curves.linear] if there is a max number of items shown
   /// at once to avoid the height jumping effect.
-  @override
-  final Curve expandCurve;
+  @override final Curve expandCurve = Curves.easeOutCubic,
+
+  /// The collapse animation's duration. Defaults to 200ms.
+  @override final Duration collapseDuration = const Duration(milliseconds: 200),
 
   /// The collapse animation's curve. Defaults to [Curves.easeInCubic].
-  @override
-  final Curve collapseCurve;
+  @override final Curve collapseCurve = Curves.easeInCubic,
 
   /// The icon's animation curve when expanding. Defaults to [Curves.easeOut].
-  @override
-  final Curve iconExpandCurve;
+  @override final Curve iconExpandCurve = Curves.easeOut,
 
   /// The icon's animation curve when collapsing. Defaults to [Curves.easeOut].
-  @override
-  final Curve iconCollapseCurve;
+  @override final Curve iconCollapseCurve = Curves.easeOut,
 
   /// The reveal animation's tween. Defaults to `FImmutableTween(begin: 0.0, end: 1.0)`.
-  @override
-  final Animatable<double> revealTween;
+  @override final Animatable<double> revealTween = const FImmutableTween(begin: 0.0, end: 1.0),
 
   /// The icon animation's tween. Defaults to `FImmutableTween(begin: 0.0, end: 0.5)`.
-  @override
-  final Animatable<double> iconTween;
-
+  @override final Animatable<double> iconTween = const FImmutableTween(begin: 0.0, end: 0.50),
+}) with Diagnosticable, _$FAccordionMotionFunctions {
   /// Creates a [FAccordionMotion].
-  const FAccordionMotion({
-    this.expandDuration = const Duration(milliseconds: 200),
-    this.expandCurve = Curves.easeOutCubic,
-    this.collapseDuration = const Duration(milliseconds: 200),
-    this.collapseCurve = Curves.easeInCubic,
-    this.iconExpandCurve = Curves.easeOut,
-    this.iconCollapseCurve = Curves.easeOut,
-    this.revealTween = const FImmutableTween(begin: 0.0, end: 1.0),
-    this.iconTween = const FImmutableTween(begin: 0.0, end: 0.50),
-  });
+  this;
+
+  /// A [FAccordionMotion] with no motion effects.
+  static const FAccordionMotion none = FAccordionMotion(
+    revealTween: FImmutableTween(begin: 1, end: 1),
+    iconTween: FImmutableTween(begin: 1, end: 1),
+  );
 }

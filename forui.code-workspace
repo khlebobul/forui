@@ -9,8 +9,12 @@
 			"path": "forui"
 		},
 		{
-			"name": "forui_assets",
-			"path": "forui_assets"
+			"name": "forui_lucide",
+			"path": "forui_lucide"
+		},
+		{
+			"name": "forui_phosphor",
+			"path": "forui_phosphor"
 		},
 		{
 			"name": "forui_hooks",

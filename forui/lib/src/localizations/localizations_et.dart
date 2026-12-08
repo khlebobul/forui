@@ -13,54 +13,6 @@ class FLocalizationsEt extends FLocalizations {
   FLocalizationsEt([String locale = 'et']) : super(locale);
 
   @override
-  String fullDate(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMMd(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String year(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.y(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String yearMonth(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMM(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String abbreviatedMonth(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.MMM(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String day(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.d(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String shortDate(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.yMd(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
   String get barrierLabel => 'Sirm';
 
   @override
@@ -70,6 +22,60 @@ class FLocalizationsEt extends FLocalizations {
 
   @override
   String get autocompleteNoResults => 'Vasteid ei leitud.';
+
+  @override
+  String autocompleteResults(int count) {
+    return '$count tulemust saadaval';
+  }
+
+  @override
+  String autocompleteSuggestion(String suggestion) {
+    return 'Soovitus: $suggestion';
+  }
+
+  @override
+  String bottomNavigationBarTabSemanticsLabel(int tabIndex, int tabCount) {
+    return '$tabCount-st $tabIndex. vahekaart';
+  }
+
+  @override
+  String get breadcrumbCollapsedSemanticsLabel => 'Rohkem';
+
+  @override
+  String get calendarNextMonthSemanticsLabel => 'Järgmine kuu';
+
+  @override
+  String get calendarNextYearSemanticsLabel => 'Järgmine aasta';
+
+  @override
+  String get calendarNextYearsSemanticsLabel => 'Järgmised aastad';
+
+  @override
+  String get calendarPreviousMonthSemanticsLabel => 'Eelmine kuu';
+
+  @override
+  String get calendarPreviousYearSemanticsLabel => 'Eelmine aasta';
+
+  @override
+  String get calendarPreviousYearsSemanticsLabel => 'Eelmised aastad';
+
+  @override
+  String get calendarShowDaysSemanticsHint => 'Kuva päevad';
+
+  @override
+  String get calendarShowMonthPickerSemanticsHint => 'Kuva kuu valija';
+
+  @override
+  String get calendarShowMonthYearPickerSemanticsHint => 'Kuva kuu ja aasta valija';
+
+  @override
+  String get calendarShowYearPickerSemanticsHint => 'Kuva aasta valija';
+
+  @override
+  String get calendarTodaySemanticsLabel => 'Täna';
+
+  @override
+  String get contextMenuSemanticsLabel => 'Kontekstimenüü';
 
   @override
   String get dateFieldHint => 'Valige kuupäev';
@@ -84,7 +90,21 @@ class FLocalizationsEt extends FLocalizations {
   String get shortDateSuffix => '';
 
   @override
+  String get dateTimePickerToday => 'Täna';
+
+  @override
   String get dialogSemanticsLabel => 'Dialoog';
+
+  @override
+  String get headerBackSemanticsLabel => 'Tagasi';
+
+  @override
+  String get headerCloseSemanticsLabel => 'Sule';
+
+  @override
+  String paginationPageSemanticsLabel(int page) {
+    return '$page. leht';
+  }
 
   @override
   String get paginationPreviousSemanticsLabel => 'Eelmine';
@@ -102,6 +122,9 @@ class FLocalizationsEt extends FLocalizations {
   String get multiSelectHint => 'Valige üksused';
 
   @override
+  String get multiSelectTagSemanticsLabel => 'Eemalda';
+
+  @override
   String get selectHint => 'Valige üksus';
 
   @override
@@ -111,6 +134,11 @@ class FLocalizationsEt extends FLocalizations {
   String get selectNoResults => 'Sobivaid tulemusi pole.';
 
   @override
+  String selectResults(int count) {
+    return '$count tulemust saadaval';
+  }
+
+  @override
   String get selectScrollUpSemanticsLabel => 'Keri üles';
 
   @override
@@ -118,6 +146,25 @@ class FLocalizationsEt extends FLocalizations {
 
   @override
   String get sheetSemanticsLabel => 'leht';
+
+  @override
+  String get sliderSwitchThumbsSemanticsHint => 'Sanga vahetamiseks topeltpuudutage';
+
+  @override
+  String get sliderSelectMinThumbSemanticsLabel => 'Vali miinimumi sang';
+
+  @override
+  String get sliderSelectMaxThumbSemanticsLabel => 'Vali maksimumi sang';
+
+  @override
+  String sliderMinSemanticsValue(String value) {
+    return 'Miinimum, $value';
+  }
+
+  @override
+  String sliderMaxSemanticsValue(String value) {
+    return 'Maksimum, $value';
+  }
 
   @override
   String get textFieldEmailLabel => 'E-post';
@@ -148,4 +195,10 @@ class FLocalizationsEt extends FLocalizations {
 
   @override
   String get timeFieldInvalidDateError => 'Vigane aeg.';
+
+  @override
+  String get timePickerHourSemanticsLabel => 'Tund';
+
+  @override
+  String get timePickerMinuteSemanticsLabel => 'Minut';
 }

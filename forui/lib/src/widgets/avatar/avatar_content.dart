@@ -4,37 +4,40 @@ import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 
 @internal
-class Content extends StatelessWidget {
-  final FAvatarStyle Function(FAvatarStyle style)? style;
-  final double size;
-  final ImageProvider image;
-  final String? semanticsLabel;
-  final Widget? fallback;
-
-  const Content({
-    required this.style,
-    required this.size,
-    required this.image,
-    required this.semanticsLabel,
-    required this.fallback,
-    super.key,
-  });
-
+class const Content({
+  required final FAvatarStyleDelta style,
+  required final double size,
+  required final ImageProvider image,
+  required final String? semanticsLabel,
+  required final Widget? fallback,
+  super.key,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final fallback = this.fallback ?? PlaceholderContent(style: style, size: size);
+    final fallback = FittedBox(
+      fit: .scaleDown,
+      child: this.fallback ?? PlaceholderContent(style: style, size: size),
+    );
 
-    return Image(
-      height: size,
-      width: size,
-      image: image,
-      semanticLabel: semanticsLabel,
-      errorBuilder: (_, _, _) => fallback,
-      frameBuilder: (_, child, frame, wasSynchronouslyLoaded) => wasSynchronouslyLoaded
-          ? child
-          : AnimatedSwitcher(duration: const Duration(milliseconds: 500), child: frame == null ? fallback : child),
-      loadingBuilder: (_, child, loadingProgress) => loadingProgress == null ? child : fallback,
-      fit: BoxFit.cover,
+    final duration = context.accessibility.motion == .disabled
+        ? Duration.zero
+        : style(context.theme.avatarStyle).fadeInDuration;
+
+    return Semantics(
+      label: semanticsLabel,
+      image: true,
+      excludeSemantics: true,
+      child: Image(
+        height: size,
+        width: size,
+        image: image,
+        errorBuilder: (_, _, _) => fallback,
+        frameBuilder: (_, child, frame, wasSynchronouslyLoaded) => wasSynchronouslyLoaded
+            ? child
+            : AnimatedSwitcher(duration: duration, child: frame == null ? fallback : child),
+        loadingBuilder: (_, child, loadingProgress) => loadingProgress == null ? child : fallback,
+        fit: .cover,
+      ),
     );
   }
 
@@ -50,18 +53,16 @@ class Content extends StatelessWidget {
 }
 
 @internal
-class PlaceholderContent extends StatelessWidget {
-  final FAvatarStyle Function(FAvatarStyle style)? style;
-  final double size;
-
-  const PlaceholderContent({required this.size, this.style, super.key});
-
+class const PlaceholderContent({required final double size, required final FAvatarStyleDelta style, super.key})
+    extends StatelessWidget {
   @override
-  Widget build(BuildContext context) => Icon(
-    FIcons.userRound,
-    size: size / 2,
-    color: (style?.call(context.theme.avatarStyle) ?? context.theme.avatarStyle).foregroundColor,
-  );
+  Widget build(BuildContext context) {
+    final resolved = style.call(context.theme.avatarStyle);
+    return IconTheme(
+      data: IconThemeData(size: size / 2, color: resolved.foregroundColor),
+      child: resolved.fallbackIcon(context),
+    );
+  }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {

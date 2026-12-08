@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 import 'dart:ui';
 
@@ -5,19 +6,16 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import 'package:collection/collection.dart';
 import 'package:meta/meta.dart';
 
 import 'package:forui/forui.dart';
 
 part 'divider.design.dart';
 
-class _Up extends Intent {
-  const _Up();
-}
+class const _Up() extends Intent;
 
-class _Down extends Intent {
-  const _Down();
-}
+class const _Down() extends Intent;
 
 @internal
 sealed class Divider extends StatefulWidget {
@@ -32,7 +30,7 @@ sealed class Divider extends StatefulWidget {
   final MouseCursor cursor;
   final String Function(FResizableRegionData first, FResizableRegionData second) semanticFormatterCallback;
 
-  const Divider({
+  const new({
     required this.controller,
     required this.style,
     required this.type,
@@ -53,25 +51,52 @@ sealed class Divider extends StatefulWidget {
     required bool focused,
     required ValueChanged<bool> onFocusChange,
   }) => Semantics(
+    slider: true,
     value: semanticFormatterCallback(controller.regions[left], controller.regions[right]),
+    increasedValue: _describe(resizePercentage),
+    decreasedValue: _describe(-resizePercentage),
+    onIncrease: () => _resize(resizePercentage),
+    onDecrease: () => _resize(-resizePercentage),
     child: FocusableActionDetector(
       mouseCursor: cursor,
       shortcuts: shortcuts,
       onFocusChange: onFocusChange,
       actions: {
         _Up: CallbackAction(
-          onInvoke: (_) => controller.update(left, right, -resizePercentage * (controller.regions[left].extent.total)),
+          onInvoke: (_) {
+            _resize(-resizePercentage);
+            return null;
+          },
         ),
         _Down: CallbackAction(
-          onInvoke: (_) => controller.update(left, right, resizePercentage * (controller.regions[left].extent.total)),
+          onInvoke: (_) {
+            _resize(resizePercentage);
+            return null;
+          },
         ),
       },
       child: FFocusedOutline(
         focused: focused,
-        child: Stack(alignment: AlignmentDirectional.center, children: children),
+        style: style.focusedOutlineStyle,
+        child: Stack(alignment: .center, children: children),
       ),
     ),
   );
+
+  String _describe(double percentage) {
+    final resized = controller.resize(left, right, percentage * controller.regions[left].extent.total);
+    return semanticFormatterCallback(
+      resized.firstWhereOrNull((r) => r.index == left) ?? controller.regions[left],
+      resized.firstWhereOrNull((r) => r.index == right) ?? controller.regions[right],
+    );
+  }
+
+  void _resize(double percentage) {
+    if (controller.update(left, right, percentage * controller.regions[left].extent.total)) {
+      unawaited(style.hapticFeedback());
+    }
+    controller.end(left, right);
+  }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -92,7 +117,7 @@ sealed class Divider extends StatefulWidget {
 
 @internal
 class HorizontalDivider extends Divider {
-  const HorizontalDivider({
+  const new({
     required super.controller,
     required super.style,
     required super.type,
@@ -114,42 +139,49 @@ class _HorizontalDividerState extends State<HorizontalDivider> {
   bool _focused = false;
 
   @override
-  Widget build(BuildContext context) => Positioned(
-    left: widget.controller.regions[widget.left].offset.max - (widget.hitRegionExtent / 2),
-    child: widget.focusableActionDetector(
-      shortcuts: const {SingleActivator(.arrowLeft): _Up(), SingleActivator(.arrowRight): _Down()},
-      onFocusChange: (focused) => setState(() => _focused = focused),
-      focused: _focused,
-      children: [
-        if (widget.type == .divider || widget.type == .dividerWithThumb)
-          ColoredBox(
-            color: widget.style.color,
-            child: SizedBox(height: widget.crossAxisExtent, width: widget.style.width),
-          ),
-        if (widget.type == .dividerWithThumb) _Thumb(style: widget.style.thumbStyle, icon: FIcons.gripVertical),
-        SizedBox(
-          height: widget.crossAxisExtent,
-          width: widget.hitRegionExtent,
-          child: GestureDetector(
-            onHorizontalDragUpdate: (details) {
-              if (details.delta.dx == 0.0) {
-                return;
-              }
+  Widget build(BuildContext context) {
+    final ltr = Directionality.of(context) == TextDirection.ltr;
+    return PositionedDirectional(
+      start: widget.controller.regions[widget.left].offset.max - (widget.hitRegionExtent / 2),
+      child: widget.focusableActionDetector(
+        shortcuts: ltr
+            ? const {SingleActivator(.arrowLeft): _Up(), SingleActivator(.arrowRight): _Down()}
+            : const {SingleActivator(.arrowLeft): _Down(), SingleActivator(.arrowRight): _Up()},
+        onFocusChange: (focused) => setState(() => _focused = focused),
+        focused: _focused,
+        children: [
+          if (widget.type == .divider || widget.type == .dividerWithThumb)
+            ColoredBox(
+              color: widget.style.color,
+              child: SizedBox(height: widget.crossAxisExtent, width: widget.style.width),
+            ),
+          if (widget.type == .dividerWithThumb) _Thumb(style: widget.style.thumbStyle),
+          SizedBox(
+            height: widget.crossAxisExtent,
+            width: widget.hitRegionExtent,
+            child: GestureDetector(
+              onHorizontalDragUpdate: (details) {
+                if (details.delta.dx == 0.0) {
+                  return;
+                }
 
-              widget.controller.update(widget.left, widget.right, details.delta.dx);
-              // TODO: haptic feedback
-            },
-            onHorizontalDragEnd: (_) => widget.controller.end(widget.left, widget.right),
+                final delta = ltr ? details.delta.dx : -details.delta.dx;
+                if (widget.controller.update(widget.left, widget.right, delta)) {
+                  unawaited(widget.style.hapticFeedback());
+                }
+              },
+              onHorizontalDragEnd: (_) => widget.controller.end(widget.left, widget.right),
+            ),
           ),
-        ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
+  }
 }
 
 @internal
 class VerticalDivider extends Divider {
-  const VerticalDivider({
+  const new({
     required super.controller,
     required super.style,
     required super.type,
@@ -183,7 +215,7 @@ class _VerticalDividerState extends State<VerticalDivider> {
             color: widget.style.color,
             child: SizedBox(height: widget.style.width, width: widget.crossAxisExtent),
           ),
-        if (widget.type == .dividerWithThumb) _Thumb(style: widget.style.thumbStyle, icon: FIcons.gripHorizontal),
+        if (widget.type == .dividerWithThumb) _Thumb(style: widget.style.thumbStyle),
         SizedBox(
           height: widget.hitRegionExtent,
           width: widget.crossAxisExtent,
@@ -193,8 +225,9 @@ class _VerticalDividerState extends State<VerticalDivider> {
                 return;
               }
 
-              widget.controller.update(widget.left, widget.right, details.delta.dy);
-              // TODO: haptic feedback
+              if (widget.controller.update(widget.left, widget.right, details.delta.dy)) {
+                unawaited(widget.style.hapticFeedback());
+              }
             },
             onVerticalDragEnd: (_) => widget.controller.end(widget.left, widget.right),
           ),
@@ -204,27 +237,23 @@ class _VerticalDividerState extends State<VerticalDivider> {
   );
 }
 
-class _Thumb extends StatelessWidget {
-  final FResizableDividerThumbStyle style;
-  final IconData icon;
-
-  const _Thumb({required this.style, required this.icon});
-
+class const _Thumb({required final FResizableDividerThumbStyle style}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     alignment: .center,
     decoration: style.decoration,
     height: style.height,
     width: style.width,
-    child: Icon(icon, color: style.foregroundColor, size: min(style.height, style.width)),
+    child: IconTheme(
+      data: IconThemeData(color: style.foregroundColor, size: min(style.height, style.width)),
+      child: style.icon(context),
+    ),
   );
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties
-      ..add(DiagnosticsProperty('style', style))
-      ..add(DiagnosticsProperty('icon', icon));
+    properties.add(DiagnosticsProperty('style', style));
   }
 }
 
@@ -241,65 +270,56 @@ enum FResizableDivider {
 }
 
 /// The style of the dividers between [FResizableRegion]s.
-class FResizableDividerStyle with Diagnosticable, _$FResizableDividerStyleFunctions {
+class FResizableDividerStyle({
   /// The divider's color.
-  @override
-  final Color color;
+  @override required final Color color,
+
+  /// The focused outline style.
+  @override required final FFocusedOutlineStyle focusedOutlineStyle,
+
+  /// The divider thumb's style.
+  @override required final FResizableDividerThumbStyle thumbStyle,
+
+  /// The haptic feedback when a region collides with its neighbour while resizing.
+  ///
+  /// Defaults to [FHapticFeedback.lightImpact]. The minimum velocity is controlled by
+  /// [FResizableController.hapticFeedbackVelocity].
+  @override required final Future<void> Function() hapticFeedback,
 
   /// The divider's width (thickness). Defaults to `0.5`.
   ///
   /// ## Contract
   /// Throws [AssertionError] if [width] <= 0.
-  @override
-  final double width;
-
-  /// The focused outline style.
-  @override
-  final FFocusedOutlineStyle focusedOutlineStyle;
-
-  /// The divider thumb's style.
-  @override
-  final FResizableDividerThumbStyle thumbStyle;
-
+  @override final double width = 0.5,
+}) with Diagnosticable, _$FResizableDividerStyleFunctions {
   /// Creates a [FResizableDividerStyle].
-  FResizableDividerStyle({
-    required this.color,
-    required this.focusedOutlineStyle,
-    required this.thumbStyle,
-    this.width = 0.5,
-  }) : assert(0 < width, 'width ($width) must be > 0');
+  this : assert(0 < width, 'width ($width) must be > 0');
 }
 
 /// The style of the dividers' thumbs between [FResizableRegion]s.
-class FResizableDividerThumbStyle with Diagnosticable, _$FResizableDividerThumbStyleFunctions {
+class FResizableDividerThumbStyle({
   /// The background color.
-  @override
-  final BoxDecoration decoration;
+  @override required final Decoration decoration,
 
   /// The foreground color.
-  @override
-  final Color foregroundColor;
+  @override required final Color foregroundColor,
+
+  /// The thumb icon builder. Defaults to [FIcons.gripVertical] (horizontal axis) or [FIcons.gripHorizontal] (vertical
+  /// axis).
+  @override required final FIcon icon,
 
   /// The height.
   ///
   /// ## Contract
   /// Throws [AssertionError] if height] <= 0.
-  @override
-  final double height;
+  @override required final double height,
 
   /// The width.
   ///
   /// ## Contract
   /// Throws [AssertionError] if [width] <= 0.
-  @override
-  final double width;
-
+  @override required final double width,
+}) with Diagnosticable, _$FResizableDividerThumbStyleFunctions {
   /// Creates a [FResizableDividerThumbStyle].
-  FResizableDividerThumbStyle({
-    required this.decoration,
-    required this.foregroundColor,
-    required this.height,
-    required this.width,
-  }) : assert(0 < height, 'height ($height) must be > 0'),
-       assert(0 < width, 'width ($width) must be > 0');
+  this : assert(0 < height, 'height ($height) must be > 0'), assert(0 < width, 'width ($width) must be > 0');
 }

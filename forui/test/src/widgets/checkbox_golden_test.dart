@@ -1,8 +1,11 @@
-import 'package:flutter/material.dart';
+@Tags(['golden'])
+library;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:forui/forui.dart';
+
 import '../test_scaffold.dart';
 
 void main() {
@@ -24,6 +27,9 @@ void main() {
 
   for (final theme in TestScaffold.themes) {
     testWidgets('${theme.name} focused', (tester) async {
+      FocusManager.instance.highlightStrategy = .alwaysTraditional;
+      addTearDown(() => FocusManager.instance.highlightStrategy = .automatic);
+
       await tester.pumpWidget(TestScaffold(theme: theme.data, child: const FCheckbox(autofocus: true)));
 
       await expectLater(find.byType(TestScaffold), matchesGoldenFile('check-box/${theme.name}/focused.png'));
@@ -84,4 +90,20 @@ void main() {
       );
     }
   }
+
+  testWidgets('leading-label', (tester) async {
+    await tester.pumpWidget(
+      TestScaffold(
+        child: const FCheckbox(
+          leadingLabel: true,
+          label: Text('Terms and Conditions'),
+          description: Text('I agree to the terms and conditions.'),
+          error: Text('Please check the agree to continue.'),
+          value: true,
+        ),
+      ),
+    );
+
+    await expectLater(find.byType(TestScaffold), matchesGoldenFile('check-box/leading-label.png'));
+  });
 }

@@ -1,0 +1,114 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
+
+import 'package:forui/forui.dart';
+import 'package:forui/src/localizations/localization.dart';
+import 'package:forui/src/widgets/time_field/input/time_input_controller.dart';
+
+import '../../../test_scaffold.dart';
+
+final _date = DateTime(2024, 12, 25, 15, 30);
+
+const _wideSpaces = {0x00A0: 'NBSP', 0x202F: 'NNBSP', 0x2007: 'FIGURE SPACE'};
+
+// We use a widget to load the locales since Flutter and default intl might have different mappings.
+void main() {
+  // Validates assumption that a time format pattern never mixes different kinds of wide whitespace.
+  testWidgets('time format patterns use at most one wide-space kind', (tester) async {
+    await tester.pumpWidget(TestScaffold.app(child: const SizedBox()));
+
+    final violations = <String>[];
+    for (final locale in FLocalizations.supportedLocales) {
+      final name = locale.toString();
+      for (final (skeleton, builder) in [
+        ('jm', () => DateFormat.jm(name)),
+        ('Hm', () => DateFormat.Hm(name)),
+        ('jms', () => DateFormat.jms(name)),
+        ('Hms', () => DateFormat.Hms(name)),
+      ]) {
+        final String pattern;
+        try {
+          pattern = builder().pattern!;
+        } on Exception {
+          continue;
+        }
+
+        final kinds = pattern.codeUnits.where(_wideSpaces.containsKey).toSet();
+        if (kinds.length > 1) {
+          final mix = kinds.map((c) => _wideSpaces[c]).join(' + ');
+          violations.add('$name/$skeleton: "$pattern" mixes $mix');
+        }
+      }
+    }
+
+    expect(violations, isEmpty);
+  });
+
+  group('split parts', () {
+    for (final locale in FLocalizations.supportedLocales.where(
+      (locale) => !scriptNumerals.contains(locale.toString()),
+    )) {
+      testWidgets('jm - $locale', (tester) async {
+        late List<String> parts;
+        late String joined;
+
+        await tester.pumpWidget(
+          TestScaffold.app(
+            locale: locale,
+            child: Builder(
+              builder: (context) {
+                final controller = autoDispose(
+                  TimeInputController(
+                    FLocalizations.of(context)!,
+                    autoDispose(FTimeFieldController(time: const FTime(12, 15))),
+                    .jm(locale.toString()),
+                    context.theme.textFieldStyles.md,
+                  ),
+                );
+
+                parts = controller.selector.split(DateFormat.jm(locale.toString()).format(_date));
+                joined = controller.selector.join(parts);
+
+                return const Text('');
+              },
+            ),
+          ),
+        );
+
+        expect(parts, anyOf(unorderedEquals(['3', '30', anything]), unorderedEquals(['15', '30'])));
+        expect(joined, DateFormat.jm(locale.toString()).format(_date));
+      });
+
+      testWidgets('Hm - $locale', (tester) async {
+        late List<String> parts;
+        late String joined;
+
+        await tester.pumpWidget(
+          TestScaffold.app(
+            locale: locale,
+            child: Builder(
+              builder: (context) {
+                final controller = autoDispose(
+                  TimeInputController(
+                    FLocalizations.of(context)!,
+                    autoDispose(FTimeFieldController(time: const FTime(12, 15))),
+                    .Hm(locale.toString()),
+                    context.theme.textFieldStyles.md,
+                  ),
+                );
+
+                parts = controller.selector.split(DateFormat.Hm(locale.toString()).format(_date));
+                joined = controller.selector.join(parts);
+                return const Text('');
+              },
+            ),
+          ),
+        );
+
+        expect(parts, unorderedEquals(['15', '30']));
+        expect(joined, DateFormat.Hm(locale.toString()).format(_date));
+      });
+    }
+  });
+}

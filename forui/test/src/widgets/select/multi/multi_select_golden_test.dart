@@ -1,8 +1,11 @@
-import 'package:flutter/material.dart';
+@Tags(['golden'])
+library;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:forui/forui.dart';
+
 import '../../../test_scaffold.dart';
 
 const letters = {
@@ -117,7 +120,9 @@ void main() {
           child: FMultiSelect<String>.searchBuilder(
             key: key,
             format: Text.new,
-            style: TestScaffold.blueScreen.multiSelectStyle,
+            style: TestScaffold.blueScreen.multiSelectStyle.copyWith(
+              searchStyle: .delta(fieldStyles: .delta([.all(const .delta(cursorColor: Color(0xFF03A9F4)))])),
+            ),
             contentScrollHandles: true,
             filter: (_) => [],
             contentBuilder: (_, _, _) => [for (int i = 0; i < 10; i++) .item(title: Text('$i'), value: '$i')],
@@ -137,7 +142,9 @@ void main() {
           child: FMultiSelect<String>.searchBuilder(
             key: key,
             format: Text.new,
-            style: TestScaffold.blueScreen.multiSelectStyle,
+            style: TestScaffold.blueScreen.multiSelectStyle.copyWith(
+              searchStyle: .delta(fieldStyles: .delta([.all(const .delta(cursorColor: Color(0xFF03A9F4)))])),
+            ),
             contentScrollHandles: true,
             filter: (_) async {
               await Future.delayed(const Duration(seconds: 1));
@@ -160,7 +167,9 @@ void main() {
           child: FMultiSelect<int>.search(
             {for (int i = 0; i < 10; i++) '$i': i},
             key: key,
-            style: TestScaffold.blueScreen.multiSelectStyle,
+            style: TestScaffold.blueScreen.multiSelectStyle.copyWith(
+              searchStyle: .delta(fieldStyles: .delta([.all(const .delta(cursorColor: Color(0xFF03A9F4)))])),
+            ),
             contentScrollHandles: true,
             filter: (_) => [],
           ),
@@ -270,7 +279,7 @@ void main() {
       await tester.pumpAndSettle();
 
       final gesture = await tester.createPointerGesture();
-      await gesture.moveTo(tester.getCenter(find.byIcon(FIcons.x).last));
+      await gesture.moveTo(tester.getCenter(find.byIcon(FLucideIcons.x).last));
       await tester.pumpAndSettle();
 
       await expectLater(
@@ -449,7 +458,7 @@ void main() {
         child: FMultiSelect<String>(
           control: const .managed(initial: {'Apple', 'Banana', 'Cherry'}),
           items: letters,
-          tagBuilder: (context, _, _, _, child) => child,
+          tagBuilder: (context, _, _, _, _, child) => child,
           key: key,
         ),
       ),
@@ -496,5 +505,82 @@ void main() {
     await tester.pumpAndSettle();
 
     await expectLater(find.byType(TestScaffold), matchesGoldenFile('multi-select/sort.png'));
+  });
+
+  for (final theme in TestScaffold.themes) {
+    testWidgets('${theme.name} autofocus first item when none selected on desktop', (tester) async {
+      await tester.pumpWidget(
+        TestScaffold.app(
+          theme: theme.data,
+          platform: .macOS,
+          alignment: .topCenter,
+          child: FMultiSelect<String>(items: letters, key: key),
+        ),
+      );
+
+      await tester.tap(find.byKey(key));
+      await tester.pumpAndSettle();
+
+      await expectLater(
+        find.byType(TestScaffold),
+        matchesGoldenFile('multi-select/${theme.name}/autofocus-first-item.png'),
+      );
+    });
+  }
+
+  for (final (theme, name) in [(FTheme.neutral.light.desktop, 'desktop'), (FTheme.neutral.light.touch, 'touch')]) {
+    testWidgets('$name sizes', (tester) async {
+      await tester.pumpWidget(
+        TestScaffold.app(
+          theme: theme,
+          alignment: .topCenter,
+          child: Column(
+            spacing: 8,
+            mainAxisSize: .min,
+            children: [
+              for (final size in [FTextFieldSizeVariant.sm, FTextFieldSizeVariant.md, FTextFieldSizeVariant.lg]) ...[
+                FMultiSelect(
+                  control: const .managed(initial: {'Apple'}),
+                  size: size,
+                  items: letters,
+                  hint: const Text('Fruits'),
+                ),
+              ],
+            ],
+          ),
+        ),
+      );
+
+      await expectLater(find.byType(TestScaffold), matchesGoldenFile('multi-select/$name-sizes.png'));
+    });
+  }
+
+  testWidgets('popover builder', (tester) async {
+    await tester.pumpWidget(
+      TestScaffold.app(
+        alignment: .topCenter,
+        child: FMultiSelect<String>(
+          items: letters,
+          popoverBuilder: (context, _, _, content) => SingleChildScrollView(
+            child: Column(
+              mainAxisSize: .min,
+              children: [
+                const Padding(padding: .all(8), child: Text('Before')),
+                const Divider(),
+                content,
+                const Divider(),
+                const Padding(padding: .all(8), child: Text('After')),
+              ],
+            ),
+          ),
+          key: key,
+        ),
+      ),
+    );
+
+    await tester.tap(find.byKey(key));
+    await tester.pumpAndSettle();
+
+    await expectLater(find.byType(TestScaffold), matchesGoldenFile('multi-select/popover-builder.png'));
   });
 }

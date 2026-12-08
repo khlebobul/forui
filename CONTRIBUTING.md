@@ -12,7 +12,7 @@ and enhance existing documentation.
 In general, contributing code involves the adding/updating of:
 * Widgets.
 * Relevant unit/golden tests.
-* Relevant sample under the [samples](./samples) project. 
+* Relevant examples under the [docs_snippets](./docs_snippets) project.
 * Relevant documentation under the [docs](./docs) project.
 * [CHANGELOG.md](./forui/CHANGELOG.md).
 
@@ -20,10 +20,12 @@ In general, contributing code involves the adding/updating of:
 ## Before You Contribute
 
 Before starting work on a PR, please check if a similar [issue](https://github.com/forus-labs/forui/issues)/
-[PR](https://github.com/forus-labs/forui/pulls) exists. We recommend that first time contributors start with 
-[existing issues that are labelled with `difficulty: easy` and/or `duration: tiny`](https://github.com/forus-labs/forui/issues?q=is%3Aopen+is%3Aissue+label%3A%22difficulty%3A+easy%22%2C%22duration%3A+tiny%22+).
+[PR](https://github.com/forus-labs/forui/pulls) exists.
 
-If an issue doesn't exist, create one to discuss the proposed changes. After which, please comment on the issue to 
+Unsolicited PRs that introduce significant changes, e.g. a new widget, without a prior issue may be closed without review.
+Trivial fixes such as typos, broken links, and documentation improvements are always welcome and don't require an issue.
+
+If an issue doesn't exist, create one to discuss the proposed changes. After which, please comment on the issue to
 indicate that you're working on it.
 
 This helps to:
@@ -31,48 +33,59 @@ This helps to:
 * Ensure that the proposed changes align with the project's goals and direction.
 * Provide a platform for maintainers and the community to offer feedback and suggestions.
 
+### First time contributors
+
+We recommend that first time contributors start with
+[existing issues that are labeled with `difficulty: easy` and/or `duration: tiny`](https://github.com/forus-labs/forui/issues?q=is%3Aopen+is%3Aissue+label%3A%22difficulty%3A+easy%22%2C%22duration%3A+tiny%22+).
+
+It is not recommended for first time contributors to implement new widgets or other large features. The hard part is
+often not the implementation but rather than API design. Naming, control semantics, which configuration knobs exist, and 
+the style surface all become long-term commitments.
+
 If you're stuck or unsure about anything, feel free to ask for help in our [discord](https://discord.gg/UEky7WkXd6).
 
 ## Configuring the Development Environment
 
-After cloning the repository, and before starting work on a PR, run the following commands in the `forui` project directory:
+Our git history is pretty large due to golden images. We recommend performing a shallow clone:
 ```shell
-dart run build_runner build --delete-conflicting-outputs
-````
+git clone --depth 1 https://github.com/forus-labs/forui.git
+```
 
-This command generates the necessary files for the project to build successfully.
+Bootstrap the project:
+```shell
+make bootstrap
+make bs # shorthand
+```
 
-## Conventions
+This installs dependencies and generates the required files.
 
-* Avoid [double negatives](https://en.wikipedia.org/wiki/Double_negative) when naming things, i.e. a boolean field should
-  be named `enabled` instead of `disabled`.
-
-* Avoid past tense when naming callbacks, prefer present tense instead.
-
-  ✅ Prefer this:
-  ```dart
-  final VoidCallback onPress;
-  ```
-
-  ❌ Instead of:
-  ```dart
-  final VoidCallback onPressed;
-  ```
-
-* Format all Dart code with 120 characters line limit, i.e. `dart format . --line-length=120`.
-
-* Prefix all publicly exported widgets and styles with `F`, i.e. `FScaffold`.
+Run `make help` to see all available commands.
 
 
-## Design Guidelines
+## Guidelines
 
-### Avoid translucent colors
+### Prefix publicly exported widgets and styles with `F`
 
-Translucent colors may not render as expected on different backgrounds. They are usually used as disabled and hovered
-states. Instead, use the `FColorScheme.disable` and `FColorScheme.hover` functions to generate colors for disabled and
-hovered states respectively.
+For example, `FScaffold` instead of `Scaffold`.
 
-Alternatively, use alpha-blending to generate an equivalent solid color.
+### Avoid double negatives
+
+Avoid [double negatives](https://en.wikipedia.org/wiki/Double_negative) when naming things, i.e. a boolean field should
+be named `enabled` instead of `disabled`.
+
+### Avoid past tense when naming callbacks
+
+Prefer present tense instead.
+
+✅ Prefer this:
+```dart
+final VoidCallback onPress;
+```
+
+❌ Instead of:
+```dart
+final VoidCallback onPressed;
+```
 
 ### Be agnostic about state management
 
@@ -88,9 +101,9 @@ constitute a breaking change.
 ```dart
 class Foo extends StatelessWidget {
   final int _someKnobWeDontKnowIfUsefulToUsers = 42;
-  
+
   const Foo() {}
-  
+
   @override
   void build(BuildContext context) {
     return Placeholder();
@@ -102,12 +115,59 @@ class Foo extends StatelessWidget {
 ```dart
 class Foo extends StatelessWidget {
   final int someKnobWeDontKnowIfUsefulToUsers = 42;
-  
+
   const Foo(this.someKnobWeDontKnowIfUsefulToUsers) {}
-  
+
   @override
   void build(BuildContext context) {
     return Placeholder();
+  }
+}
+```
+
+### Initialize lifecycle objects in `initState()`
+
+Do not use `late final` field initializers for `AnimationController`, `CurvedAnimation`, `FocusNode`, or similar
+lifecycle objects in `State` classes. Declare them as `late` and initialize them explicitly in `initState()`.
+
+Late field initialization may only occur in the `dispose()` method and try to access unmounted `State` objects, causing
+runtime errors.
+
+```dart
+class _State extends State<Foo> with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(vsync: this);
+  
+  @override
+  Widget build(BuildContext context) {
+    if (someCondition) {
+      return Foo(controller: _controller);
+    } else {
+      return Bar();
+    }
+  }
+  
+  @override
+  void dispose() {
+    // _controller's late final initializer only runs on first access. If someCondition is always false, _controller
+    // is first accessed here in dispose(), initializing AnimationController(vsync: this) with an already unmounted State.
+    _controller.dispose();
+    super.dispose();
+  }
+}
+```
+
+Late final fields may be accidentally re-assigned in `didChangeDependencies()` or `didUpdateWidget()`. They are not checked
+at compile-time, hence causing runtime errors.
+
+```dart
+class _State extends State<Foo> with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Compiles fine, but throws a runtime error on the second call since _controller is already assigned.
+    _controller = AnimationController(vsync: this);
   }
 }
 ```
@@ -137,35 +197,120 @@ Lastly, types from 3rd party packages should not be publicly exported by Forui.
 
 Prefer the `Geometry` variants when possible because they are more flexible.
 
-### Widget Styles
+### Hide, not Show
 
+Prefer hiding internal members (blacklisting) rather than showing public members (whitelisting) in 
+[barrel files](https://medium.com/@ugamakelechi501/barrel-files-in-dart-and-flutter-a-guide-to-simplifying-imports-9b245dbe516a).
+
+✅ Prefer this:
 ```dart
-part 'foo.style.dart'; // --- (1)
+library forui.widgets.calendar;
 
-class FooStyle with Diagnosticable, _$FooStyleFunctions { // ---- (2) (3)
-  
-  final Color color;
-  
-  FooStyle({required this.color});
-  
-  FooStyle.inherit({FFont font, FColorScheme scheme}): color = scheme.primary; // ---- (4)
-  
-  FooStyle copyWith({Color? color}) => FooStyle( // ---- (5)
-    color: color ?? this.color, 
-  );
-}
+export '../src/widgets/calendar/calendar.dart';
+export '../src/widgets/calendar/day/day_picker.dart' hide DayPicker;
+export '../src/widgets/calendar/shared/entry.dart' hide Entry;
+export '../src/widgets/calendar/shared/header.dart' hide Header, Navigation;
+export '../src/widgets/calendar/calendar_controller.dart';
 ```
 
-They should:
-1. include a generated part file which includes `_$FooStyleFunctions`. To generate the file, run 
-  `dart run build_runner build --delete-conflicting-outputs` in the forui/forui directory.
-2. mix-in [Diagnosticable](https://api.flutter.dev/flutter/foundation/Diagnosticable-mixin.html).
-3. mix-in `_$FooStyleFunctions`, which contains several utility functions.
-4. provide a primary constructor, and a named constructor, `inherit(...)` , that configures itself based on
-   an ancestor `FTheme`.
+❌ Instead of:
+```dart
+export '../src/widgets/calendar/calendar.dart';
+export '../src/widgets/calendar/day/day_picker.dart' show FCalendarDayPickerStyle;
+export '../src/widgets/calendar/shared/entry.dart' show FCalendarDayData, FCalendarEntryStyle;
+export '../src/widgets/calendar/shared/header.dart' show FCalendarHeaderStyle, FCalendarPickerType;
+export '../src/widgets/calendar/calendar_controller.dart';
+```
 
-Lastly, the order of the fields and methods should be as shown above.
+This prevents accidental omission of generated public members.
 
+### Changelog organization
+
+Entries should be grouped by widgets in alphabetical order. Each widget section should be a level 3 heading with the
+widget name in backticks.
+
+Within each widget section, order entries as follows:
+1. Additions (start with "Add")
+2. Changes (start with "Change", "Rename", or similar)
+3. Removals (start with "Remove")
+4. Fixes (start with "Fix")
+
+Separate each category with a blank line. Breaking changes must start with `**Breaking**`.
+
+Example:
+```markdown
+### `FSelect`
+* Add `FSelect.search(...)`.
+
+* **Breaking** Rename `FSelectStyle.selectFieldStyle` to `FSelectStyle.fieldStyle`.
+
+* **Breaking** Remove `FSelectStyle.iconStyle`. Use `FSelectStyle.fieldStyle.iconStyle` instead.
+
+* Fix `FSelect` still allowing tags to be removed when disabled.
+```
+
+Use `### Others` for changes that don't belong to a specific widget.
+
+### Data Driven Fixes Organization
+
+Where possible, provide [data driven fixes](https://github.com/flutter/flutter/blob/master/docs/contributing/Data-driven-Fixes.md).
+
+Fixes are located in the `<package>/lib/fix_data` folder. Each public widget should have one file containing fixes for
+its related classes (e.g., FButton, FButtonStyle, FButtonController). Fixes inside each file should be grouped by class
+in alphabetical order.
+
+```yaml
+ # Example: button.yaml - All FButton-related fixes in one file
+
+  version: 1
+  transforms:
+    # FButton
+    - title: 'Rename FButton(onStateChange: ...) to FButton(onVariantChange: ...)'
+      date: 2026-01-26
+      element:
+        uris: [ 'package:forui/forui.dart' ]
+        constructor: ''
+        inClass: FButton
+      changes:
+        - kind: renameParameter
+          oldName: 'onStateChange'
+          newName: 'onVariantChange'
+
+    - title: 'Rename FButton.icon(onStateChange: ...) to FButton.icon(onVariantChange: ...)'
+      date: 2026-01-26
+      element:
+        uris: [ 'package:forui/forui.dart' ]
+        constructor: 'icon'
+        inClass: FButton
+      changes:
+        - kind: renameParameter
+          oldName: 'onStateChange'
+          newName: 'onVariantChange'
+
+    # FButtonController
+    - title: 'Rename FButtonController.state to FButtonController.variant'
+      date: 2026-01-26
+      element:
+        uris: [ 'package:forui/forui.dart' ]
+        getter: 'state'
+        inClass: FButtonController
+      changes:
+        - kind: rename
+          newName: 'variant'
+
+    # FButtonStyle
+    - title: 'Remove FButtonStyle(iconStyle: ...)'
+      date: 2026-01-26
+      element:
+        uris: [ 'package:forui/forui.dart' ]
+        constructor: ''
+        inClass: FButtonStyle
+      changes:
+        - kind: removeParameter
+          name: 'iconStyle'
+```
+
+## Code Generation
 
 ### Widget Controls
 
@@ -312,39 +457,49 @@ class _FMyWidgetState extends State<FMyWidget> {
 See [FAccordionController](https://github.com/forus-labs/forui/blob/main/forui/lib/src/widgets/accordion/accordion_controller.dart)
 for a reference implementation.
 
-### Hide, not Show
+### Widget Styles
 
-Prefer hiding internal members (blacklisting) rather than showing public members (whitelisting) in [barrel files](https://medium.com/@ugamakelechi501/barrel-files-in-dart-and-flutter-a-guide-to-simplifying-imports-9b245dbe516a).
-
-✅ Prefer this:
 ```dart
-library forui.widgets.calendar;
+@Variants(FWidget, {'hovered': 'The hovered state', 'pressed': 'The pressed state'}) // --- (1)
+@SentinelValues(FWidgetStyle, {'someDouble': 'double.infinity', 'color': 'Sentinels.color'}) // --- (2)
+part 'widget.design.dart'; // --- (3)
 
-export '../src/widgets/calendar/calendar.dart';
-export '../src/widgets/calendar/day/day_picker.dart' hide DayPicker;
-export '../src/widgets/calendar/shared/entry.dart' hide Entry;
-export '../src/widgets/calendar/shared/header.dart' hide Header, Navigation;
-export '../src/widgets/calendar/calendar_controller.dart';
+class FWidget { /* ... */ }
+
+class FWidgetStyle with Diagnosticable, _$FWidgetStyleFunctions { // --- (4) (5)
+
+  final double someDouble;
+  final Color color;
+
+  FWidgetStyle({required this.someDouble, required this.color});
+
+  FWidgetStyle.inherit({FTypoegraphy typography, FColors colors}):
+    someDouble = 16,
+    color = colors.primary; // --- (6)
+}
 ```
 
-❌ Instead of:
-```dart
-export '../src/widgets/calendar/calendar.dart';
-export '../src/widgets/calendar/day/day_picker.dart' show FCalendarDayPickerStyle;
-export '../src/widgets/calendar/shared/entry.dart' show FCalendarDayData, FCalendarEntryStyle;
-export '../src/widgets/calendar/shared/header.dart' show FCalendarHeaderStyle, FCalendarPickerType;
-export '../src/widgets/calendar/calendar_controller.dart';
-```
+They should:
+1. `@Variants` - Declares widget-specific variants (states). Maps variant names to documentation strings. Generates
+   `FWidgetVariant` and `FWidgetVariantConstraint` extension types.
+2. `@SentinelValues` - Specifies sentinel values for delta merges. Maps field names to their sentinel values (e.g.,
+   `'double.infinity'`, `'Sentinels.color'`). Used to distinguish "no change" from actual values in generated delta classes.
+3. Include a generated part file (`*.design.dart`) containing `_$FWidgetStyleFunctions`, delta classes, and variant types.
+4. Mix-in [Diagnosticable](https://api.flutter.dev/flutter/foundation/Diagnosticable-mixin.html).
+5. Mix-in `_$FWidgetStyleFunctions` (generated utility functions).
+6. Provide constructors including `inherit(...)` for theme-based defaults.
 
-This prevents accidental omission of generated public members.
+To generate files, run `dart run build_runner build` in the forui/forui directory.
+
+Platform variants (touch, desktop, android, iOS, etc.) are automatically included in generated variant types.
 
 
 ## Leak Tracking
 
 To detect memory leaks, [`leak_tracker_flutter_testing`](https://github.com/dart-lang/leak_tracker/blob/main/doc/leak_tracking/DETECT.md)
-is enabled by default in all tests. 
+is enabled by default in all tests.
 
-Leak tracking results currently are not shown when running tests via an IntelliJ run  configuration. As a workaround, 
+Leak tracking results currently are not shown when running tests via an IntelliJ run  configuration. As a workaround,
 run the tests via the terminal.
 
 It is recommended to wrap disposable objects created in tests with `autoDispose(...)`, i.e. `final focus = autoDispose(FocusNode())`.
@@ -363,10 +518,11 @@ See [button_golden_test.dart](https://github.com/forus-labs/forui/blob/bb45cef78
 The CI pipeline will automatically generate golden images for all golden tests on Windows & macOS. Contributors on Linux
 should *not** commit locally generated golden images.
 
+
 ### Blue Screen Tests
 
-Blue screen tests are a special type of golden tests. All widgets should have a blue screen test. It uses a special 
-theme that is all blue. This allows us to verify that custom/inherited themes are being applied correctly. The resultant 
+Blue screen tests are a special type of golden tests. All widgets should have a blue screen test. It uses a special
+theme that is all blue. This allows us to verify that custom/inherited themes are being applied correctly. The resultant
 image should be completely blue if applied correctly, hence the name.
 
 Example
@@ -394,114 +550,26 @@ In addition to the [API reference](https://dart.dev/tools/dart-doc), you should 
 if necessary.
 
 [forui.dev](https://forui.dev/docs) is split into two parts:
-* The [samples website](./samples), which is a Flutter webapp that provides the example widgets.
-* The [documentation website](./docs), which provides overviews and examples of widgets from the samples website embedded 
-  using `<Widget/>` components in MDX files.
+* The [doc snippets website](./docs_snippets), which is a Flutter webapp that provides the example widgets & other code blocks.
+* The [documentation website](./docs), which provides overviews and examples of widgets from the docs snippets website embedded
+  in MDX files.
 
-We will use a secondary-styled button as an example in the following sections.
- 
+A widget's documentation page typically consists of the following sections:
+* **Introduction**: A brief description of the widget along with an interactive code block of basic usage.
+* **CLI**: The command to generate and customize the widget's style.
+* **Usage**: Constructor/Function signatures with selectable categories (e.g., core, control, accessibility).
+* **Examples**: Various use cases organized by appearance, content, and behavior.
 
-### Creating a Sample
-
-The [button's corresponding sample](https://github.com/forus-labs/forui/blob/bb45cef78459a710824c299a192b5de59b61c9b3/samples/lib/widgets/button.dart#L15)
-is:
-```dart
-import 'package:flutter/material.dart';
-
-import 'package:auto_route/auto_route.dart';
-import 'package:forui/forui.dart';
-import 'package:forui/src/widgets/button/button.dart';
-
-import 'package:forui_samples/sample.dart';
-
-final variants = {
-  for (final value in Variant.values) value.name: value,
-};
-
-@RoutePage()
-class ButtonTextPage extends Sample { // - (1)
-  final Variant variant;
-  final String label;
-
-  ButtonTextPage({
-    @queryParam super.theme, // - (2)
-    @queryParam String style = 'primary',
-    @queryParam this.label = 'Button',
-  }) : variant = variants[style] ?? Variant.primary;
-
-  @override
-  Widget sample(BuildContext context) => IntrinsicWidth(
-        child: FButton(
-          label: Text(label),
-          style: variant,
-          onPress: () {},
-        ),
-      );
-}
-```
-
-1. Samples should extend `Sample`/`StatefulSample` which centers and wraps the widget returned by the overridden 
-  `sample(...)`  method in a `FTheme`.
-2. The current theme, provided as a URL query parameter.
-
-The samples website uses `auto_route` to generate a route for each sample. In general, each sample has its own page and
-URL. Generate the route by running `dart pub run build_runner build --delete-conflicting-outputs`. After which, 
-register the route with [`_AppRouter` in main.dart](https://github.com/forus-labs/forui/blob/bb45cef78459a710824c299a192b5de59b61c9b3/samples/lib/main.dart#L67).
-
-A route's path should follow the format `/<widget-name>/<variant>` in kebab-case. In this case, the button route's path 
-is `/button/text`. `<variant>` should default to `default` and never be empty.
-
-
-### Creating a Documentation Page
-
-Each widget should have its own MDX file in the documentation website's [docs folder](./docs/app/docs). 
-
-The file should contain the following sections:
-* A brief overview and minimal example.
-* Usage section that details the various constructors and their parameters.
-* Examples.
-
-See `FButton`'s [mdx file](https://github.com/forus-labs/forui/blob/bb45cef78459a710824c299a192b5de59b61c9b3/docs/pages/docs/button.mdx?plain=1#L58).
-
-Each example should be wrapped in a `<Tabs/>` component. It contains a `<Widget/>` component and a code block. The 
-`<Widget/>` component is used to display a sample widget hosted on the samples website, while the code block displays 
-the corresponding Dart code.
-
-```mdx
-<Tabs items={['Preview', 'Code']}>
-  <Tabs.Tab>
-    <Widget 
-      name='button' <!-- (1) -->
-      variant='text' <!-- (2) -->
-      query={{style: 'secondary'}} <!-- (3) -->
-      height={500} <!-- (4) -->
-    />
-  </Tabs.Tab>
-  <Tabs.Tab>
-    ```dart {3} <!-- (5) -->
-    FButton(
-      label: const Text('Button'),
-      style: FButtonStyle.secondary,
-      onPress: () {},
-    );
-    ```
-  </Tabs.Tab>
-</Tabs>
-```
-
-1. The name corresponds to a `<widget-name>` in the samples website's route paths.
-2. The variant corresponds to a `<variant>` in the samples website's route paths. Defaults to `default` if not specified.
-3. The query parameters to pass to the sample widget.
-4. The height of the `<Widget/>` component.
-5. `{}` specifies the lines to highlight.
+See the [docs snippets README](./docs_snippets/README.md) for detailed information on the three snippet types (usages,
+examples, and snippets) and their syntax.
 
 ## Updating Localizations
 
-In most cases, you will not need to update localizations. However, if you do, please read 
+In most cases, you will not need to update localizations. However, if you do, please read
 [Internationalizing Flutter apps](https://docs.flutter.dev/ui/accessibility-and-internationalization/internationalization).
 before continuing.
 
-Each ARB file in the `lib/l10n` represents a localization for a specific language. We try to maintain parity with the 
+Each ARB file in the `lib/l10n` represents a localization for a specific language. We try to maintain parity with the
 languages Flutter natively supports. To add a missing language, run the `fetch_arb` script in the `tool` directory.
 
 After adding the necessary localization messages, run the following command in the `forui` project directory which will

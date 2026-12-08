@@ -1,9 +1,12 @@
-import 'package:flutter/material.dart';
+@Tags(['golden'])
+library;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:forui/forui.dart';
 import 'package:forui/src/widgets/picker/picker_wheel.dart';
+
 import '../../../test_scaffold.dart';
 
 void main() {
@@ -148,6 +151,28 @@ void main() {
       await expectLater(find.byType(TestScaffold), matchesGoldenFile('time-field/${theme.name}/picker/text.png'));
     });
 
+    testWidgets('${theme.name} text disabled', (tester) async {
+      await tester.pumpWidget(
+        TestScaffold.app(
+          theme: theme.data,
+          locale: const Locale('en', 'SG'),
+          alignment: .topCenter,
+          child: const FTimeField.picker(
+            key: key,
+            enabled: false,
+            control: .managed(initial: FTime(10, 30)),
+          ),
+        ),
+      );
+
+      await tester.pumpAndSettle();
+
+      await expectLater(
+        find.byType(TestScaffold),
+        matchesGoldenFile('time-field/${theme.name}/picker/text-disabled.png'),
+      );
+    });
+
     testWidgets('${theme.name} disabled', (tester) async {
       await tester.pumpWidget(
         TestScaffold.app(
@@ -198,4 +223,28 @@ void main() {
       );
     });
   }
+
+  testWidgets('popover builder', (tester) async {
+    await tester.pumpWidget(
+      TestScaffold.app(
+        alignment: .topCenter,
+        child: FTimeField.picker(
+          popoverBuilder: (context, _, _, content) => Column(
+            mainAxisSize: .min,
+            children: [
+              const Padding(padding: .all(8), child: Text('Before')),
+              Expanded(child: content),
+              const Padding(padding: .all(8), child: Text('After')),
+            ],
+          ),
+          key: key,
+        ),
+      ),
+    );
+
+    await tester.tap(find.byKey(key));
+    await tester.pumpAndSettle();
+
+    await expectLater(find.byType(TestScaffold), matchesGoldenFile('time-field/picker/popover-builder.png'));
+  });
 }

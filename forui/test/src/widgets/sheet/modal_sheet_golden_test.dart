@@ -1,12 +1,15 @@
-import 'package:flutter/material.dart';
+@Tags(['golden'])
+library;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:forui/forui.dart';
+
 import '../../test_scaffold.dart';
 
 void main() {
-  group('resizeToAvoidBottomInset', () {
+  group('avoidBottomInset', () {
     testWidgets('shifts up', (tester) async {
       await tester.pumpWidget(
         MediaQuery(
@@ -14,7 +17,7 @@ void main() {
           child: TestScaffold.app(
             child: Builder(
               builder: (context) => FButton.icon(
-                child: const Icon(FIcons.chevronRight),
+                child: const Icon(FLucideIcons.chevronRight),
                 onPress: () => showFSheet(
                   context: context,
                   side: .btt,
@@ -22,7 +25,7 @@ void main() {
                     height: .infinity,
                     width: .infinity,
                     color: context.theme.colors.background,
-                    child: const Center(child: Text('Sheet')),
+                    child: const SafeArea(top: false, child: Center(child: Text('Sheet'))),
                   ),
                 ),
               ),
@@ -40,11 +43,11 @@ void main() {
     testWidgets('does not overflow', (tester) async {
       await tester.pumpWidget(
         MediaQuery(
-          data: const MediaQueryData(viewInsets: .only(bottom: 1000)),
+          data: const MediaQueryData(viewInsets: .only(bottom: 400)),
           child: TestScaffold.app(
             child: Builder(
               builder: (context) => FButton.icon(
-                child: const Icon(FIcons.chevronRight),
+                child: const Icon(FLucideIcons.chevronRight),
                 onPress: () => showFSheet(
                   context: context,
                   side: .btt,
@@ -52,7 +55,7 @@ void main() {
                     height: .infinity,
                     width: .infinity,
                     color: context.theme.colors.background,
-                    child: const Center(child: Text('Sheet')),
+                    child: const SafeArea(top: false, child: Center(child: Text('Sheet'))),
                   ),
                 ),
               ),
@@ -74,7 +77,7 @@ void main() {
         TestScaffold.app(
           child: Builder(
             builder: (context) => FButton.icon(
-              child: const Icon(FIcons.chevronRight),
+              child: const Icon(FLucideIcons.chevronRight),
               onPress: () => showFSheet(
                 context: context,
                 side: side,
@@ -101,7 +104,7 @@ void main() {
         TestScaffold.app(
           child: Builder(
             builder: (context) => FButton.icon(
-              child: const Icon(FIcons.chevronRight),
+              child: const Icon(FLucideIcons.chevronRight),
               onPress: () => showFSheet(
                 context: context,
                 side: side,
@@ -129,7 +132,7 @@ void main() {
         TestScaffold.app(
           child: Builder(
             builder: (context) => FButton.icon(
-              child: const Icon(FIcons.chevronRight),
+              child: const Icon(FLucideIcons.chevronRight),
               onPress: () => showFSheet(
                 context: context,
                 side: side,
@@ -156,4 +159,50 @@ void main() {
       await expectLater(find.byType(TestScaffold), matchesGoldenFile('sheet/modal/scrollable-$side.png'));
     });
   }
+
+  group('accessibility', () {
+    // The sheet slides up under full motion, cross-fades in place (snapped to its resting position, opacity fading)
+    // under reduced motion, and appears instantly (in place, fully opaque) under disabled motion.
+    for (final (name, features) in [
+      ('full', const FakeAccessibilityFeatures()),
+      ('reduced', const FakeAccessibilityFeatures(reduceMotion: true)),
+      ('disabled', const FakeAccessibilityFeatures(disableAnimations: true)),
+    ]) {
+      testWidgets('$name motion', (tester) async {
+        tester.platformDispatcher.accessibilityFeaturesTestValue = features;
+        addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+
+        final sheet = autoDispose(AnimationSheetBuilder(frameSize: const Size(240, 240)));
+
+        Widget build() => TestScaffold.app(
+          child: Builder(
+            builder: (context) => FButton.icon(
+              child: const Icon(FLucideIcons.chevronRight),
+              onPress: () => showFSheet(
+                context: context,
+                side: .btt,
+                builder: (context) => Container(
+                  height: 120,
+                  width: .infinity,
+                  color: Colors.blue,
+                  child: const Center(child: Text('sheet')),
+                ),
+              ),
+            ),
+          ),
+        );
+
+        await tester.pumpWidget(sheet.record(build(), recording: false));
+        await tester.tap(find.byType(FButton));
+        await tester.pump(); // Start the entrance.
+        await tester.pumpFrames(sheet.record(build()), const Duration(milliseconds: 300));
+
+        await expectLater(sheet.collate(5), matchesGoldenFile('sheet/modal/motion-$name.png'));
+
+        // Unmount to dispose the sheet route.
+        await tester.pumpWidget(TestScaffold(child: const SizedBox()));
+        await tester.pumpAndSettle();
+      });
+    }
+  });
 }

@@ -11,7 +11,7 @@ class _InputTimeField extends FTimeField {
   final MouseCursor? mouseCursor;
   final bool canRequestFocus;
 
-  const _InputTimeField({
+  const new({
     this.textInputAction,
     this.textAlign = .start,
     this.textAlignVertical,
@@ -23,6 +23,7 @@ class _InputTimeField extends FTimeField {
     this.canRequestFocus = true,
     super.control,
     super.popoverControl,
+    super.size,
     super.style,
     super.hour24,
     super.autofocus,
@@ -30,6 +31,8 @@ class _InputTimeField extends FTimeField {
     super.builder,
     super.prefixBuilder,
     super.suffixBuilder,
+    super.clearable,
+    super.clearIconBuilder,
     super.label,
     super.description,
     super.enabled,
@@ -38,6 +41,7 @@ class _InputTimeField extends FTimeField {
     super.autovalidateMode,
     super.forceErrorText,
     super.errorBuilder,
+    super.formFieldKey,
     super.key,
   }) : super._();
 
@@ -71,11 +75,13 @@ class _InputTimeFieldState extends _FTimeFieldState<_InputTimeField> {
 
   @override
   Widget build(BuildContext context) {
-    final style = widget.style?.call(context.theme.timeFieldStyle) ?? context.theme.timeFieldStyle;
+    final style = widget.style(context.theme.timeFieldStyle);
     return TimeInput(
       controller: _controller,
       timeController: _controller,
       hour24: widget.hour24,
+      size: widget.size,
+      platformVariant: context.platformVariant,
       style: style,
       label: widget.label,
       description: widget.description,
@@ -97,14 +103,13 @@ class _InputTimeFieldState extends _FTimeFieldState<_InputTimeField> {
       mouseCursor: widget.mouseCursor,
       onTap: null,
       canRequestFocus: widget.canRequestFocus,
-      prefixBuilder: widget.prefixBuilder == null
-          ? null
-          : (context, _, states) => widget.prefixBuilder!(context, style, states),
-      suffixBuilder: widget.suffixBuilder == null
-          ? null
-          : (context, _, states) => widget.suffixBuilder!(context, style, states),
+      clearable: widget.clearable,
+      clearIconBuilder: widget.clearIconBuilder,
+      formFieldKey: widget.formFieldKey,
+      prefixBuilder: widget.prefixBuilder,
+      suffixBuilder: widget.suffixBuilder,
       localizations: FLocalizations.of(context) ?? FDefaultLocalizations(),
-      builder: (context, _, states, field) => widget.builder(context, style, states, field),
+      builder: (context, _, variants, field) => widget.builder(context, style, variants, field),
     );
   }
 }

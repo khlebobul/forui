@@ -8,20 +8,21 @@ import 'package:forui/src/localizations/localizations_bg.dart';
 import 'package:forui/src/localizations/localizations_en.dart';
 import 'package:forui/src/localizations/localizations_hr.dart';
 import 'package:forui/src/widgets/date_field/input/date_input_controller.dart';
+
 import '../../../test_scaffold.dart';
 
 void main() {
-  late FCalendarController<DateTime?> calendarController;
+  late FDateSelectionController<DateTime?> calendarController;
   late DateInputController controller;
 
   setUpAll(initializeDateFormatting);
 
   setUp(() {
-    calendarController = .date();
+    calendarController = .single();
     controller = DateInputController.test(
       calendarController,
       FLocalizationsEnSg(),
-      TestScaffold.blueScreen.dateFieldStyle.textFieldStyle,
+      TestScaffold.blueScreen.dateFieldStyle.fieldStyles.md,
       'DD/MM/YYYY',
       2000,
       null,
@@ -37,9 +38,9 @@ void main() {
     test('FieldController.() - $index', () {
       expect(
         DateInputController(
-          .date(initial: initial),
+          .single(initial: initial),
           localizations,
-          TestScaffold.blueScreen.dateFieldStyle.textFieldStyle,
+          TestScaffold.blueScreen.dateFieldStyle.fieldStyles.md,
           2000,
         ).text,
         expected,
@@ -112,7 +113,7 @@ void main() {
         controller = .test(
           calendarController,
           FLocalizationsEnSg(),
-          TestScaffold.blueScreen.dateFieldStyle.textFieldStyle,
+          TestScaffold.blueScreen.dateFieldStyle.fieldStyles.md,
           'DD/MM/YYYY',
           2000,
           old,
@@ -173,7 +174,7 @@ void main() {
         controller = .test(
           calendarController,
           FLocalizationsHr(),
-          TestScaffold.blueScreen.dateFieldStyle.textFieldStyle,
+          TestScaffold.blueScreen.dateFieldStyle.fieldStyles.md,
           'DD. MM. YYYY.',
           2000,
           old,
@@ -181,6 +182,20 @@ void main() {
         expect(controller.value, expected);
       });
     }
+
+    test('normalizes ASCII space to NNBSP for bg', () {
+      controller = DateInputController.test(
+        calendarController,
+        FLocalizationsBg(),
+        TestScaffold.blueScreen.dateFieldStyle.fieldStyles.md,
+        'DD.MM.YYYY г.',
+        2000,
+        const TextEditingValue(text: 'DD.MM.YYYY г.'),
+      )..value = const TextEditingValue(text: '25.12.2024 г.');
+
+      expect(controller.value.text, '25.12.2024 г.');
+      expect(calendarController.value, DateTime.utc(2024, 12, 25));
+    });
   });
 
   group('traverse', () {
@@ -206,7 +221,7 @@ void main() {
         controller = .test(
           calendarController,
           FLocalizationsHr(),
-          TestScaffold.blueScreen.dateFieldStyle.textFieldStyle,
+          TestScaffold.blueScreen.dateFieldStyle.fieldStyles.md,
           '',
           2000,
           value,
@@ -237,7 +252,7 @@ void main() {
         controller = .test(
           calendarController,
           FLocalizationsHr(),
-          TestScaffold.blueScreen.dateFieldStyle.textFieldStyle,
+          TestScaffold.blueScreen.dateFieldStyle.fieldStyles.md,
           '',
           2000,
           value,
@@ -283,7 +298,7 @@ void main() {
       controller = .test(
         calendarController,
         FLocalizationsHr(),
-        TestScaffold.blueScreen.dateFieldStyle.textFieldStyle,
+        TestScaffold.blueScreen.dateFieldStyle.fieldStyles.md,
         '',
         2000,
         value,
@@ -341,7 +356,7 @@ void main() {
         controller = .test(
           calendarController,
           FLocalizationsEnSg(),
-          TestScaffold.blueScreen.dateFieldStyle.textFieldStyle,
+          TestScaffold.blueScreen.dateFieldStyle.fieldStyles.md,
           '',
           2000,
           null,
@@ -398,7 +413,7 @@ void main() {
         controller = .test(
           calendarController,
           FLocalizationsHr(),
-          TestScaffold.blueScreen.dateFieldStyle.textFieldStyle,
+          TestScaffold.blueScreen.dateFieldStyle.fieldStyles.md,
           '',
           2000,
           null,
@@ -438,7 +453,7 @@ void main() {
         controller = .test(
           calendarController,
           FLocalizationsBg(),
-          TestScaffold.blueScreen.dateFieldStyle.textFieldStyle,
+          TestScaffold.blueScreen.dateFieldStyle.fieldStyles.md,
           '',
           2000,
           null,
@@ -453,11 +468,11 @@ void main() {
     (DateTime.utc(2025, 2), null, const TextEditingValue(text: 'DD/MM/YYYY')),
   ].indexed) {
     test('update from calendar(...) - $index', () {
-      calendarController = FCalendarController.date(initial: initial);
+      calendarController = FDateSelectionController.single(initial: initial);
       controller = .test(
         calendarController,
         FLocalizationsEnSg(),
-        TestScaffold.blueScreen.dateFieldStyle.textFieldStyle,
+        TestScaffold.blueScreen.dateFieldStyle.fieldStyles.md,
         'DD/MM/YYYY',
         2000,
         null,

@@ -1,14 +1,18 @@
+@Tags(['golden'])
+library;
+
 import 'package:flutter/widgets.dart';
 
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:forui/forui.dart';
+
 import '../../../test_scaffold.dart';
 
 const letters = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O'];
 
 class ItemWrapper extends StatelessWidget with FItemMixin {
-  const ItemWrapper({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -73,7 +77,7 @@ void main() {
 
         await expectLater(
           find.byType(TestScaffold),
-          matchesGoldenFile('select/${theme.name}/content/both_scroll_handles.png'),
+          matchesGoldenFile('select/${theme.name}/content/both-scroll-handles.png'),
         );
       });
 
@@ -101,7 +105,7 @@ void main() {
 
         await expectLater(
           find.byType(TestScaffold),
-          matchesGoldenFile('select/${theme.name}/content/hide_start_scroll_handle.png'),
+          matchesGoldenFile('select/${theme.name}/content/hide-start-scroll-handle.png'),
         );
       });
 
@@ -133,7 +137,7 @@ void main() {
 
         await expectLater(
           find.byType(TestScaffold),
-          matchesGoldenFile('select/${theme.name}/content/hide_end_scroll_handle.png'),
+          matchesGoldenFile('select/${theme.name}/content/hide-end-scroll-handle.png'),
         );
       });
 
@@ -164,7 +168,7 @@ void main() {
 
         await expectLater(
           find.byType(TestScaffold),
-          matchesGoldenFile('select/${theme.name}/content/no_scroll_handles.png'),
+          matchesGoldenFile('select/${theme.name}/content/no-scroll-handles.png'),
         );
       });
 
@@ -196,7 +200,7 @@ void main() {
 
         await expectLater(
           find.byType(TestScaffold),
-          matchesGoldenFile('select/${theme.name}/content/all_items_visible.png'),
+          matchesGoldenFile('select/${theme.name}/content/all-items-visible.png'),
         );
       });
     });
@@ -303,34 +307,92 @@ void main() {
       );
     });
 
-    testWidgets('focus on selected item', (tester) async {
-      final controller = autoDispose(FSelectController<String>())..value = 'O';
-
-      await tester.pumpWidget(
-        TestScaffold.app(
-          theme: theme.data,
-          alignment: .topCenter,
-          child: FSelect<String>.rich(
-            key: key,
-            format: (string) => string,
-            control: .managed(controller: controller),
-            children: [
-              .richSection(
-                label: const Text('Lorem'),
-                children: [for (final letter in letters) .item(title: Text(letter), value: letter)],
-              ),
-            ],
+    group('focus', () {
+      testWidgets('autofocus first item on desktop', (tester) async {
+        await tester.pumpWidget(
+          TestScaffold.app(
+            theme: theme.data,
+            platform: .macOS,
+            alignment: .topCenter,
+            child: FSelect<String>.rich(
+              key: key,
+              format: (string) => string,
+              children: [
+                .richSection(
+                  label: const Text('Lorem'),
+                  children: [for (final letter in letters) .item(title: Text(letter), value: letter)],
+                ),
+              ],
+            ),
           ),
-        ),
-      );
+        );
 
-      await tester.tap(find.byKey(key));
-      await tester.pumpAndSettle();
+        await tester.tap(find.byKey(key));
+        await tester.pumpAndSettle();
 
-      await expectLater(
-        find.byType(TestScaffold),
-        matchesGoldenFile('select/${theme.name}/content/focused_selected_item.png'),
-      );
+        await expectLater(
+          find.byType(TestScaffold),
+          matchesGoldenFile('select/${theme.name}/content/autofocus-first-desktop.png'),
+        );
+      });
+
+      testWidgets('no autofocus first item on touch', (tester) async {
+        await tester.pumpWidget(
+          TestScaffold.app(
+            theme: theme.data,
+            platform: .iOS,
+            alignment: .topCenter,
+            child: FSelect<String>.rich(
+              key: key,
+              format: (string) => string,
+              children: [
+                .richSection(
+                  label: const Text('Lorem'),
+                  children: [for (final letter in letters) .item(title: Text(letter), value: letter)],
+                ),
+              ],
+            ),
+          ),
+        );
+
+        await tester.tap(find.byKey(key));
+        await tester.pumpAndSettle();
+
+        await expectLater(
+          find.byType(TestScaffold),
+          matchesGoldenFile('select/${theme.name}/content/autofocus-first-touch.png'),
+        );
+      });
+
+      testWidgets('selected item', (tester) async {
+        final controller = autoDispose(FSelectController<String>())..value = 'O';
+
+        await tester.pumpWidget(
+          TestScaffold.app(
+            theme: theme.data,
+            alignment: .topCenter,
+            child: FSelect<String>.rich(
+              key: key,
+              format: (string) => string,
+              control: .managed(controller: controller),
+              children: [
+                .richSection(
+                  label: const Text('Lorem'),
+                  children: [for (final letter in letters) .item(title: Text(letter), value: letter)],
+                ),
+              ],
+            ),
+          ),
+        );
+
+        await tester.tap(find.byKey(key));
+        await tester.pumpAndSettle();
+
+        await expectLater(
+          find.byType(TestScaffold),
+          matchesGoldenFile('select/${theme.name}/content/focused-selected-item.png'),
+        );
+      });
     });
   }
 
@@ -350,6 +412,6 @@ void main() {
     await tester.tap(find.byKey(key));
     await tester.pumpAndSettle();
 
-    expect(find.byType(TestScaffold), matchesGoldenFile('select/content/leaky_inherited_fitemdata.png'));
+    expect(find.byType(TestScaffold), matchesGoldenFile('select/content/leaky-inherited-fitemdata.png'));
   });
 }

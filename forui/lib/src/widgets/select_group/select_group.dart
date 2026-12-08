@@ -24,21 +24,33 @@ class FSelectGroupItemData<T> extends InheritedWidget {
   /// The style.
   final FSelectGroupStyle style;
 
+  /// True if the [FSelectGroup] is enabled.
+  final bool enabled;
+
   /// True if the item is selected.
   final bool selected;
 
+  /// True if the [FSelectGroup] is in an error state.
+  final bool error;
+
   /// The [FSelectGroup]'s item data.
-  const FSelectGroupItemData({
+  const new({
     required this.controller,
     required this.style,
+    required this.enabled,
     required this.selected,
+    required this.error,
     required super.child,
     super.key,
   });
 
   @override
-  bool updateShouldNotify(FSelectGroupItemData old) =>
-      controller != old.controller || style != old.style || selected != old.selected;
+  bool updateShouldNotify(FSelectGroupItemData<T> old) =>
+      controller != old.controller ||
+      style != old.style ||
+      enabled != old.enabled ||
+      selected != old.selected ||
+      error != old.error;
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -46,7 +58,9 @@ class FSelectGroupItemData<T> extends InheritedWidget {
     properties
       ..add(DiagnosticsProperty('controller', controller))
       ..add(DiagnosticsProperty('style', style))
-      ..add(FlagProperty('selected', value: selected, ifTrue: 'selected'));
+      ..add(FlagProperty('enabled', value: enabled, ifTrue: 'enabled'))
+      ..add(FlagProperty('selected', value: selected, ifTrue: 'selected'))
+      ..add(FlagProperty('error', value: error, ifTrue: 'error'));
   }
 }
 
@@ -56,8 +70,10 @@ class FSelectGroupItemData<T> extends InheritedWidget {
 ///
 /// For touch devices, a [FSelectTileGroup] is generally recommended over this.
 ///
+/// {@macro forui.widgets.label.error_transition}
+///
 /// See:
-/// * https://forui.dev/docs/form/select-group for working examples.
+/// * https://forui.dev/docs/widgets/form/select-group for working examples.
 /// * [FSelectGroupStyle] for customizing a select group's appearance.
 class FSelectGroup<T> extends StatefulWidget with FFormFieldProperties<Set<T>> {
   /// Defines how the select group's value is controlled.
@@ -67,13 +83,23 @@ class FSelectGroup<T> extends StatefulWidget with FFormFieldProperties<Set<T>> {
 
   /// The style. Defaults to [FThemeData.selectGroupStyle].
   ///
+  /// To modify the current style:
+  /// ```dart
+  /// style: .delta(...)
+  /// ```
+  ///
+  /// To replace the style:
+  /// ```dart
+  /// style: FSelectGroupStyle(...)
+  /// ```
+  ///
   /// ## CLI
   /// To generate and customize this style:
   ///
   /// ```shell
   /// dart run forui style create select-group
   /// ```
-  final FSelectGroupStyle Function(FSelectGroupStyle style)? style;
+  final FSelectGroupStyleDelta style;
 
   @override
   final Widget? label;
@@ -111,11 +137,14 @@ class FSelectGroup<T> extends StatefulWidget with FFormFieldProperties<Set<T>> {
   @override
   final AutovalidateMode autovalidateMode;
 
+  /// {@macro forui.foundation.doc_templates.formFieldKey}
+  final Key? formFieldKey;
+
   /// Creates a [FSelectGroup].
-  const FSelectGroup({
+  const new({
     required this.children,
     this.control,
-    this.style,
+    this.style = const .context(),
     this.label,
     this.description,
     this.errorBuilder = FFormFieldProperties.defaultErrorBuilder,
@@ -125,6 +154,7 @@ class FSelectGroup<T> extends StatefulWidget with FFormFieldProperties<Set<T>> {
     this.forceErrorText,
     this.enabled = true,
     this.autovalidateMode = .disabled,
+    this.formFieldKey,
     super.key,
   });
 
@@ -143,7 +173,8 @@ class FSelectGroup<T> extends StatefulWidget with FFormFieldProperties<Set<T>> {
       ..add(ObjectFlagProperty.has('validator', validator))
       ..add(StringProperty('forceErrorText', forceErrorText))
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'disabled'))
-      ..add(EnumProperty('autovalidateMode', autovalidateMode));
+      ..add(EnumProperty('autovalidateMode', autovalidateMode))
+      ..add(DiagnosticsProperty('formFieldKey', formFieldKey));
   }
 }
 
@@ -173,9 +204,10 @@ class _FSelectGroupState<T> extends State<FSelectGroup<T>> {
 
   @override
   Widget build(BuildContext context) {
-    final groupStyle = widget.style?.call(context.theme.selectGroupStyle) ?? context.theme.selectGroupStyle;
+    final groupStyle = widget.style(context.theme.selectGroupStyle);
 
     return MultiValueFormField<T>(
+      key: widget.formFieldKey,
       controller: _controller,
       enabled: widget.enabled,
       onSaved: widget.onSaved,
@@ -183,11 +215,11 @@ class _FSelectGroupState<T> extends State<FSelectGroup<T>> {
       forceErrorText: widget.forceErrorText,
       autovalidateMode: widget.autovalidateMode,
       builder: (state) {
-        final formStates = {if (!widget.enabled) WidgetState.disabled, if (state.errorText != null) WidgetState.error};
+        final variants = <FFormFieldVariant>{if (!widget.enabled) .disabled, if (state.errorText != null) .error};
 
         return FLabel(
-          axis: .vertical,
-          states: formStates,
+          layout: .vertical,
+          variants: variants,
           style: groupStyle,
           label: widget.label,
           description: widget.description,
@@ -201,6 +233,8 @@ class _FSelectGroupState<T> extends State<FSelectGroup<T>> {
                     controller: _controller,
                     style: groupStyle,
                     selected: _controller.contains(child.value),
+                    enabled: widget.enabled,
+                    error: state.errorText != null,
                     child: child,
                   ),
                 ),
@@ -219,57 +253,86 @@ class _FSelectGroupState<T> extends State<FSelectGroup<T>> {
 }
 
 /// [FSelectGroup]'s style.
-class FSelectGroupStyle extends FLabelStyle with Diagnosticable, _$FSelectGroupStyleFunctions {
+class const FSelectGroupStyle({
   /// The [FCheckbox]'s style.
-  @override
-  final FCheckboxStyle checkboxStyle;
+  @override required final FCheckboxStyle checkboxStyle,
 
   /// The [FRadio]'s style.
-  @override
-  final FRadioStyle radioStyle;
+  @override required final FRadioStyle radioStyle,
+  required super.labelTextStyle,
+  required super.descriptionTextStyle,
+  required super.errorTextStyle,
 
-  /// The padding surrounding an item. Defaults to `EdgeInsets.symmetric(vertical: 2)`.
-  @override
-  final EdgeInsetsGeometry itemPadding;
-
+  /// The padding surrounding an item. Defaults to `EdgeInsets.symmetric(vertical: 4)`.
+  @override final EdgeInsetsGeometry itemPadding = const .symmetric(vertical: 4),
+  super.labelPadding,
+  super.descriptionPadding,
+  super.errorPadding,
+  super.childPadding,
+  super.labelMotion,
+}) extends FLabelStyle with Diagnosticable, _$FSelectGroupStyleFunctions {
   /// Creates a [FSelectGroupStyle].
-  const FSelectGroupStyle({
-    required this.checkboxStyle,
-    required this.radioStyle,
-    required super.labelTextStyle,
-    required super.descriptionTextStyle,
-    required super.errorTextStyle,
-    this.itemPadding = const .symmetric(vertical: 2),
-    super.labelPadding,
-    super.descriptionPadding,
-    super.errorPadding,
-    super.childPadding,
-  });
+  this;
 
   /// Creates a [FSelectGroupStyle] that inherits its properties.
-  factory FSelectGroupStyle.inherit({required FColors colors, required FTypography typography, required FStyle style}) {
+  factory inherit({
+    required FColors colors,
+    required FTypography typography,
+    required FIcons icons,
+    required FStyle style,
+    required bool touch,
+  }) {
     final vertical = FLabelStyles.inherit(style: style).verticalStyle;
 
-    final labelTextStyle = FWidgetStateMap({
-      WidgetState.disabled: typography.sm.copyWith(color: colors.disable(colors.primary), fontWeight: .w500),
-      WidgetState.any: typography.sm.copyWith(color: colors.primary, fontWeight: .w500),
-    });
-    final descriptionTextStyle = FWidgetStateMap({
-      WidgetState.disabled: typography.sm.copyWith(color: colors.disable(colors.mutedForeground)),
-      WidgetState.any: typography.sm.copyWith(color: colors.mutedForeground),
-    });
-    final errorTextStyle = typography.sm.copyWith(color: colors.error, fontWeight: .w500);
+    final itemLabelTextStyle =
+        FVariants<FFormFieldVariantConstraint, FFormFieldVariant, TextStyle, TextStyleDelta>.from(
+          typography.body.sm.copyWith(color: colors.foreground, fontWeight: .w500),
+          variants: {
+            [.disabled]: .delta(color: colors.disable(colors.foreground)),
+            //
+            [.error]: .delta(color: colors.error),
+            [.error.and(.disabled)]: .delta(color: colors.disable(colors.error)),
+          },
+        );
+    final itemDescriptionTextStyle =
+        FVariants<FFormFieldVariantConstraint, FFormFieldVariant, TextStyle, TextStyleDelta>.from(
+          typography.body.sm.copyWith(color: colors.mutedForeground),
+          variants: {
+            [.disabled]: .delta(color: colors.disable(colors.mutedForeground)),
+          },
+        );
+    final itemErrorTextStyle =
+        FVariants<FFormFieldErrorVariantConstraint, FFormFieldErrorVariant, TextStyle, TextStyleDelta>.from(
+          typography.body.sm.copyWith(color: colors.error, fontWeight: .w500),
+          variants: {
+            [.disabled]: .delta(color: colors.disable(colors.error)),
+          },
+        );
 
     return .new(
-      checkboxStyle: .inherit(colors: colors, style: style).copyWith(
-        labelTextStyle: labelTextStyle,
-        descriptionTextStyle: descriptionTextStyle,
-        errorTextStyle: errorTextStyle,
+      checkboxStyle: .inherit(colors: colors, icons: icons, style: style, touch: touch).copyWith(
+        leadingLabelStyle: .delta(
+          labelTextStyle: itemLabelTextStyle,
+          descriptionTextStyle: itemDescriptionTextStyle,
+          errorTextStyle: itemErrorTextStyle,
+        ),
+        trailingLabelStyle: .delta(
+          labelTextStyle: itemLabelTextStyle,
+          descriptionTextStyle: itemDescriptionTextStyle,
+          errorTextStyle: itemErrorTextStyle,
+        ),
       ),
-      radioStyle: .inherit(colors: colors, style: style).copyWith(
-        labelTextStyle: labelTextStyle,
-        descriptionTextStyle: descriptionTextStyle,
-        errorTextStyle: errorTextStyle,
+      radioStyle: .inherit(colors: colors, style: style, touch: touch).copyWith(
+        leadingLabelStyle: .delta(
+          labelTextStyle: itemLabelTextStyle,
+          descriptionTextStyle: itemDescriptionTextStyle,
+          errorTextStyle: itemErrorTextStyle,
+        ),
+        trailingLabelStyle: .delta(
+          labelTextStyle: itemLabelTextStyle,
+          descriptionTextStyle: itemDescriptionTextStyle,
+          errorTextStyle: itemErrorTextStyle,
+        ),
       ),
       labelTextStyle: style.formFieldStyle.labelTextStyle,
       descriptionTextStyle: style.formFieldStyle.descriptionTextStyle,

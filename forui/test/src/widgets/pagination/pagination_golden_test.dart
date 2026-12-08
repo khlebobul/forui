@@ -1,9 +1,13 @@
+@Tags(['golden'])
+library;
+
 import 'package:flutter/widgets.dart' hide Action;
 
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:forui/forui.dart';
 import 'package:forui/src/widgets/pagination/pagination.dart';
+
 import '../../test_scaffold.dart';
 
 void main() {
@@ -33,6 +37,17 @@ void main() {
       );
 
       await expectLater(find.byType(TestScaffold), matchesGoldenFile('pagination/${theme.name}/default.png'));
+    });
+
+    testWidgets('disabled actions', (tester) async {
+      await tester.pumpWidget(
+        TestScaffold(
+          theme: theme.data,
+          child: const FPagination(control: .managed(pages: 1)),
+        ),
+      );
+
+      await expectLater(find.byType(TestScaffold), matchesGoldenFile('pagination/${theme.name}/disabled.png'));
     });
 
     testWidgets('hide edges', (tester) async {
@@ -89,9 +104,9 @@ void main() {
               child: ConstrainedBox(
                 constraints: style.itemConstraints,
                 child: FButton.icon(
-                  style: FButtonStyle.ghost(),
+                  variant: .ghost,
                   onPress: controller.next,
-                  child: IconTheme(data: style.itemIconStyle.resolve({}), child: const Icon(FIcons.bird)),
+                  child: IconTheme(data: style.itemIconStyle.resolve({}), child: const Icon(FLucideIcons.bird)),
                 ),
               ),
             ),
@@ -100,9 +115,9 @@ void main() {
               child: ConstrainedBox(
                 constraints: style.itemConstraints,
                 child: FButton.icon(
-                  style: FButtonStyle.ghost(),
+                  variant: .ghost,
                   onPress: controller.previous,
-                  child: IconTheme(data: style.itemIconStyle.resolve({}), child: const Icon(FIcons.anchor)),
+                  child: IconTheme(data: style.itemIconStyle.resolve({}), child: const Icon(FLucideIcons.anchor)),
                 ),
               ),
             ),

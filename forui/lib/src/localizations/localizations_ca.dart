@@ -13,54 +13,6 @@ class FLocalizationsCa extends FLocalizations {
   FLocalizationsCa([String locale = 'ca']) : super(locale);
 
   @override
-  String fullDate(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMMd(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String year(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.y(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String yearMonth(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMM(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String abbreviatedMonth(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.MMM(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String day(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.d(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String shortDate(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.yMd(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
   String get barrierLabel => 'Fons atenuat';
 
   @override
@@ -70,6 +22,60 @@ class FLocalizationsCa extends FLocalizations {
 
   @override
   String get autocompleteNoResults => 'No s\'han trobat coincidències.';
+
+  @override
+  String autocompleteResults(int count) {
+    return '$count resultats disponibles';
+  }
+
+  @override
+  String autocompleteSuggestion(String suggestion) {
+    return 'Suggeriment: $suggestion';
+  }
+
+  @override
+  String bottomNavigationBarTabSemanticsLabel(int tabIndex, int tabCount) {
+    return 'Pestanya $tabIndex de $tabCount';
+  }
+
+  @override
+  String get breadcrumbCollapsedSemanticsLabel => 'Més';
+
+  @override
+  String get calendarNextMonthSemanticsLabel => 'Mes següent';
+
+  @override
+  String get calendarNextYearSemanticsLabel => 'Any següent';
+
+  @override
+  String get calendarNextYearsSemanticsLabel => 'Anys següents';
+
+  @override
+  String get calendarPreviousMonthSemanticsLabel => 'Mes anterior';
+
+  @override
+  String get calendarPreviousYearSemanticsLabel => 'Any anterior';
+
+  @override
+  String get calendarPreviousYearsSemanticsLabel => 'Anys anteriors';
+
+  @override
+  String get calendarShowDaysSemanticsHint => 'Mostra els dies';
+
+  @override
+  String get calendarShowMonthPickerSemanticsHint => 'Mostra el selector de mes';
+
+  @override
+  String get calendarShowMonthYearPickerSemanticsHint => 'Mostra el selector de mes i any';
+
+  @override
+  String get calendarShowYearPickerSemanticsHint => 'Mostra el selector d\'any';
+
+  @override
+  String get calendarTodaySemanticsLabel => 'Avui';
+
+  @override
+  String get contextMenuSemanticsLabel => 'Menú contextual';
 
   @override
   String get dateFieldHint => 'Selecciona una data';
@@ -84,7 +90,21 @@ class FLocalizationsCa extends FLocalizations {
   String get shortDateSuffix => '';
 
   @override
+  String get dateTimePickerToday => 'Avui';
+
+  @override
   String get dialogSemanticsLabel => 'Diàleg';
+
+  @override
+  String get headerBackSemanticsLabel => 'Enrere';
+
+  @override
+  String get headerCloseSemanticsLabel => 'Tanca';
+
+  @override
+  String paginationPageSemanticsLabel(int page) {
+    return 'Pàgina $page';
+  }
 
   @override
   String get paginationPreviousSemanticsLabel => 'Previous';
@@ -102,6 +122,9 @@ class FLocalizationsCa extends FLocalizations {
   String get multiSelectHint => 'Selecciona elements';
 
   @override
+  String get multiSelectTagSemanticsLabel => 'Elimina';
+
+  @override
   String get selectHint => 'Selecciona un element';
 
   @override
@@ -111,6 +134,11 @@ class FLocalizationsCa extends FLocalizations {
   String get selectNoResults => 'No matches found.';
 
   @override
+  String selectResults(int count) {
+    return '$count resultats disponibles';
+  }
+
+  @override
   String get selectScrollUpSemanticsLabel => 'Desplaça amunt';
 
   @override
@@ -118,6 +146,25 @@ class FLocalizationsCa extends FLocalizations {
 
   @override
   String get sheetSemanticsLabel => 'Full';
+
+  @override
+  String get sliderSwitchThumbsSemanticsHint => 'Fes doble toc per canviar de tirador';
+
+  @override
+  String get sliderSelectMinThumbSemanticsLabel => 'Selecciona el tirador mínim';
+
+  @override
+  String get sliderSelectMaxThumbSemanticsLabel => 'Selecciona el tirador màxim';
+
+  @override
+  String sliderMinSemanticsValue(String value) {
+    return 'Mínim, $value';
+  }
+
+  @override
+  String sliderMaxSemanticsValue(String value) {
+    return 'Màxim, $value';
+  }
 
   @override
   String get textFieldEmailLabel => 'Correu electrònic';
@@ -148,4 +195,10 @@ class FLocalizationsCa extends FLocalizations {
 
   @override
   String get timeFieldInvalidDateError => 'Hora no vàlida.';
+
+  @override
+  String get timePickerHourSemanticsLabel => 'Hora';
+
+  @override
+  String get timePickerMinuteSemanticsLabel => 'Minut';
 }

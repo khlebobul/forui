@@ -4,7 +4,8 @@ exclude_path = [
     "forui/src/**",
     "forui/lib/**",
     "forui/example/**",
-    "forui_assets/lib/**",
+    "forui_lucide/lib/**",
+    "forui_phosphor/lib/**",
     "forui_hooks/lib/**",
     "samples/android/**",
     "samples/ios/**",
@@ -18,4 +19,5 @@ exclude = [
     'https://lucide.dev/icons/',
     '^https://(www\.)?medium\.com',
     '^https://(www\.)?github\.com',
+    '^https://(www\.)?x\.com',
 ]

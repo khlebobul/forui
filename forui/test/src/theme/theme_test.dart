@@ -1,23 +1,51 @@
-import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
-
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:forui/forui.dart';
 
 class Foo extends StatelessWidget {
   final Widget child;
 
-  const Foo({required this.child, super.key});
+  const new({required this.child, super.key});
 
   @override
-  Widget build(BuildContext context) => FTheme(data: FThemes.zinc.dark, textDirection: .ltr, child: child);
+  Widget build(BuildContext context) => FBasicTheme(data: FTheme.neutral.dark.touch, textDirection: .ltr, child: child);
 }
 
 void main() {
   group('FTheme', () {
+    testWidgets('passed in platform is respected', (tester) async {
+      await tester.pumpWidget(
+        FTheme(
+          data: FTheme.neutral.dark.touch,
+          platform: .macOS,
+          child: Builder(builder: (context) => Text('${context.platformVariant}', textDirection: .ltr)),
+        ),
+      );
+
+      await tester.pumpAndSettle();
+      expect(find.text('${FPlatformVariant.macOS}'), findsOneWidget);
+    });
+  });
+
+  group('FBasicTheme', () {
+    testWidgets('passed in platform is respected', (tester) async {
+      await tester.pumpWidget(
+        FBasicTheme(
+          data: FTheme.neutral.dark.touch,
+          platform: .macOS,
+          textDirection: .ltr,
+          child: Builder(builder: (context) => Text('${context.theme == FTheme.neutral.dark.touch}')),
+        ),
+      );
+
+      expect(find.text('true'), findsOneWidget);
+    });
+
     testWidgets('ThemeData is visible in child widgets', (tester) async {
-      await tester.pumpWidget(Foo(child: Builder(builder: (context) => Text('${context.theme == FThemes.zinc.dark}'))));
+      await tester.pumpWidget(
+        Foo(child: Builder(builder: (context) => Text('${context.theme == FTheme.neutral.dark.touch}'))),
+      );
 
       expect(find.text('true'), findsOneWidget);
     });
@@ -26,8 +54,8 @@ void main() {
       const key = ValueKey('dependent');
 
       await tester.pumpWidget(
-        FTheme(
-          data: FThemes.zinc.light,
+        FBasicTheme(
+          data: FTheme.neutral.light.touch,
           textDirection: .ltr,
           child: Builder(builder: (context) => Text(context.theme.toString(), key: key)),
         ),
@@ -35,8 +63,8 @@ void main() {
       final initial = tester.widget<Text>(find.byKey(key)).data;
 
       await tester.pumpWidget(
-        FTheme(
-          data: FThemes.zinc.dark,
+        FBasicTheme(
+          data: FTheme.neutral.dark.touch,
           textDirection: .ltr,
           child: Builder(builder: (context) => Text(context.theme.toString(), key: key)),
         ),
@@ -50,7 +78,7 @@ void main() {
       await tester.pumpWidget(
         Directionality(
           textDirection: .ltr,
-          child: Builder(builder: (context) => Text('${context.theme == FThemes.zinc.dark}')),
+          child: Builder(builder: (context) => Text('${context.theme == FTheme.neutral.dark.touch}')),
         ),
       );
 
@@ -60,26 +88,11 @@ void main() {
     testWidgets('inherit TextDirection from parent', (tester) async {
       await tester.pumpWidget(
         MaterialApp(
-          home: FTheme(data: FThemes.zinc.dark, child: const Text('')),
+          home: FBasicTheme(data: FTheme.neutral.dark.touch, child: const Text('')),
         ),
       );
 
       expect(tester.takeException(), null);
-    });
-
-    test('debugFillProperties(...)', () {
-      final theme = FTheme(data: FThemes.zinc.dark, child: Container());
-      final builder = DiagnosticPropertiesBuilder();
-
-      theme.debugFillProperties(builder);
-
-      expect(
-        builder.properties.map((p) => p.toString()),
-        [
-          DiagnosticsProperty<FThemeData>('data', FThemes.zinc.dark, showName: false),
-          EnumProperty<TextDirection?>('textDirection', theme.textDirection),
-        ].map((p) => p.toString()),
-      );
     });
   });
 }

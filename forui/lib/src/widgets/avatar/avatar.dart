@@ -17,17 +17,27 @@ part 'avatar.design.dart';
 /// with [FAvatarStyle.backgroundColor].
 ///
 /// See:
-/// * https://forui.dev/docs/data/avatar for working examples.
+/// * https://forui.dev/docs/widgets/data/avatar for working examples.
 class FAvatar extends StatelessWidget {
   /// The style. Defaults to [FThemeData.avatarStyle].
+  ///
+  /// To modify the current style:
+  /// ```dart
+  /// style: .delta(...)
+  /// ```
+  ///
+  /// To replace the style:
+  /// ```dart
+  /// style: FAvatarStyle(...)
+  /// ```
   ///
   /// ## CLI
   /// To generate and customize this style:
   ///
   /// ```shell
-  /// dart run forui style create accordion
+  /// dart run forui style create avatar
   /// ```
-  final FAvatarStyle Function(FAvatarStyle style)? style;
+  final FAvatarStyleDelta style;
 
   /// The circle's size. Defaults to 40.
   final double size;
@@ -36,9 +46,9 @@ class FAvatar extends StatelessWidget {
   final Widget child;
 
   /// Creates an [FAvatar].
-  FAvatar({
+  new({
     required ImageProvider image,
-    this.style,
+    this.style = const .context(),
     this.size = 40.0,
     String? semanticsLabel,
     Widget? fallback,
@@ -46,12 +56,12 @@ class FAvatar extends StatelessWidget {
   }) : child = Content(style: style, size: size, image: image, semanticsLabel: semanticsLabel, fallback: fallback);
 
   /// Creates a [FAvatar] without a fallback.
-  FAvatar.raw({Widget? child, this.style, this.size = 40.0, super.key})
+  new raw({Widget? child, this.style = const .context(), this.size = 40.0, super.key})
     : child = child ?? PlaceholderContent(style: style, size: size);
 
   @override
   Widget build(BuildContext context) {
-    final style = this.style?.call(context.theme.avatarStyle) ?? context.theme.avatarStyle;
+    final style = this.style(context.theme.avatarStyle);
     return Container(
       alignment: .center,
       height: size,
@@ -72,36 +82,33 @@ class FAvatar extends StatelessWidget {
 }
 
 /// [FAvatar]'s style.
-class FAvatarStyle with Diagnosticable, _$FAvatarStyleFunctions {
+///
+/// All motion is automatically disabled when [FAccessibility.motion] is [FAccessibilityMotion.disabled].
+class const FAvatarStyle({
   /// The fallback's background color.
-  @override
-  final Color backgroundColor;
+  @override required final Color backgroundColor,
 
   /// The fallback's color.
-  @override
-  final Color foregroundColor;
+  @override required final Color foregroundColor,
 
   /// The text style for the fallback text.
-  @override
-  final TextStyle textStyle;
+  @override required final TextStyle textStyle,
+
+  /// The fallback icon builder shown when no image is loaded. Defaults to [FIcons.userRound].
+  @override required final FIcon fallbackIcon,
 
   /// Duration for the transition animation. Defaults to 500ms.
-  @override
-  final Duration fadeInDuration;
-
+  @override final Duration fadeInDuration = const Duration(milliseconds: 500),
+}) with Diagnosticable, _$FAvatarStyleFunctions {
   /// Creates a [FAvatarStyle].
-  const FAvatarStyle({
-    required this.backgroundColor,
-    required this.foregroundColor,
-    required this.textStyle,
-    this.fadeInDuration = const Duration(milliseconds: 500),
-  });
+  this;
 
   /// Creates a [FAvatarStyle] that inherits its properties.
-  FAvatarStyle.inherit({required FColors colors, required FTypography typography})
+  new inherit({required FColors colors, required FIcons icons, required FTypography typography})
     : this(
         backgroundColor: colors.muted,
         foregroundColor: colors.mutedForeground,
-        textStyle: typography.base.copyWith(color: colors.mutedForeground, height: 0),
+        textStyle: typography.display.sm.copyWith(color: colors.mutedForeground),
+        fallbackIcon: icons.userRound,
       );
 }

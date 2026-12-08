@@ -1,8 +1,11 @@
-import 'package:flutter/material.dart';
+@Tags(['golden'])
+library;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:forui/forui.dart';
+
 import '../../../test_scaffold.dart';
 
 const letters = {
@@ -31,7 +34,7 @@ void main() {
       await tester.pumpWidget(
         TestScaffold.blue(
           child: FMultiSelectTag(
-            style: TestScaffold.blueScreen.multiSelectStyle.tagStyle,
+            style: TestScaffold.blueScreen.multiSelectStyle.fieldStyles.md.tagStyle,
             label: const Text('Tag'),
             key: key,
           ),
@@ -55,6 +58,9 @@ void main() {
     });
 
     testWidgets('focused', (tester) async {
+      FocusManager.instance.highlightStrategy = .alwaysTraditional;
+      addTearDown(() => FocusManager.instance.highlightStrategy = .automatic);
+
       final focus = autoDispose(FocusNode());
 
       await tester.pumpWidget(

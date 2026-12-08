@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
@@ -12,27 +10,27 @@ part 'autocomplete_controller.control.dart';
 /// A controller for managing autocomplete functionality in a text field.
 class FAutocompleteController extends FTypeaheadController {
   /// Creates a [FAutocompleteController] with an optional initial text and suggestions.
-  FAutocompleteController({super.text, super.suggestions})
+  new({super.text, super.suggestions})
     : super(
         textStyles: (context) {
-          final InheritedAutocompleteStyle(:style, :states) = .of(context);
+          final AutocompleteFieldScope(:style, :variants) = .of(context);
           return (
-            style.fieldStyle.contentTextStyle.resolve(states),
-            style.composingTextStyle.resolve(states),
-            style.typeaheadTextStyle.resolve(states),
+            style.contentTextStyle.resolve(variants),
+            style.composingTextStyle.resolve(variants),
+            style.typeaheadTextStyle.resolve(variants),
           );
         },
       );
 
   /// Creates a [FAutocompleteController] from a [TextEditingValue].
-  FAutocompleteController.fromValue(super.value, {super.suggestions = const []})
+  new fromValue(super.value, {super.suggestions = const []})
     : super.fromValue(
         textStyles: (context) {
-          final InheritedAutocompleteStyle(:style, :states) = .of(context);
+          final AutocompleteFieldScope(:style, :variants) = .of(context);
           return (
-            style.fieldStyle.contentTextStyle.resolve(states),
-            style.composingTextStyle.resolve(states),
-            style.typeaheadTextStyle.resolve(states),
+            style.contentTextStyle.resolve(variants),
+            style.composingTextStyle.resolve(variants),
+            style.typeaheadTextStyle.resolve(variants),
           );
         },
       );
@@ -41,23 +39,33 @@ class FAutocompleteController extends FTypeaheadController {
 class _ProxyController extends FAutocompleteController {
   TextEditingValue? _unsynced;
   ValueChanged<TextEditingValue> _onChange;
+  bool _updating = false;
 
-  _ProxyController(super.value, this._onChange) : _unsynced = value, super.fromValue();
+  new(super.value, this._onChange) : _unsynced = value, super.fromValue();
 
   void update(TextEditingValue newValue, ValueChanged<TextEditingValue> onChange) {
     _onChange = onChange;
-    if (super.rawValue != newValue) {
-      _unsynced = newValue;
-      super.rawValue = newValue;
-    } else if (_unsynced != newValue) {
-      _unsynced = newValue;
-      notifyListeners();
+    _updating = true;
+    try {
+      if (super.rawValue != newValue) {
+        _unsynced = newValue;
+        super.rawValue = newValue;
+      } else if (_unsynced != newValue) {
+        _unsynced = newValue;
+        notifyListeners();
+      }
+    } finally {
+      _updating = false;
     }
   }
 
   @override
   set rawValue(TextEditingValue value) {
-    if (super.value != value) {
+    if (_updating) {
+      // A listener reacting to update(...), e.g. a focused EditableText fixing an invalid selection. update(...) runs
+      // during build, so the change is applied locally rather than reported.
+      super.rawValue = value;
+    } else if (super.value != value) {
       _unsynced = value;
       _onChange(value);
     }
@@ -65,18 +73,20 @@ class _ProxyController extends FAutocompleteController {
 }
 
 @internal
-class InheritedAutocompleteController extends InheritedWidget {
-  static InheritedAutocompleteController of(BuildContext context) {
-    assert(debugCheckHasAncestor<InheritedAutocompleteController>('$FAutocomplete', context));
-    return context.dependOnInheritedWidgetOfExactType<InheritedAutocompleteController>()!;
+class InheritedAutocompleteController<T> extends InheritedWidget {
+  static InheritedAutocompleteController<T> of<T>(BuildContext context) {
+    assert(debugCheckHasAncestor<InheritedAutocompleteController<T>>('$FAutocomplete', context));
+    return context.dependOnInheritedWidgetOfExactType<InheritedAutocompleteController<T>>()!;
   }
 
   final FPopoverController popover;
-  final ValueChanged<String> onPress;
-  final ValueChanged<String> onFocus;
+  final String Function(T option) format;
+  final void Function(T option) onPress;
+  final void Function(T option) onFocus;
 
-  const InheritedAutocompleteController({
+  const new({
     required this.popover,
+    required this.format,
     required this.onPress,
     required this.onFocus,
     required super.child,
@@ -84,13 +94,15 @@ class InheritedAutocompleteController extends InheritedWidget {
   });
 
   @override
-  bool updateShouldNotify(InheritedAutocompleteController old) => popover != old.popover || onPress != old.onPress;
+  bool updateShouldNotify(InheritedAutocompleteController<T> old) =>
+      popover != old.popover || format != old.format || onPress != old.onPress || onFocus != old.onFocus;
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
       ..add(DiagnosticsProperty('popover', popover))
+      ..add(ObjectFlagProperty.has('format', format))
       ..add(ObjectFlagProperty.has('onPress', onPress))
       ..add(ObjectFlagProperty.has('onFocus', onFocus));
   }
@@ -101,25 +113,21 @@ class InheritedAutocompleteController extends InheritedWidget {
 /// {@macro forui.foundation.doc_templates.control}
 sealed class FAutocompleteControl with Diagnosticable, _$FAutocompleteControlMixin {
   /// Creates a [FAutocompleteControl].
-  const factory FAutocompleteControl.managed({
+  const factory managed({
     FAutocompleteController? controller,
     TextEditingValue? initial,
     ValueChanged<TextEditingValue>? onChange,
   }) = FAutocompleteManagedControl;
 
   /// Creates a [FAutocompleteControl] for controlling an autocomplete using lifted state.
-  const factory FAutocompleteControl.lifted({
-    required TextEditingValue value,
-    required ValueChanged<TextEditingValue> onChange,
-  }) = _Lifted;
+  const factory lifted({required TextEditingValue value, required ValueChanged<TextEditingValue> onChange}) = _Lifted;
 
-  const FAutocompleteControl._();
+  const new _();
 
   (FAutocompleteController, bool) _update(
     FAutocompleteControl old,
     FAutocompleteController controller,
     VoidCallback callback,
-    FutureOr<Iterable<String>> Function(String) filter,
   );
 }
 
@@ -144,7 +152,7 @@ class FAutocompleteManagedControl extends FAutocompleteControl with _$FAutocompl
   final ValueChanged<TextEditingValue>? onChange;
 
   /// Creates a [FAutocompleteControl].
-  const FAutocompleteManagedControl({this.controller, this.initial, this.onChange})
+  const new({this.controller, this.initial, this.onChange})
     : assert(
         controller == null || initial == null,
         'Cannot provide both controller and initial value. Pass initial value to the controller instead.',
@@ -152,8 +160,7 @@ class FAutocompleteManagedControl extends FAutocompleteControl with _$FAutocompl
       super._();
 
   @override
-  FAutocompleteController createController(FutureOr<Iterable<String>> Function(String) _) =>
-      controller ?? .fromValue(initial);
+  FAutocompleteController createController() => controller ?? .fromValue(initial);
 }
 
 class _Lifted extends FAutocompleteControl with _$_LiftedMixin {
@@ -162,16 +169,14 @@ class _Lifted extends FAutocompleteControl with _$_LiftedMixin {
   @override
   final ValueChanged<TextEditingValue> onChange;
 
-  const _Lifted({required this.value, required this.onChange}) : super._();
+  const new({required this.value, required this.onChange}) : super._();
 
   @override
-  FAutocompleteController createController(FutureOr<Iterable<String>> Function(String) _) =>
-      _ProxyController(value, onChange);
+  FAutocompleteController createController() => _ProxyController(value, onChange);
 
   @override
-  void _updateController(FAutocompleteController controller, FutureOr<Iterable<String>> Function(String) filter) {
-    (controller as _ProxyController)
-      ..update(value, onChange)
-      ..loadSuggestions(filter(controller.text));
+  void _updateController(FAutocompleteController controller) {
+    // Suggestions are reloaded by the widget's state when the proxy controller's value notifies listeners.
+    (controller as _ProxyController).update(value, onChange);
   }
 }

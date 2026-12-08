@@ -1,0 +1,44 @@
+// ignore_for_file: always_use_package_imports
+// {@snippet}
+
+import 'package:forui/forui.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'theme.dart';
+
+// {@endsnippet}
+
+// {@snippet}
+void main() {
+  runApp(const Application());
+}
+
+class Application extends StatelessWidget {
+  const Application({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    // Assign the generated theme to `theme`.
+    // {@highlight}
+    final theme = lightTheme;
+    // {@endhighlight}
+
+    return MaterialApp(
+      localizationsDelegates: FLocalizations.localizationsDelegates,
+      supportedLocales: FLocalizations.supportedLocales,
+      // {@highlight}
+      builder: (_, child) => FTheme(
+        data: theme,
+        child: FToaster(child: FTooltipGroup(child: child!)),
+      ),
+      theme: theme.toApproximateMaterialTheme(),
+      // {@endhighlight}
+      home: const FScaffold(
+        // TODO: replace with your widget.
+        child: Placeholder(),
+      ),
+    );
+  }
+}
+
+// {@endsnippet}

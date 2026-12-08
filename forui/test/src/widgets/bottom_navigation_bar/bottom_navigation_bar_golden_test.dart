@@ -1,10 +1,11 @@
-import 'dart:ui';
-
-import 'package:flutter/material.dart';
+@Tags(['golden'])
+library;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:forui/forui.dart';
+
 import '../../test_scaffold.dart';
 
 void main() {
@@ -15,8 +16,8 @@ void main() {
           style: TestScaffold.blueScreen.bottomNavigationBarStyle,
           index: 2,
           children: const [
-            FBottomNavigationBarItem(icon: Icon(FIcons.house), label: Text('Home')),
-            FBottomNavigationBarItem(icon: Icon(FIcons.layoutGrid), label: Text('Browse')),
+            FBottomNavigationBarItem(icon: Icon(FLucideIcons.house), label: Text('Home')),
+            FBottomNavigationBarItem(icon: Icon(FLucideIcons.layoutGrid), label: Text('Browse')),
           ],
         ),
       ),
@@ -33,11 +34,11 @@ void main() {
           child: const FBottomNavigationBar(
             index: 2,
             children: [
-              FBottomNavigationBarItem(icon: Icon(FIcons.house), label: Text('Home')),
-              FBottomNavigationBarItem(icon: Icon(FIcons.layoutGrid), label: Text('Browse')),
-              FBottomNavigationBarItem(icon: Icon(FIcons.radio), label: Text('Radio')),
-              FBottomNavigationBarItem(icon: Icon(FIcons.radio), label: Text('Library')),
-              FBottomNavigationBarItem(icon: Icon(FIcons.radio), label: Text('Search')),
+              FBottomNavigationBarItem(icon: Icon(FLucideIcons.house), label: Text('Home')),
+              FBottomNavigationBarItem(icon: Icon(FLucideIcons.layoutGrid), label: Text('Browse')),
+              FBottomNavigationBarItem(icon: Icon(FLucideIcons.radio), label: Text('Radio')),
+              FBottomNavigationBarItem(icon: Icon(FLucideIcons.radio), label: Text('Library')),
+              FBottomNavigationBarItem(icon: Icon(FLucideIcons.radio), label: Text('Search')),
             ],
           ),
         ),
@@ -56,11 +57,11 @@ void main() {
           child: const FBottomNavigationBar(
             index: 2,
             children: [
-              FBottomNavigationBarItem(icon: Icon(FIcons.house)),
-              FBottomNavigationBarItem(icon: Icon(FIcons.layoutGrid)),
-              FBottomNavigationBarItem(icon: Icon(FIcons.radio)),
-              FBottomNavigationBarItem(icon: Icon(FIcons.radio)),
-              FBottomNavigationBarItem(icon: Icon(FIcons.radio)),
+              FBottomNavigationBarItem(icon: Icon(FLucideIcons.house)),
+              FBottomNavigationBarItem(icon: Icon(FLucideIcons.layoutGrid)),
+              FBottomNavigationBarItem(icon: Icon(FLucideIcons.radio)),
+              FBottomNavigationBarItem(icon: Icon(FLucideIcons.radio)),
+              FBottomNavigationBarItem(icon: Icon(FLucideIcons.radio)),
             ],
           ),
         ),
@@ -83,17 +84,17 @@ void main() {
                 children: [
                   const Text('Lorem ipsum dolor sit amet, consectetur adipiscing elit.'),
                   FBottomNavigationBar(
-                    style: theme.data.bottomNavigationBarStyle.copyWith(
-                      backgroundFilter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
-                      decoration: BoxDecoration(color: theme.data.colors.background.withValues(alpha: 0.5)),
+                    style: .delta(
+                      backgroundFilter: .blur(sigmaX: 5, sigmaY: 5),
+                      decoration: .value(BoxDecoration(color: theme.data.colors.background.withValues(alpha: 0.5))),
                     ),
                     index: 2,
                     children: const [
-                      FBottomNavigationBarItem(icon: Icon(FIcons.house), label: Text('Home')),
-                      FBottomNavigationBarItem(icon: Icon(FIcons.layoutGrid), label: Text('Browse')),
-                      FBottomNavigationBarItem(icon: Icon(FIcons.radio), label: Text('Radio')),
-                      FBottomNavigationBarItem(icon: Icon(FIcons.radio), label: Text('Library')),
-                      FBottomNavigationBarItem(icon: Icon(FIcons.radio), label: Text('Search')),
+                      FBottomNavigationBarItem(icon: Icon(FLucideIcons.house), label: Text('Home')),
+                      FBottomNavigationBarItem(icon: Icon(FLucideIcons.layoutGrid), label: Text('Browse')),
+                      FBottomNavigationBarItem(icon: Icon(FLucideIcons.radio), label: Text('Radio')),
+                      FBottomNavigationBarItem(icon: Icon(FLucideIcons.radio), label: Text('Library')),
+                      FBottomNavigationBarItem(icon: Icon(FLucideIcons.radio), label: Text('Search')),
                     ],
                   ),
                 ],
@@ -110,17 +111,20 @@ void main() {
     });
 
     testWidgets('focused - ${theme.name}', (tester) async {
+      FocusManager.instance.highlightStrategy = .alwaysTraditional;
+      addTearDown(() => FocusManager.instance.highlightStrategy = .automatic);
+
       await tester.pumpWidget(
         TestScaffold(
           theme: theme.data,
           child: const FBottomNavigationBar(
             index: 2,
             children: [
-              FBottomNavigationBarItem(icon: Icon(FIcons.house), label: Text('Home')),
-              FBottomNavigationBarItem(icon: Icon(FIcons.layoutGrid), label: Text('Browse')),
-              FBottomNavigationBarItem(icon: Icon(FIcons.radio), label: Text('Radio')),
-              FBottomNavigationBarItem(icon: Icon(FIcons.radio), label: Text('Library')),
-              FBottomNavigationBarItem(icon: Icon(FIcons.radio), label: Text('Search')),
+              FBottomNavigationBarItem(icon: Icon(FLucideIcons.house), label: Text('Home')),
+              FBottomNavigationBarItem(icon: Icon(FLucideIcons.layoutGrid), label: Text('Browse')),
+              FBottomNavigationBarItem(icon: Icon(FLucideIcons.radio), label: Text('Radio')),
+              FBottomNavigationBarItem(icon: Icon(FLucideIcons.radio), label: Text('Library')),
+              FBottomNavigationBarItem(icon: Icon(FLucideIcons.radio), label: Text('Search')),
             ],
           ),
         ),

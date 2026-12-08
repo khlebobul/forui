@@ -1,8 +1,11 @@
+import 'dart:io';
+
 import 'package:flutter/widgets.dart';
 
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:forui/forui.dart';
+
 import '../../test_scaffold.dart';
 
 void main() {
@@ -19,9 +22,10 @@ void main() {
   });
 
   group('FSelectSection', () {
-    testWidgets('focus skips title', (tester) async {
+    testWidgets('focus skips title on desktop', (tester) async {
       await tester.pumpWidget(
         TestScaffold.app(
+          platform: .macOS,
           child: FSelect<String>.rich(
             key: key,
             format: (s) => s,
@@ -55,9 +59,10 @@ void main() {
   });
 
   group('FSelectItem', () {
-    testWidgets('focus changes', (tester) async {
+    testWidgets('focus changes on desktop', (tester) async {
       await tester.pumpWidget(
         TestScaffold.app(
+          platform: .macOS,
           child: FSelect<String>.rich(
             key: key,
             format: (s) => s,
@@ -82,5 +87,37 @@ void main() {
       expect(find.text('B'), findsOne);
       expect(controller.value, 'B');
     });
+  });
+
+  group('design system', skip: !Platform.isMacOS, () {
+    for (final (theme, themeName) in [
+      (FTheme.neutral.light.desktop, 'desktop'),
+      (FTheme.neutral.light.touch, 'touch'),
+    ]) {
+      final itemStyle = theme.selectStyle.contentStyle.sectionStyle.itemStyle;
+      final height = theme.style.sizes.item;
+
+      testWidgets('$themeName select item has consistent height ($height)', (tester) async {
+        await tester.pumpWidget(
+          TestScaffold.app(
+            theme: theme,
+            child: FItem(key: const Key('item'), style: itemStyle, title: const Text('Item'), onPress: () {}),
+          ),
+        );
+
+        expect(tester.getSize(find.byKey(const Key('item'))).height, closeTo(height, 0.001));
+      });
+
+      testWidgets('$themeName raw select item has consistent height ($height)', (tester) async {
+        await tester.pumpWidget(
+          TestScaffold.app(
+            theme: theme,
+            child: FItem.raw(key: const Key('raw-item'), style: itemStyle, onPress: () {}, child: const Text('Item')),
+          ),
+        );
+
+        expect(tester.getSize(find.byKey(const Key('raw-item'))).height, closeTo(height, 0.001));
+      });
+    }
   });
 }

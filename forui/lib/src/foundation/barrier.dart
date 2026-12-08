@@ -6,6 +6,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import 'package:forui/forui.dart';
+
 // These widgets are difficult to test individually, we test them in combination with widgets that use them instead.
 
 /// A widget that prevents the user from interacting with widgets behind itself, and can be configured with an animated
@@ -21,8 +23,14 @@ import 'package:flutter/widgets.dart';
 /// * support for [ImageFilter]s instead of just solid colors.
 /// * uses [FModalBarrier] instead of [ModalBarrier].
 class FAnimatedModalBarrier extends AnimatedWidget {
+  /// {@macro forui.foundation.FModalBarrier.cutout}
+  final RenderBox? cutout;
+
+  /// {@macro forui.foundation.FModalBarrier.cutoutBuilder}
+  final void Function(Path path, Rect bounds) cutoutBuilder;
+
   /// If non-null, applies the given [ImageFilter] to the barrier.
-  final ImageFilter Function(double value)? filter;
+  final ImageFilter Function(BuildContext context, double value)? filter;
 
   /// {@macro forui.foundation.FModalBarrier.onDismiss}
   final VoidCallback? onDismiss;
@@ -48,10 +56,12 @@ class FAnimatedModalBarrier extends AnimatedWidget {
   final String? semanticsOnTapHint;
 
   /// Creates a [FAnimatedModalBarrier] that blocks user interaction.
-  const FAnimatedModalBarrier({
+  const new({
     required this.filter,
     required this.onDismiss,
     required Animation<double> animation,
+    this.cutout,
+    this.cutoutBuilder = FModalBarrier.defaultCutoutBuilder,
     this.semanticsLabel,
     this.barrierSemanticsDismissible,
     this.clipDetailsNotifier,
@@ -61,7 +71,9 @@ class FAnimatedModalBarrier extends AnimatedWidget {
 
   @override
   Widget build(BuildContext context) => FModalBarrier(
-    filter: filter == null ? null : filter!(animation.value),
+    cutout: cutout,
+    cutoutBuilder: cutoutBuilder,
+    filter: filter == null ? null : filter!(context, context.accessibility.motion == .disabled ? 1.0 : animation.value),
     onDismiss: onDismiss,
     semanticsLabel: semanticsLabel,
     barrierSemanticsDismissible: barrierSemanticsDismissible,
@@ -76,6 +88,8 @@ class FAnimatedModalBarrier extends AnimatedWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(DiagnosticsProperty('cutout', cutout))
+      ..add(ObjectFlagProperty.has('cutoutBuilder', cutoutBuilder))
       ..add(DiagnosticsProperty('filter', filter))
       ..add(ObjectFlagProperty.has('onDismiss', onDismiss))
       ..add(StringProperty('semanticsLabel', semanticsLabel))
@@ -108,6 +122,28 @@ class FAnimatedModalBarrier extends AnimatedWidget {
 /// * merge [ModalBarrier.dismissible] and [ModalBarrier.onDismiss].
 /// * inlined `_ModalBarrierGestureDetector`.
 class FModalBarrier extends StatelessWidget {
+  /// The default cutout builder that adds a plain rectangle matching the `cutout`'s bounds.
+  static void defaultCutoutBuilder(Path path, Rect bounds) => path.addRect(bounds);
+
+  /// {@template forui.foundation.FModalBarrier.cutout}
+  /// An optional non-interactive cutout that can be used to create a hole in the barrier for the underlying layer.
+  ///
+  /// Defaults to a rectangular cutout. To customize the cutout shape, provide a `cutoutBuilder`.
+  /// {@endtemplate}
+  final RenderBox? cutout;
+
+  /// {@template forui.foundation.FModalBarrier.cutoutBuilder}
+  /// An optional callback that customizes the cutout shape.
+  ///
+  /// Defaults to [FModalBarrier.defaultCutoutBuilder] which adds a plain rectangle matching the `cutout`'s bounds.
+  ///
+  /// To add a circular cutout:
+  /// ```dart
+  /// cutoutBuilder: (path, bounds) => path.addOval(bounds.deflate(3)),
+  /// ```
+  /// {@endtemplate}
+  final void Function(Path path, Rect bounds) cutoutBuilder;
+
   /// If non-null, applies the given [ImageFilter] to the barrier.
   final ImageFilter? filter;
 
@@ -145,9 +181,11 @@ class FModalBarrier extends StatelessWidget {
   final String? semanticsOnTapHint;
 
   /// Creates a widget that blocks user interaction.
-  const FModalBarrier({
+  const new({
     required this.filter,
     required this.onDismiss,
+    this.cutout,
+    this.cutoutBuilder = defaultCutoutBuilder,
     this.semanticsLabel,
     this.barrierSemanticsDismissible = true,
     this.clipDetailsNotifier,
@@ -175,6 +213,15 @@ class FModalBarrier extends StatelessWidget {
       }
     }
 
+    Widget? backdrop;
+    if (filter case final filter?) {
+      backdrop = BackdropFilter(filter: filter, child: Container());
+
+      if (cutout case final cutout? when cutout.attached && cutout.hasSize) {
+        backdrop = _CutoutClipper(cutout: cutout, cutoutBuilder: cutoutBuilder, child: backdrop);
+      }
+    }
+
     Widget barrier = Semantics(
       onTapHint: semanticsOnTapHint,
       onTap: semanticsDismissible && semanticsLabel != null ? handleDismiss : null,
@@ -183,10 +230,7 @@ class FModalBarrier extends StatelessWidget {
       textDirection: semanticsDismissible && semanticsLabel != null ? Directionality.of(context) : null,
       child: MouseRegion(
         cursor: SystemMouseCursors.basic,
-        child: ConstrainedBox(
-          constraints: const .expand(),
-          child: filter == null ? null : BackdropFilter(filter: filter!, child: Container()),
-        ),
+        child: ConstrainedBox(constraints: const .expand(), child: backdrop),
       ),
     );
 
@@ -194,14 +238,13 @@ class FModalBarrier extends StatelessWidget {
     // users to dismiss a modal BottomSheet by tapping on the Scrim focus. On iOS, some modal barriers are not
     // dismissible in accessibility mode.
     final including = semanticsDismissible && (barrierSemanticsDismissible ?? semanticsDismissible);
-
     if (clipDetailsNotifier case final notifier? when including) {
       barrier = _SemanticsClipper(clipDetailsNotifier: notifier, child: barrier);
     }
 
     return BlockSemantics(
       child: ExcludeSemantics(
-        excluding: including,
+        excluding: !including,
         child: RawGestureDetector(
           gestures: {_AnyTapGestureRecognizer: _AnyTapGestureRecognizerFactory(onAnyTapUp: handleDismiss)},
           behavior: .opaque,
@@ -215,12 +258,89 @@ class FModalBarrier extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(DiagnosticsProperty('cutout', cutout))
+      ..add(ObjectFlagProperty.has('cutoutBuilder', cutoutBuilder))
       ..add(DiagnosticsProperty('filter', filter))
       ..add(ObjectFlagProperty.has('onDismiss', onDismiss))
       ..add(StringProperty('semanticsLabel', semanticsLabel))
       ..add(DiagnosticsProperty('barrierSemanticsDismissible', barrierSemanticsDismissible))
       ..add(DiagnosticsProperty('clipDetailsNotifier', clipDetailsNotifier))
       ..add(StringProperty('semanticsOnTapHint', semanticsOnTapHint));
+  }
+}
+
+/// Clips its child with an even-odd path that cuts out the area occupied by `cutout`.
+class const _CutoutClipper({
+  required final RenderBox cutout,
+  required final void Function(Path path, Rect bounds) cutoutBuilder,
+  super.child,
+}) extends SingleChildRenderObjectWidget {
+  @override
+  RenderObject createRenderObject(BuildContext _) => _RenderCutoutClipper(cutout: cutout, cutoutBuilder: cutoutBuilder);
+
+  @override
+  void updateRenderObject(BuildContext _, _RenderCutoutClipper renderObject) => renderObject
+    ..cutout = cutout
+    ..cutoutBuilder = cutoutBuilder;
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DiagnosticsProperty('cutout', cutout))
+      ..add(ObjectFlagProperty.has('cutoutBuilder', cutoutBuilder));
+  }
+}
+
+class _RenderCutoutClipper({
+  required var RenderBox _cutout,
+  required var void Function(Path path, Rect bounds) _cutoutBuilder,
+}) extends RenderProxyBox {
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    if (!_cutout.attached || !_cutout.hasSize) {
+      super.paint(context, offset);
+      return;
+    }
+
+    // We cannot use a [ClipPath] for this since it uses local coordinate space but does not provide a way to convert
+    // from global to local coordinates, which is necessary for the cutout to be positioned correctly.
+    final origin = globalToLocal(_cutout.localToGlobal(.zero));
+    final bounds = origin & _cutout.size;
+    final clip = Path()
+      ..addRect(Offset.zero & size)
+      ..fillType = .evenOdd;
+    _cutoutBuilder(clip, bounds);
+
+    context.pushClipPath(needsCompositing, offset, Offset.zero & size, clip, super.paint);
+  }
+
+  RenderBox get cutout => _cutout;
+
+  set cutout(RenderBox value) {
+    if (_cutout == value) {
+      return;
+    }
+    _cutout = value;
+    markNeedsPaint();
+  }
+
+  void Function(Path path, Rect bounds) get cutoutBuilder => _cutoutBuilder;
+
+  set cutoutBuilder(void Function(Path path, Rect bounds) value) {
+    if (_cutoutBuilder == value) {
+      return;
+    }
+    _cutoutBuilder = value;
+    markNeedsPaint();
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DiagnosticsProperty('cutout', cutout))
+      ..add(ObjectFlagProperty.has('cutoutBuilder', cutoutBuilder));
   }
 }
 
@@ -235,14 +355,14 @@ class FModalBarrier extends StatelessWidget {
 ///    layer rendered on top of it.
 ///
 /// This is an exact copy of [_SemanticsClipper] in Flutter 3.32.1.
-class _SemanticsClipper extends SingleChildRenderObjectWidget {
+class const _SemanticsClipper({
   /// The [ValueNotifier] whose value determines how the child's [SemanticsNode.rect] should be clipped in four
   /// directions.
-  final ValueNotifier<EdgeInsets> clipDetailsNotifier;
-
+  required final ValueNotifier<EdgeInsets> clipDetailsNotifier,
+  super.child,
+}) extends SingleChildRenderObjectWidget {
   /// Creates a [_SemanticsClipper] that updates the size of the [SemanticsNode.rect] of its child based on the value
   /// inside the provided [ValueNotifier], or a default value of [EdgeInsets.zero].
-  const _SemanticsClipper({required this.clipDetailsNotifier, super.child});
 
   @override
   _RenderSemanticsClipper createRenderObject(BuildContext _) =>
@@ -267,9 +387,7 @@ class _RenderSemanticsClipper extends RenderProxyBox {
 
   /// Creates a [RenderProxyBox] that Updates the [SemanticsNode.rect] of its child based on the value inside the
   /// provided [ValueNotifier].
-  _RenderSemanticsClipper({required ValueNotifier<EdgeInsets> clipDetailsNotifier, RenderBox? child})
-    : _clipDetailsNotifier = clipDetailsNotifier,
-      super(child);
+  new({required this._clipDetailsNotifier, RenderBox? child}) : super(child);
 
   @override
   void attach(PipelineOwner owner) {
@@ -302,10 +420,10 @@ class _RenderSemanticsClipper extends RenderProxyBox {
 
     if (attached) {
       _clipDetailsNotifier.removeListener(markNeedsSemanticsUpdate);
+      newNotifier.addListener(markNeedsSemanticsUpdate);
     }
 
     _clipDetailsNotifier = newNotifier;
-    _clipDetailsNotifier.addListener(markNeedsSemanticsUpdate);
     markNeedsSemanticsUpdate();
   }
 
@@ -323,11 +441,8 @@ class _RenderSemanticsClipper extends RenderProxyBox {
 }
 
 /// This is an exact copy of [_AnyTapGestureRecognizerFactory] in Flutter 3.32.1.
-class _AnyTapGestureRecognizerFactory extends GestureRecognizerFactory<_AnyTapGestureRecognizer> {
-  const _AnyTapGestureRecognizerFactory({this.onAnyTapUp});
-
-  final VoidCallback? onAnyTapUp;
-
+class const _AnyTapGestureRecognizerFactory({final VoidCallback? onAnyTapUp})
+    extends GestureRecognizerFactory<_AnyTapGestureRecognizer> {
   @override
   _AnyTapGestureRecognizer constructor() => _AnyTapGestureRecognizer();
 
@@ -341,9 +456,7 @@ class _AnyTapGestureRecognizerFactory extends GestureRecognizerFactory<_AnyTapGe
 /// parts in gesture arenas.
 ///
 /// This is an exact copy of [_AnyTapGestureRecognizer] in Flutter 3.32.1.
-class _AnyTapGestureRecognizer extends BaseTapGestureRecognizer {
-  _AnyTapGestureRecognizer();
-
+class _AnyTapGestureRecognizer() extends BaseTapGestureRecognizer {
   VoidCallback? onAnyTapUp;
 
   @protected

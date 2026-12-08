@@ -13,54 +13,6 @@ class FLocalizationsJa extends FLocalizations {
   FLocalizationsJa([String locale = 'ja']) : super(locale);
 
   @override
-  String fullDate(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMMd(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String year(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.y(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String yearMonth(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMM(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String abbreviatedMonth(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.MMM(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String day(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.d(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String shortDate(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.yMd(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
   String get barrierLabel => 'スクリム';
 
   @override
@@ -70,6 +22,60 @@ class FLocalizationsJa extends FLocalizations {
 
   @override
   String get autocompleteNoResults => '一致するものが見つかりません.';
+
+  @override
+  String autocompleteResults(int count) {
+    return '$count 件の結果があります';
+  }
+
+  @override
+  String autocompleteSuggestion(String suggestion) {
+    return '候補: $suggestion';
+  }
+
+  @override
+  String bottomNavigationBarTabSemanticsLabel(int tabIndex, int tabCount) {
+    return '$tabCount 個のタブのうち $tabIndex 個目';
+  }
+
+  @override
+  String get breadcrumbCollapsedSemanticsLabel => 'その他';
+
+  @override
+  String get calendarNextMonthSemanticsLabel => '次の月';
+
+  @override
+  String get calendarNextYearSemanticsLabel => '翌年';
+
+  @override
+  String get calendarNextYearsSemanticsLabel => '次の数年';
+
+  @override
+  String get calendarPreviousMonthSemanticsLabel => '前の月';
+
+  @override
+  String get calendarPreviousYearSemanticsLabel => '前年';
+
+  @override
+  String get calendarPreviousYearsSemanticsLabel => '前の数年';
+
+  @override
+  String get calendarShowDaysSemanticsHint => '日を表示';
+
+  @override
+  String get calendarShowMonthPickerSemanticsHint => '月の選択ツールを表示';
+
+  @override
+  String get calendarShowMonthYearPickerSemanticsHint => '月と年の選択ツールを表示';
+
+  @override
+  String get calendarShowYearPickerSemanticsHint => '年の選択ツールを表示';
+
+  @override
+  String get calendarTodaySemanticsLabel => '今日';
+
+  @override
+  String get contextMenuSemanticsLabel => 'コンテキストメニュー';
 
   @override
   String get dateFieldHint => '日付を選択';
@@ -84,7 +90,21 @@ class FLocalizationsJa extends FLocalizations {
   String get shortDateSuffix => '';
 
   @override
+  String get dateTimePickerToday => '今日';
+
+  @override
   String get dialogSemanticsLabel => 'Dialog';
+
+  @override
+  String get headerBackSemanticsLabel => '戻る';
+
+  @override
+  String get headerCloseSemanticsLabel => '閉じる';
+
+  @override
+  String paginationPageSemanticsLabel(int page) {
+    return '$page ページ';
+  }
 
   @override
   String get paginationPreviousSemanticsLabel => '前へ';
@@ -102,6 +122,9 @@ class FLocalizationsJa extends FLocalizations {
   String get multiSelectHint => 'アイテムを選択';
 
   @override
+  String get multiSelectTagSemanticsLabel => '削除';
+
+  @override
   String get selectHint => 'アイテムを選択';
 
   @override
@@ -111,6 +134,11 @@ class FLocalizationsJa extends FLocalizations {
   String get selectNoResults => '一致する結果がありません。';
 
   @override
+  String selectResults(int count) {
+    return '$count 件の結果があります';
+  }
+
+  @override
   String get selectScrollUpSemanticsLabel => '上にスクロール';
 
   @override
@@ -118,6 +146,25 @@ class FLocalizationsJa extends FLocalizations {
 
   @override
   String get sheetSemanticsLabel => 'シート';
+
+  @override
+  String get sliderSwitchThumbsSemanticsHint => 'ダブルタップでつまみを切り替えます';
+
+  @override
+  String get sliderSelectMinThumbSemanticsLabel => '最小値のつまみを選択';
+
+  @override
+  String get sliderSelectMaxThumbSemanticsLabel => '最大値のつまみを選択';
+
+  @override
+  String sliderMinSemanticsValue(String value) {
+    return '最小、$value';
+  }
+
+  @override
+  String sliderMaxSemanticsValue(String value) {
+    return '最大、$value';
+  }
 
   @override
   String get textFieldEmailLabel => 'メール';
@@ -148,4 +195,10 @@ class FLocalizationsJa extends FLocalizations {
 
   @override
   String get timeFieldInvalidDateError => '無効な時間です。';
+
+  @override
+  String get timePickerHourSemanticsLabel => '時';
+
+  @override
+  String get timePickerMinuteSemanticsLabel => '分';
 }

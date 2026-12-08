@@ -4,8 +4,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
-import 'package:meta/meta.dart';
-
 import 'package:forui/forui.dart';
 import 'package:forui/src/foundation/form/form_field.dart';
 import 'package:forui/src/widgets/popover/popover_controller.dart';
@@ -18,7 +16,13 @@ part 'basic_select.dart';
 
 part 'search_select.dart';
 
-part 'select.design.dart';
+/// A builder that wraps [FSelect]'s popover content.
+typedef FSelectPopoverBuilder<T> = Widget Function(
+  BuildContext context,
+  FSelectController<T> controller,
+  FPopoverController popoverController,
+  Widget content,
+);
 
 /// A select displays a list of options for the user to pick from.
 ///
@@ -29,15 +33,16 @@ part 'select.design.dart';
 /// `FSelect`, `FSelectSection`, and `FSelectItem` (e.g., `FSelect<MyType>`).
 ///
 /// See:
-/// * https://forui.dev/docs/form/select for working examples.
+/// * https://forui.dev/docs/widgets/form/select for working examples.
 /// * [FSelectController] for customizing the behavior of a select.
 /// * [FSelectStyle] for customizing the appearance of a select.
 abstract class FSelect<T> extends StatefulWidget with FFormFieldProperties<T> {
   /// The default suffix builder that shows a upward and downward facing chevron icon.
-  static Widget defaultIconBuilder(BuildContext _, FSelectStyle style, Set<WidgetState> _) => Padding(
-    padding: const .directional(end: 8.0),
-    child: IconTheme(data: style.iconStyle, child: const Icon(FIcons.chevronDown)),
-  );
+  static Widget defaultIconBuilder(BuildContext context, FTextFieldStyle style, Set<FTextFieldVariant> variants) =>
+      Padding(
+        padding: const .directional(end: 8.0),
+        child: IconTheme(data: style.iconStyle.resolve(variants), child: context.theme.icons.chevronDown(context)),
+      );
 
   /// The default content loading builder that shows a spinner when an asynchronous search is pending.
   static Widget defaultContentLoadingBuilder(BuildContext _, FSelectSearchStyle style) => Padding(
@@ -54,10 +59,6 @@ abstract class FSelect<T> extends StatefulWidget with FFormFieldProperties<T> {
     );
   }
 
-  static Widget _fieldBuilder(BuildContext _, FSelectStyle _, Set<WidgetState> _, Widget child) => child;
-
-  static String? _defaultValidator(Object? _) => null;
-
   /// The control that manages the select's state.
   ///
   /// Defaults to [FSelectControl.managed] if not provided.
@@ -68,7 +69,20 @@ abstract class FSelect<T> extends StatefulWidget with FFormFieldProperties<T> {
   /// Defaults to [FPopoverControl.managed].
   final FPopoverControl popoverControl;
 
+  /// {@macro forui.text_field.size}
+  final FTextFieldSizeVariant size;
+
   /// The style.
+  ///
+  /// To modify the current style:
+  /// ```dart
+  /// style: .delta(...)
+  /// ```
+  ///
+  /// To replace the style:
+  /// ```dart
+  /// style: FSelectStyle(...)
+  /// ```
   ///
   /// ## CLI
   /// To generate and customize this style:
@@ -76,7 +90,7 @@ abstract class FSelect<T> extends StatefulWidget with FFormFieldProperties<T> {
   /// ```shell
   /// dart run forui style create select
   /// ```
-  final FSelectStyle Function(FSelectStyle style)? style;
+  final FSelectStyleDelta style;
 
   /// {@macro forui.foundation.doc_templates.autofocus}
   final bool autofocus;
@@ -90,11 +104,11 @@ abstract class FSelect<T> extends StatefulWidget with FFormFieldProperties<T> {
   final FFieldBuilder<FSelectStyle> builder;
 
   /// Builds a widget at the start of the select that can be pressed to toggle the popover. Defaults to no icon.
-  final FFieldIconBuilder<FSelectStyle>? prefixBuilder;
+  final FFieldIconBuilder<FTextFieldStyle>? prefixBuilder;
 
   /// Builds a widget at the end of the select that can be pressed to toggle the popover. Defaults to
   /// [defaultIconBuilder].
-  final FFieldIconBuilder<FSelectStyle>? suffixBuilder;
+  final FFieldIconBuilder<FTextFieldStyle>? suffixBuilder;
 
   @override
   final Widget? label;
@@ -151,10 +165,18 @@ abstract class FSelect<T> extends StatefulWidget with FFormFieldProperties<T> {
   /// True if a clear button should be shown. Defaults to false.
   final bool clearable;
 
-  /// The alignment point on the popover. Defaults to [AlignmentDirectional.topStart].
+  /// Builds the clear button shown when [clearable] is true.
+  ///
+  /// Defaults to [FTextField.defaultClearIconBuilder].
+  final FFieldClearIconBuilder<FTextFieldStyle> clearIconBuilder;
+
+  /// A builder that wraps the entire popover content with arbitrary widgets. Defaults to returning the content as-is.
+  final FSelectPopoverBuilder<T> popoverBuilder;
+
+  /// The alignment point on the popover. Defaults to [AlignmentGeometry.topStart].
   final AlignmentGeometry contentAnchor;
 
-  /// The alignment point on the select's field. Defaults to [AlignmentDirectional.bottomStart].
+  /// The alignment point on the select's field. Defaults to [AlignmentGeometry.bottomStart].
   final AlignmentGeometry fieldAnchor;
 
   /// The constraints to apply to the popover. Defaults to `const FAutoWidthPortalConstraints(maxHeight: 300)`.
@@ -166,6 +188,21 @@ abstract class FSelect<T> extends StatefulWidget with FFormFieldProperties<T> {
   /// {@macro forui.widgets.FPopover.overflow}
   final FPortalOverflow contentOverflow;
 
+  /// {@macro forui.foundation.FPortal.useViewPadding}
+  ///
+  /// Defaults to true.
+  final bool contentUseViewPadding;
+
+  /// {@macro forui.foundation.FPortal.useViewInsets}
+  ///
+  /// Defaults to true.
+  final bool contentUseViewInsets;
+
+  /// {@macro forui.foundation.FPortal.overlayLocation}
+  ///
+  /// Defaults to [OverlayChildLocation.nearestOverlay].
+  final OverlayChildLocation contentOverlayLocation;
+
   /// {@macro forui.widgets.FPopover.offset}
   final Offset contentOffset;
 
@@ -175,8 +212,19 @@ abstract class FSelect<T> extends StatefulWidget with FFormFieldProperties<T> {
   /// {@macro forui.widgets.FPopover.groupId}
   final Object? contentGroupId;
 
+  /// {@macro forui.widgets.FPopover.cutout}
+  final bool contentCutout;
+
+  /// {@macro forui.widgets.FPopover.cutoutBuilder}
+  final void Function(Path path, Rect bounds) contentCutoutBuilder;
+
   /// True if the select should be automatically hidden after an item is selected. Defaults to false.
   final bool autoHide;
+
+  /// Whether the field should retain focus after an item is selected.
+  ///
+  /// Defaults to true on desktop and false on touch.
+  final bool? retainFocus;
 
   /// The builder that is called when the select's content is empty. Defaults to [defaultContentEmptyBuilder].
   final Widget Function(BuildContext context, FSelectStyle style) contentEmptyBuilder;
@@ -185,9 +233,6 @@ abstract class FSelect<T> extends StatefulWidget with FFormFieldProperties<T> {
   final ScrollController? contentScrollController;
 
   /// True if the content should show scroll handles instead of a scrollbar. Defaults to false.
-  @Deprecated(
-    'Usage of scroll handles seem to be low while its maintenance burden far outweighs its benefits. Please open an issue at https://github.com/duobaseio/forui/issues if you use it and think otherwise.',
-  )
   final bool contentScrollHandles;
 
   /// The content's scroll physics. Defaults to [ClampingScrollPhysics].
@@ -196,6 +241,9 @@ abstract class FSelect<T> extends StatefulWidget with FFormFieldProperties<T> {
   /// The divider used to separate the content items. Defaults to [FItemDivider.none].
   final FItemDivider contentDivider;
 
+  /// {@macro forui.foundation.doc_templates.formFieldKey}
+  final Key? formFieldKey;
+
   /// Creates a [FSelect] from the given [items].
   ///
   /// For more control over the appearance of items, use [FSelect.rich].
@@ -203,16 +251,17 @@ abstract class FSelect<T> extends StatefulWidget with FFormFieldProperties<T> {
   /// ## Contract
   /// Each key in [items] must map to a unique value. Having multiple keys map to the same value will result in
   /// undefined behavior.
-  factory FSelect({
+  factory({
     required Map<String, T> items,
     FSelectControl<T>? control,
     FPopoverControl popoverControl = const .managed(),
-    FSelectStyle Function(FSelectStyle style)? style,
+    FTextFieldSizeVariant size = .md,
+    FSelectStyleDelta style = const .context(),
     bool autofocus = false,
     FocusNode? focusNode,
-    FFieldBuilder<FSelectStyle> builder = _fieldBuilder,
-    FFieldIconBuilder<FSelectStyle>? prefixBuilder,
-    FFieldIconBuilder<FSelectStyle>? suffixBuilder = defaultIconBuilder,
+    FFieldBuilder<FSelectStyle> builder = FTextField.defaultBuilder,
+    FFieldIconBuilder<FTextFieldStyle>? prefixBuilder,
+    FFieldIconBuilder<FTextFieldStyle>? suffixBuilder = defaultIconBuilder,
     Widget? label,
     Widget? description,
     bool enabled = true,
@@ -220,7 +269,7 @@ abstract class FSelect<T> extends StatefulWidget with FFormFieldProperties<T> {
     VoidCallback? onReset,
     AutovalidateMode autovalidateMode = .onUnfocus,
     String? forceErrorText,
-    FormFieldValidator<T> validator = _defaultValidator,
+    FormFieldValidator<T> validator = FFormFieldProperties.defaultValidator,
     Widget Function(BuildContext context, String message) errorBuilder = FFormFieldProperties.defaultErrorBuilder,
     String? hint,
     TextAlign textAlign = .start,
@@ -230,29 +279,36 @@ abstract class FSelect<T> extends StatefulWidget with FFormFieldProperties<T> {
     MouseCursor mouseCursor = .defer,
     bool canRequestFocus = true,
     bool clearable = false,
-    AlignmentGeometry contentAnchor = AlignmentDirectional.topStart,
-    AlignmentGeometry fieldAnchor = AlignmentDirectional.bottomStart,
+    FFieldClearIconBuilder<FTextFieldStyle> clearIconBuilder = FTextField.defaultClearIconBuilder,
+    FSelectPopoverBuilder<T> popoverBuilder = FPopover.defaultPopoverBuilder,
+    AlignmentGeometry contentAnchor = .topStart,
+    AlignmentGeometry fieldAnchor = .bottomStart,
     FPortalConstraints contentConstraints = const FAutoWidthPortalConstraints(maxHeight: 300),
     FPortalSpacing contentSpacing = const .spacing(4),
     FPortalOverflow contentOverflow = .flip,
+    bool contentUseViewPadding = true,
+    bool contentUseViewInsets = true,
+    OverlayChildLocation contentOverlayLocation = .nearestOverlay,
     Offset contentOffset = .zero,
     FPopoverHideRegion contentHideRegion = .excludeChild,
     Object? contentGroupId,
+    bool contentCutout = true,
+    void Function(Path path, Rect bounds) contentCutoutBuilder = FModalBarrier.defaultCutoutBuilder,
     bool autoHide = true,
+    bool? retainFocus,
     Widget Function(BuildContext context, FSelectStyle style) contentEmptyBuilder = defaultContentEmptyBuilder,
     ScrollController? contentScrollController,
-    @Deprecated(
-      'Usage of scroll handles seem to be low while its maintenance burden far outweighs its benefits. Please open an issue at https://github.com/duobaseio/forui/issues if you use it and think otherwise.',
-    )
     bool contentScrollHandles = false,
     ScrollPhysics contentPhysics = const ClampingScrollPhysics(),
     FItemDivider contentDivider = .none,
+    Key? formFieldKey,
     Key? key,
   }) {
     final inverse = {for (final MapEntry(:key, :value) in items.entries) value: key};
     return .rich(
       control: control,
       popoverControl: popoverControl,
+      size: size,
       style: style,
       autofocus: autofocus,
       focusNode: focusNode,
@@ -277,37 +333,47 @@ abstract class FSelect<T> extends StatefulWidget with FFormFieldProperties<T> {
       mouseCursor: mouseCursor,
       canRequestFocus: canRequestFocus,
       clearable: clearable,
+      clearIconBuilder: clearIconBuilder,
+      popoverBuilder: popoverBuilder,
       contentAnchor: contentAnchor,
       fieldAnchor: fieldAnchor,
       contentConstraints: contentConstraints,
       contentSpacing: contentSpacing,
       contentOverflow: contentOverflow,
+      contentUseViewPadding: contentUseViewPadding,
+      contentUseViewInsets: contentUseViewInsets,
+      contentOverlayLocation: contentOverlayLocation,
       contentOffset: contentOffset,
       contentHideRegion: contentHideRegion,
       contentGroupId: contentGroupId,
+      contentCutout: contentCutout,
+      contentCutoutBuilder: contentCutoutBuilder,
       autoHide: autoHide,
+      retainFocus: retainFocus,
       contentEmptyBuilder: contentEmptyBuilder,
       contentScrollController: contentScrollController,
       contentScrollHandles: contentScrollHandles,
       contentPhysics: contentPhysics,
       contentDivider: contentDivider,
+      formFieldKey: formFieldKey,
       key: key,
       children: [for (final MapEntry(:key, :value) in items.entries) .item(title: Text(key), value: value)],
     );
   }
 
   /// Creates a select with the given [children].
-  const factory FSelect.rich({
+  const factory rich({
     required String Function(T value) format,
     required List<FSelectItemMixin> children,
     FSelectControl<T>? control,
     FPopoverControl popoverControl,
-    FSelectStyle Function(FSelectStyle style)? style,
+    FTextFieldSizeVariant size,
+    FSelectStyleDelta style,
     bool autofocus,
     FocusNode? focusNode,
     FFieldBuilder<FSelectStyle> builder,
-    FFieldIconBuilder<FSelectStyle>? prefixBuilder,
-    FFieldIconBuilder<FSelectStyle>? suffixBuilder,
+    FFieldIconBuilder<FTextFieldStyle>? prefixBuilder,
+    FFieldIconBuilder<FTextFieldStyle>? suffixBuilder,
     Widget? label,
     Widget? description,
     bool enabled,
@@ -325,23 +391,29 @@ abstract class FSelect<T> extends StatefulWidget with FFormFieldProperties<T> {
     MouseCursor mouseCursor,
     bool canRequestFocus,
     bool clearable,
+    FFieldClearIconBuilder<FTextFieldStyle> clearIconBuilder,
+    FSelectPopoverBuilder<T> popoverBuilder,
     AlignmentGeometry contentAnchor,
     AlignmentGeometry fieldAnchor,
     FPortalConstraints contentConstraints,
     FPortalSpacing contentSpacing,
     FPortalOverflow contentOverflow,
+    bool contentUseViewPadding,
+    bool contentUseViewInsets,
+    OverlayChildLocation contentOverlayLocation,
     Offset contentOffset,
     FPopoverHideRegion contentHideRegion,
     Object? contentGroupId,
+    bool contentCutout,
+    void Function(Path path, Rect bounds) contentCutoutBuilder,
     bool autoHide,
+    bool? retainFocus,
     Widget Function(BuildContext context, FSelectStyle style) contentEmptyBuilder,
     ScrollController? contentScrollController,
-    @Deprecated(
-      'Usage of scroll handles seem to be low while its maintenance burden far outweighs its benefits. Please open an issue at https://github.com/duobaseio/forui/issues if you use it and think otherwise.',
-    )
     bool contentScrollHandles,
     ScrollPhysics contentPhysics,
     FItemDivider contentDivider,
+    Key? formFieldKey,
     Key? key,
   }) = _BasicSelect<T>;
 
@@ -360,7 +432,7 @@ abstract class FSelect<T> extends StatefulWidget with FFormFieldProperties<T> {
   /// ## Contract
   /// Each key in [items] must map to a unique value. Having multiple keys map to the same value will result in
   /// undefined behavior.
-  factory FSelect.search({
+  factory search({
     required Map<String, T> items,
     FutureOr<Iterable<T>> Function(String query)? filter,
     FSelectSearchFieldProperties searchFieldProperties = const FSelectSearchFieldProperties(),
@@ -369,12 +441,13 @@ abstract class FSelect<T> extends StatefulWidget with FFormFieldProperties<T> {
     Widget Function(BuildContext context, Object? error, StackTrace stackTrace)? contentErrorBuilder,
     FSelectControl<T>? control,
     FPopoverControl popoverControl = const .managed(),
-    FSelectStyle Function(FSelectStyle style)? style,
+    FTextFieldSizeVariant size = .md,
+    FSelectStyleDelta style = const .context(),
     bool autofocus = false,
     FocusNode? focusNode,
-    FFieldBuilder<FSelectStyle> builder = _fieldBuilder,
-    FFieldIconBuilder<FSelectStyle>? prefixBuilder,
-    FFieldIconBuilder<FSelectStyle>? suffixBuilder = defaultIconBuilder,
+    FFieldBuilder<FSelectStyle> builder = FTextField.defaultBuilder,
+    FFieldIconBuilder<FTextFieldStyle>? prefixBuilder,
+    FFieldIconBuilder<FTextFieldStyle>? suffixBuilder = defaultIconBuilder,
     Widget? label,
     Widget? description,
     bool enabled = true,
@@ -382,7 +455,7 @@ abstract class FSelect<T> extends StatefulWidget with FFormFieldProperties<T> {
     VoidCallback? onReset,
     AutovalidateMode autovalidateMode = .onUnfocus,
     String? forceErrorText,
-    FormFieldValidator<T> validator = _defaultValidator,
+    FormFieldValidator<T> validator = FFormFieldProperties.defaultValidator,
     Widget Function(BuildContext context, String message) errorBuilder = FFormFieldProperties.defaultErrorBuilder,
     String? hint,
     TextAlign textAlign = .start,
@@ -392,23 +465,29 @@ abstract class FSelect<T> extends StatefulWidget with FFormFieldProperties<T> {
     MouseCursor mouseCursor = .defer,
     bool canRequestFocus = true,
     bool clearable = false,
-    AlignmentGeometry contentAnchor = AlignmentDirectional.topStart,
-    AlignmentGeometry fieldAnchor = AlignmentDirectional.bottomStart,
+    FFieldClearIconBuilder<FTextFieldStyle> clearIconBuilder = FTextField.defaultClearIconBuilder,
+    FSelectPopoverBuilder<T> popoverBuilder = FPopover.defaultPopoverBuilder,
+    AlignmentGeometry contentAnchor = .topStart,
+    AlignmentGeometry fieldAnchor = .bottomStart,
     FPortalConstraints contentConstraints = const FAutoWidthPortalConstraints(maxHeight: 300),
     FPortalSpacing contentSpacing = const .spacing(4),
     FPortalOverflow contentOverflow = .flip,
+    bool contentUseViewPadding = true,
+    bool contentUseViewInsets = true,
+    OverlayChildLocation contentOverlayLocation = .nearestOverlay,
     Offset contentOffset = .zero,
     FPopoverHideRegion contentHideRegion = .excludeChild,
     Object? contentGroupId,
+    bool contentCutout = true,
+    void Function(Path path, Rect bounds) contentCutoutBuilder = FModalBarrier.defaultCutoutBuilder,
     bool autoHide = true,
+    bool? retainFocus,
     Widget Function(BuildContext context, FSelectStyle style) contentEmptyBuilder = defaultContentEmptyBuilder,
     ScrollController? contentScrollController,
-    @Deprecated(
-      'Usage of scroll handles seem to be low while its maintenance burden far outweighs its benefits. Please open an issue at https://github.com/duobaseio/forui/issues if you use it and think otherwise.',
-    )
     bool contentScrollHandles = false,
     ScrollPhysics contentPhysics = const ClampingScrollPhysics(),
     FItemDivider contentDivider = .none,
+    Key? formFieldKey,
     Key? key,
   }) {
     final inverse = {for (final MapEntry(:key, :value) in items.entries) value: key};
@@ -428,6 +507,7 @@ abstract class FSelect<T> extends StatefulWidget with FFormFieldProperties<T> {
       contentErrorBuilder: contentErrorBuilder,
       control: control,
       popoverControl: popoverControl,
+      size: size,
       style: style,
       autofocus: autofocus,
       focusNode: focusNode,
@@ -451,20 +531,29 @@ abstract class FSelect<T> extends StatefulWidget with FFormFieldProperties<T> {
       mouseCursor: mouseCursor,
       canRequestFocus: canRequestFocus,
       clearable: clearable,
+      clearIconBuilder: clearIconBuilder,
+      popoverBuilder: popoverBuilder,
       contentAnchor: contentAnchor,
       fieldAnchor: fieldAnchor,
       contentConstraints: contentConstraints,
       contentSpacing: contentSpacing,
       contentOverflow: contentOverflow,
+      contentUseViewPadding: contentUseViewPadding,
+      contentUseViewInsets: contentUseViewInsets,
+      contentOverlayLocation: contentOverlayLocation,
       contentOffset: contentOffset,
       contentHideRegion: contentHideRegion,
       contentGroupId: contentGroupId,
+      contentCutout: contentCutout,
+      contentCutoutBuilder: contentCutoutBuilder,
       autoHide: autoHide,
+      retainFocus: retainFocus,
       contentEmptyBuilder: contentEmptyBuilder,
       contentScrollController: contentScrollController,
       contentScrollHandles: contentScrollHandles,
       contentPhysics: contentPhysics,
       contentDivider: contentDivider,
+      formFieldKey: formFieldKey,
       key: key,
     );
   }
@@ -478,7 +567,7 @@ abstract class FSelect<T> extends StatefulWidget with FFormFieldProperties<T> {
   /// The [contentLoadingBuilder] is used to show a loading indicator while the search results is processed
   /// asynchronously by [filter].
   /// The [contentErrorBuilder] is used to show an error message when [filter] is asynchronous and fails.
-  const factory FSelect.searchBuilder({
+  const factory searchBuilder({
     required String Function(T value) format,
     required FutureOr<Iterable<T>> Function(String query) filter,
     required FSelectSearchContentBuilder<T> contentBuilder,
@@ -487,12 +576,13 @@ abstract class FSelect<T> extends StatefulWidget with FFormFieldProperties<T> {
     Widget Function(BuildContext context, Object? error, StackTrace stackTrace)? contentErrorBuilder,
     FSelectControl<T>? control,
     FPopoverControl popoverControl,
-    FSelectStyle Function(FSelectStyle style)? style,
+    FTextFieldSizeVariant size,
+    FSelectStyleDelta style,
     bool autofocus,
     FocusNode? focusNode,
     FFieldBuilder<FSelectStyle> builder,
-    FFieldIconBuilder<FSelectStyle>? prefixBuilder,
-    FFieldIconBuilder<FSelectStyle>? suffixBuilder,
+    FFieldIconBuilder<FTextFieldStyle>? prefixBuilder,
+    FFieldIconBuilder<FTextFieldStyle>? suffixBuilder,
     Widget? label,
     Widget? description,
     bool enabled,
@@ -510,34 +600,41 @@ abstract class FSelect<T> extends StatefulWidget with FFormFieldProperties<T> {
     MouseCursor mouseCursor,
     bool canRequestFocus,
     bool clearable,
+    FFieldClearIconBuilder<FTextFieldStyle> clearIconBuilder,
+    FSelectPopoverBuilder<T> popoverBuilder,
     AlignmentGeometry contentAnchor,
     AlignmentGeometry fieldAnchor,
     FPortalConstraints contentConstraints,
     FPortalSpacing contentSpacing,
     FPortalOverflow contentOverflow,
+    bool contentUseViewPadding,
+    bool contentUseViewInsets,
+    OverlayChildLocation contentOverlayLocation,
     Offset contentOffset,
     FPopoverHideRegion contentHideRegion,
     Object? contentGroupId,
+    bool contentCutout,
+    void Function(Path path, Rect bounds) contentCutoutBuilder,
     bool autoHide,
+    bool? retainFocus,
     Widget Function(BuildContext context, FSelectStyle style) contentEmptyBuilder,
     ScrollController? contentScrollController,
-    @Deprecated(
-      'Usage of scroll handles seem to be low while its maintenance burden far outweighs its benefits. Please open an issue at https://github.com/duobaseio/forui/issues if you use it and think otherwise.',
-    )
     bool contentScrollHandles,
     ScrollPhysics contentPhysics,
     FItemDivider contentDivider,
+    Key? formFieldKey,
     Key? key,
   }) = _SearchSelect<T>;
 
-  const FSelect._({
+  const new _({
     required this.format,
     this.control,
     this.popoverControl = const .managed(),
-    this.style,
+    this.size = .md,
+    this.style = const .context(),
     this.autofocus = false,
     this.focusNode,
-    this.builder = _fieldBuilder,
+    this.builder = FTextField.defaultBuilder,
     this.prefixBuilder,
     this.suffixBuilder = defaultIconBuilder,
     this.label,
@@ -547,7 +644,7 @@ abstract class FSelect<T> extends StatefulWidget with FFormFieldProperties<T> {
     this.onReset,
     this.autovalidateMode = .onUnfocus,
     this.forceErrorText,
-    this.validator = _defaultValidator,
+    this.validator = FFormFieldProperties.defaultValidator,
     this.errorBuilder = FFormFieldProperties.defaultErrorBuilder,
     this.hint,
     this.textAlign = .start,
@@ -557,23 +654,29 @@ abstract class FSelect<T> extends StatefulWidget with FFormFieldProperties<T> {
     this.mouseCursor = .defer,
     this.canRequestFocus = true,
     this.clearable = false,
-    this.contentAnchor = AlignmentDirectional.topStart,
-    this.fieldAnchor = AlignmentDirectional.bottomStart,
+    this.clearIconBuilder = FTextField.defaultClearIconBuilder,
+    this.popoverBuilder = FPopover.defaultPopoverBuilder,
+    this.contentAnchor = .topStart,
+    this.fieldAnchor = .bottomStart,
     this.contentConstraints = const FAutoWidthPortalConstraints(maxHeight: 300),
     this.contentSpacing = const .spacing(4),
     this.contentOverflow = .flip,
+    this.contentUseViewPadding = true,
+    this.contentUseViewInsets = true,
+    this.contentOverlayLocation = .nearestOverlay,
     this.contentOffset = .zero,
     this.contentHideRegion = .excludeChild,
     this.contentGroupId,
+    this.contentCutout = true,
+    this.contentCutoutBuilder = FModalBarrier.defaultCutoutBuilder,
     this.autoHide = true,
+    this.retainFocus,
     this.contentEmptyBuilder = defaultContentEmptyBuilder,
     this.contentScrollController,
-    @Deprecated(
-      'Usage of scroll handles seem to be low while its maintenance burden far outweighs its benefits. Please open an issue at https://github.com/duobaseio/forui/issues if you use it and think otherwise.',
-    )
     this.contentScrollHandles = false,
     this.contentPhysics = const ClampingScrollPhysics(),
     this.contentDivider = .none,
+    this.formFieldKey,
     super.key,
   });
 
@@ -583,6 +686,7 @@ abstract class FSelect<T> extends StatefulWidget with FFormFieldProperties<T> {
     properties
       ..add(DiagnosticsProperty('control', control))
       ..add(DiagnosticsProperty('popoverControl', popoverControl))
+      ..add(DiagnosticsProperty('size', size))
       ..add(DiagnosticsProperty('style', style))
       ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
       ..add(DiagnosticsProperty('focusNode', focusNode))
@@ -605,27 +709,36 @@ abstract class FSelect<T> extends StatefulWidget with FFormFieldProperties<T> {
       ..add(DiagnosticsProperty('mouseCursor', mouseCursor))
       ..add(FlagProperty('canRequestFocus', value: canRequestFocus, ifTrue: 'canRequestFocus'))
       ..add(FlagProperty('clearable', value: clearable, ifTrue: 'clearable'))
+      ..add(ObjectFlagProperty.has('clearIconBuilder', clearIconBuilder))
+      ..add(ObjectFlagProperty.has('popoverBuilder', popoverBuilder))
       ..add(DiagnosticsProperty('contentAnchor', contentAnchor))
       ..add(DiagnosticsProperty('fieldAnchor', fieldAnchor))
       ..add(DiagnosticsProperty('contentConstraints', contentConstraints))
       ..add(DiagnosticsProperty('contentSpacing', contentSpacing))
       ..add(ObjectFlagProperty.has('contentOverflow', contentOverflow))
+      ..add(FlagProperty('contentUseViewPadding', value: contentUseViewPadding, ifTrue: 'using view padding'))
+      ..add(FlagProperty('contentUseViewInsets', value: contentUseViewInsets, ifTrue: 'using view insets'))
+      ..add(EnumProperty('contentOverlayLocation', contentOverlayLocation))
       ..add(DiagnosticsProperty('contentOffset', contentOffset))
       ..add(EnumProperty('contentHideRegion', contentHideRegion))
       ..add(DiagnosticsProperty('contentGroupId', contentGroupId))
+      ..add(FlagProperty('contentCutout', value: contentCutout, ifTrue: 'cutout'))
+      ..add(ObjectFlagProperty.has('contentCutoutBuilder', contentCutoutBuilder))
       ..add(FlagProperty('autoHide', value: autoHide, ifTrue: 'autoHide'))
+      ..add(DiagnosticsProperty('retainFocus', retainFocus))
       ..add(ObjectFlagProperty.has('emptyBuilder', contentEmptyBuilder))
       ..add(DiagnosticsProperty('contentScrollController', contentScrollController))
       ..add(FlagProperty('contentScrollHandles', value: contentScrollHandles, ifTrue: 'contentScrollHandles'))
       ..add(DiagnosticsProperty('contentPhysics', contentPhysics))
-      ..add(EnumProperty('contentDivider', contentDivider));
+      ..add(EnumProperty('contentDivider', contentDivider))
+      ..add(DiagnosticsProperty('formFieldKey', formFieldKey));
   }
 }
 
 abstract class _State<S extends FSelect<T>, T> extends State<S> with TickerProviderStateMixin {
   late FSelectController<T> _controller;
   late FPopoverController _popoverController;
-  late final TextEditingController _textController;
+  late TextEditingController _textController;
   late FocusNode _focus;
   bool _mutating = false;
 
@@ -669,6 +782,7 @@ abstract class _State<S extends FSelect<T>, T> extends State<S> with TickerProvi
       return;
     }
 
+    final previous = _controller.value;
     try {
       _mutating = true;
       if (_textController.text.isEmpty) {
@@ -676,6 +790,12 @@ abstract class _State<S extends FSelect<T>, T> extends State<S> with TickerProvi
       }
     } finally {
       _mutating = false;
+    }
+
+    if (previous != _controller.value) {
+      if (widget.control case FSelectManagedControl(:final onChange?)) {
+        onChange(_controller.value);
+      }
     }
   }
 
@@ -707,10 +827,11 @@ abstract class _State<S extends FSelect<T>, T> extends State<S> with TickerProvi
 
   @override
   Widget build(BuildContext context) {
-    final style = widget.style?.call(context.theme.selectStyle) ?? context.theme.selectStyle;
+    final style = widget.style.call(context.theme.selectStyle);
     final localizations = FLocalizations.of(context) ?? FDefaultLocalizations();
 
     return Field<T>(
+      key: widget.formFieldKey,
       controller: _controller,
       enabled: widget.enabled,
       autovalidateMode: widget.autovalidateMode,
@@ -721,7 +842,8 @@ abstract class _State<S extends FSelect<T>, T> extends State<S> with TickerProvi
       builder: (state) => FTextField(
         control: .managed(controller: _textController),
         focusNode: _focus,
-        style: style.selectFieldStyle,
+        size: widget.size,
+        style: style.fieldStyles.resolve({widget.size, context.platformVariant}),
         textAlign: widget.textAlign,
         textAlignVertical: widget.textAlignVertical,
         textDirection: widget.textDirection,
@@ -733,18 +855,15 @@ abstract class _State<S extends FSelect<T>, T> extends State<S> with TickerProvi
         hint: widget.hint ?? localizations.selectHint,
         readOnly: true,
         enableInteractiveSelection: false,
-        prefixBuilder: widget.prefixBuilder == null
-            ? null
-            : (context, _, states) => widget.prefixBuilder!(context, style, states),
-        suffixBuilder: widget.suffixBuilder == null
-            ? null
-            : (context, _, states) => widget.suffixBuilder!(context, style, states),
+        prefixBuilder: widget.prefixBuilder,
+        suffixBuilder: widget.suffixBuilder,
         clearable: widget.clearable ? (_) => _controller.value != null : (_) => false,
+        clearIconBuilder: widget.clearIconBuilder,
         label: widget.label,
         description: widget.description,
         error: state.hasError ? widget.errorBuilder(state.context, state.errorText ?? '') : null,
         enabled: widget.enabled,
-        builder: (context, _, states, field) => FPopover(
+        builder: (context, _, variants, field) => FPopover(
           control: .managed(controller: _popoverController),
           style: style.contentStyle,
           constraints: widget.contentConstraints,
@@ -752,36 +871,82 @@ abstract class _State<S extends FSelect<T>, T> extends State<S> with TickerProvi
           childAnchor: widget.fieldAnchor,
           spacing: widget.contentSpacing,
           overflow: widget.contentOverflow,
+          useViewPadding: widget.contentUseViewPadding,
+          useViewInsets: widget.contentUseViewInsets,
+          overlayLocation: widget.contentOverlayLocation,
           offset: widget.contentOffset,
+          // Tab should move to the next control instead of into the content.
+          traversalGrouped: false,
           hideRegion: widget.contentHideRegion,
           groupId: widget.contentGroupId,
+          cutout: widget.contentCutout,
+          cutoutBuilder: widget.contentCutoutBuilder,
           shortcuts: {const SingleActivator(.escape): _toggle},
           popoverBuilder: (_, popoverController) => TextFieldTapRegion(
             child: InheritedSelectController<T>(
               popover: popoverController,
+              radio: true,
               contains: (value) => _controller.value == value,
-              focus: (value) => _controller.value == value,
               onPress: (value) async {
                 if (widget.autoHide) {
-                  _focus.requestFocus();
+                  final retainFocus =
+                      widget.retainFocus ??
+                      switch (defaultTargetPlatform) {
+                        .macOS || .windows || .linux => true,
+                        _ => false,
+                      };
+
+                  if (retainFocus) {
+                    _focus.requestFocus();
+                  } else {
+                    _focus.unfocus(); // Hides on-screen keyboard.
+                  }
                   await _popoverController.hide();
                 }
 
                 _controller.value = value;
               },
-              child: content(context, style),
+              child: widget.popoverBuilder(
+                context,
+                _controller,
+                _popoverController,
+                content(
+                  context,
+                  style,
+                  autofocusFirst: _controller.value == null && context.platformVariant.desktop,
+                  autofocus: (value) => _controller.value == value,
+                ),
+              ),
             ),
           ),
           child: CallbackShortcuts(
-            bindings: {const SingleActivator(.enter): _toggle},
-            child: widget.builder(context, style, states, field),
+            bindings: {
+              const SingleActivator(.enter): _toggle,
+              const SingleActivator(.space): _toggle,
+              const SingleActivator(.backspace): () {
+                if (widget.enabled && widget.clearable && _focus.hasPrimaryFocus) {
+                  _textController.clear();
+                }
+              },
+            },
+            child: ListenableBuilder(
+              listenable: _popoverController,
+              child: widget.builder(context, style, variants, field),
+              builder: (context, child) =>
+                  Semantics(expanded: _popoverController.status.isForwardOrCompleted, child: child),
+            ),
           ),
         ),
       ),
     );
   }
 
-  Widget content(BuildContext context, FSelectStyle style);
+  Widget content(
+    BuildContext context,
+    FSelectStyle style, {
+    required bool autofocusFirst,
+    required bool Function(T) autofocus,
+  });
 
   void _toggle() {
     _popoverController.status.isCompleted ? _focus.requestFocus() : _focus.unfocus();
@@ -799,46 +964,4 @@ abstract class _State<S extends FSelect<T>, T> extends State<S> with TickerProvi
     }
     super.dispose();
   }
-}
-
-/// A [FSelect]'s style.
-class FSelectStyle with Diagnosticable, _$FSelectStyleFunctions {
-  /// The select field's style.
-  @override
-  final FTextFieldStyle selectFieldStyle;
-
-  /// The select field's icon style.
-  @override
-  final IconThemeData iconStyle;
-
-  /// The search's style.
-  @override
-  final FSelectSearchStyle searchStyle;
-
-  /// The content's style.
-  @override
-  final FSelectContentStyle contentStyle;
-
-  /// The default text style when there are no results.
-  @override
-  final TextStyle emptyTextStyle;
-
-  /// Creates a [FSelectStyle].
-  FSelectStyle({
-    required this.selectFieldStyle,
-    required this.iconStyle,
-    required this.searchStyle,
-    required this.contentStyle,
-    required this.emptyTextStyle,
-  });
-
-  /// Creates a [FSelectStyle] that inherits its properties.
-  FSelectStyle.inherit({required FColors colors, required FTypography typography, required FStyle style})
-    : this(
-        selectFieldStyle: .inherit(colors: colors, typography: typography, style: style),
-        iconStyle: IconThemeData(color: colors.mutedForeground, size: 18),
-        searchStyle: .inherit(colors: colors, typography: typography, style: style),
-        contentStyle: .inherit(colors: colors, typography: typography, style: style),
-        emptyTextStyle: typography.sm,
-      );
 }

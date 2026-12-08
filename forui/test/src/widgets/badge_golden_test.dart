@@ -1,15 +1,18 @@
-import 'package:flutter/material.dart';
+@Tags(['golden'])
+library;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
-import 'package:forui/src/widgets/badge/badge.dart';
+import 'package:forui/src/widgets/badge.dart';
+
 import '../test_scaffold.dart';
 
 void main() {
   testWidgets('blue screen', (tester) async {
     await tester.pumpWidget(
       TestScaffold.blue(
-        child: FBadge(style: TestScaffold.blueScreen.badgeStyles.primary, child: const Text('Badge')),
+        child: FBadge(style: TestScaffold.blueScreen.badgeStyles.base, child: const Text('Badge')),
       ),
     );
 
@@ -18,16 +21,16 @@ void main() {
 
   for (final theme in TestScaffold.themes) {
     for (final (name, variant) in [
-      ('primary', FBadgeStyle.primary()),
-      ('secondary', FBadgeStyle.secondary()),
-      ('destructive', FBadgeStyle.destructive()),
-      ('outline', FBadgeStyle.outline()),
+      ('primary', FBadgeVariant.primary),
+      ('secondary', FBadgeVariant.secondary),
+      ('destructive', FBadgeVariant.destructive),
+      ('outline', FBadgeVariant.outline),
     ]) {
-      testWidgets('${theme.name} with FBadgeContent', (tester) async {
+      testWidgets('${theme.name} with content', (tester) async {
         await tester.pumpWidget(
           TestScaffold(
             theme: theme.data,
-            child: FBadge(style: variant, child: const Text('Badge')),
+            child: FBadge(variant: variant, child: const Text('Badge')),
           ),
         );
 
@@ -39,7 +42,7 @@ void main() {
           TestScaffold(
             theme: theme.data,
             child: FBadge.raw(
-              style: variant,
+              variant: variant,
               builder: (_, style) => Padding(
                 padding: const .all(50),
                 child: Container(

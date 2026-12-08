@@ -6,8 +6,18 @@ import 'package:flutter/widgets.dart';
 import 'package:meta/meta.dart';
 
 import 'package:forui/forui.dart';
+import 'package:forui/src/foundation/annotations.dart';
 import 'package:forui/src/foundation/keys.dart';
+import 'package:forui/src/theme/variant.dart';
 
+@Variants('FCheckbox', {
+  'disabled': (2, 'The semantic variant when this widget is disabled and cannot be interacted with.'),
+  'error': (2, 'The semantic variant when this widget is in an error state.'),
+  'selected': (2, 'The semantic variant when this widget is selected/checked.'),
+  'focused': (1, 'The interaction variant when the given widget or any of its descendants have focus.'),
+  'hovered': (1, 'The interaction variant when the user drags their mouse cursor over the given widget.'),
+  'pressed': (1, 'The interaction variant when the user is actively pressing down on the given widget.'),
+})
 part 'checkbox.design.dart';
 
 /// A checkbox control that allows the user to toggle between checked and not checked.
@@ -15,10 +25,20 @@ part 'checkbox.design.dart';
 /// For touch devices, a [FSwitch] is generally recommended over this.
 ///
 /// See:
-/// * https://forui.dev/docs/form/checkbox for working examples.
+/// * https://forui.dev/docs/widgets/form/checkbox for working examples.
 /// * [FCheckboxStyle] for customizing a checkboxes appearance.
 class FCheckbox extends StatelessWidget {
   /// The style. Defaults to [FThemeData.checkboxStyle].
+  ///
+  /// To modify the current style:
+  /// ```dart
+  /// style: .delta(...)
+  /// ```
+  ///
+  /// To replace the style:
+  /// ```dart
+  /// style: FCheckboxStyle(...)
+  /// ```
   ///
   /// ## CLI
   /// To generate and customize this style:
@@ -26,7 +46,10 @@ class FCheckbox extends StatelessWidget {
   /// ```shell
   /// dart run forui style create checkbox
   /// ```
-  final FCheckboxStyle Function(FCheckboxStyle style)? style;
+  final FCheckboxStyleDelta style;
+
+  /// Whether the label is positioned before the checkbox (leading) instead of after it (trailing). Defaults to false.
+  final bool leadingLabel;
 
   /// The label displayed next to the checkbox.
   final Widget? label;
@@ -61,8 +84,9 @@ class FCheckbox extends StatelessWidget {
   final ValueChanged<bool>? onFocusChange;
 
   /// Creates a [FCheckbox].
-  const FCheckbox({
-    this.style,
+  const new({
+    this.style = const .context(),
+    this.leadingLabel = false,
     this.label,
     this.description,
     this.error,
@@ -78,41 +102,43 @@ class FCheckbox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = this.style?.call(context.theme.checkboxStyle) ?? context.theme.checkboxStyle;
-    final formStates = {
-      if (!enabled) WidgetState.disabled,
-      if (error != null) WidgetState.error,
-      if (value) WidgetState.selected,
-    };
+    final style = this.style(context.theme.checkboxStyle);
+    final motionDisabled = context.accessibility.motion == .disabled;
+    final formVariants = <FFormFieldVariant>{if (!enabled) .disabled, if (error != null) .error};
+    final (layout, labelStyle) = leadingLabel
+        ? (FLabelLayout.horizontalLeading, style.leadingLabelStyle)
+        : (FLabelLayout.horizontalTrailing, style.trailingLabelStyle);
 
     return FTappable(
       style: style.tappableStyle,
       semanticsLabel: semanticsLabel,
       selected: value,
+      semanticsButton: false,
+      semanticsChecked: value,
       onPress: enabled ? () => onChange?.call(!value) : null,
       autofocus: autofocus,
       focusNode: focusNode,
       onFocusChange: onFocusChange,
-      builder: (context, states, _) {
-        states = {...states, ...formStates};
+      builder: (context, tappableVariants, _) {
+        final variants = <FVariant>{...tappableVariants, ...formVariants};
 
-        final iconTheme = style.iconStyle.maybeResolve(states);
-        final decoration = style.decoration.resolve(states);
+        final iconTheme = style.iconStyle.resolve(variants);
+        final decoration = style.decoration.resolve(variants);
         return FLabel(
-          axis: Axis.horizontal,
-          states: formStates,
-          style: style,
+          layout: layout,
+          variants: variants as Set<FFormFieldVariant>,
+          style: labelStyle,
           label: label,
           description: description,
           error: error,
           // A separate FFocusedOutline is used instead of FTappable's built-in one so that only the checkbox,
           // rather than the entire FLabel, is outlined.
           child: FFocusedOutline(
-            focused: states.contains(WidgetState.focused),
+            focused: tappableVariants.contains(FTappableVariant.focused),
             style: style.focusedOutlineStyle,
             child: AnimatedSwitcher(
-              duration: style.motion.fadeInDuration,
-              reverseDuration: style.motion.fadeOutDuration,
+              duration: motionDisabled ? .zero : style.motion.fadeInDuration,
+              reverseDuration: motionDisabled ? .zero : style.motion.fadeOutDuration,
               switchInCurve: style.motion.fadeInCurve,
               switchOutCurve: style.motion.fadeOutCurve,
               // This transition builder is necessary because of https://github.com/flutter/flutter/issues/121336#issuecomment-1482620874
@@ -124,9 +150,7 @@ class FCheckbox extends StatelessWidget {
                 dimension: style.size,
                 child: DecoratedBox(
                   decoration: decoration,
-                  child: iconTheme == null
-                      ? const SizedBox()
-                      : IconTheme(data: iconTheme, child: const Icon(FIcons.check)),
+                  child: value ? IconTheme(data: iconTheme, child: style.icon(context)) : const SizedBox(),
                 ),
               ),
             ),
@@ -141,6 +165,7 @@ class FCheckbox extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(DiagnosticsProperty('style', style))
+      ..add(FlagProperty('leadingLabel', value: leadingLabel, ifTrue: 'leadingLabel'))
       ..add(StringProperty('semanticsLabel', semanticsLabel))
       ..add(FlagProperty('value', value: value, ifTrue: 'checked'))
       ..add(ObjectFlagProperty.has('onChange', onChange))
@@ -152,134 +177,133 @@ class FCheckbox extends StatelessWidget {
 }
 
 /// A checkboxes style.
-class FCheckboxStyle extends FLabelStyle with _$FCheckboxStyleFunctions {
+class const FCheckboxStyle({
   /// The tappable style.
-  @override
-  final FTappableStyle tappableStyle;
+  @override required final FTappableStyle tappableStyle,
 
   /// The focused outline style.
-  @override
-  final FFocusedOutlineStyle focusedOutlineStyle;
-
-  /// The checkboxes size. Defaults to 16.
-  @override
-  final double size;
+  @override required final FFocusedOutlineStyle focusedOutlineStyle,
 
   /// The icon style.
-  ///
-  /// {@macro forui.foundation.doc_templates.WidgetStates.form}
   @override
-  final FWidgetStateMap<IconThemeData> iconStyle;
+  required final FVariants<FFormFieldVariantConstraint, FFormFieldVariant, IconThemeData, IconThemeDataDelta> iconStyle,
+
+  /// The check icon builder. Defaults to [FIcons.check].
+  @override required final FIcon icon,
 
   /// The box decoration.
-  ///
-  /// The supported states are:
-  /// * [WidgetState.disabled]
-  /// * [WidgetState.error]
-  /// * [WidgetState.focused]
-  /// * [WidgetState.hovered]
-  /// * [WidgetState.pressed]
-  /// * [WidgetState.selected]
   @override
-  final FWidgetStateMap<BoxDecoration> decoration;
+  required final FVariants<FCheckboxVariantConstraint, FCheckboxVariant, Decoration, DecorationDelta> decoration,
 
-  /// The motion-related properties.
-  @override
-  final FCheckboxMotion motion;
+  /// The label style when [FCheckbox.leadingLabel] is true.
+  @override required final FLabelStyle leadingLabelStyle,
 
+  /// The label style when [FCheckbox.leadingLabel] is false (the default).
+  @override required final FLabelStyle trailingLabelStyle,
+
+  /// The checkboxes size. Defaults to 16.
+  @override final double size = 16,
+
+  /// The motion-related properties. Defaults to [FCheckboxMotion].
+  @override final FCheckboxMotion motion = const FCheckboxMotion(),
+}) with Diagnosticable, _$FCheckboxStyleFunctions {
   /// Creates a [FCheckboxStyle].
-  const FCheckboxStyle({
-    required this.tappableStyle,
-    required this.focusedOutlineStyle,
-    required this.iconStyle,
-    required this.decoration,
-    required super.labelTextStyle,
-    required super.descriptionTextStyle,
-    required super.errorTextStyle,
-    this.size = 16,
-    this.motion = const FCheckboxMotion(),
-    super.labelPadding,
-    super.descriptionPadding,
-    super.errorPadding,
-    super.childPadding,
-  });
+  this;
 
   /// Creates a [FCheckboxStyle] that inherits its properties.
-  factory FCheckboxStyle.inherit({required FColors colors, required FStyle style}) {
-    final label = FLabelStyles.inherit(style: style).horizontalStyle;
+  factory inherit({required FColors colors, required FIcons icons, required FStyle style, required bool touch}) {
+    final FLabelStyles(:horizontalLeadingStyle, :horizontalTrailingStyle) = FLabelStyles.inherit(style: style);
+
+    final (size, iconSize) = switch (touch) {
+      true => (20.0, 18.0),
+      false => (16.0, 14.0),
+    };
+
     return .new(
       tappableStyle: style.tappableStyle.copyWith(motion: FTappableMotion.none),
       focusedOutlineStyle: style.focusedOutlineStyle.copyWith(borderRadius: .circular(4)),
-      iconStyle: FWidgetStateMap({
-        WidgetState.selected & WidgetState.error: IconThemeData(color: colors.errorForeground, size: 14),
-        WidgetState.selected & ~WidgetState.disabled: IconThemeData(color: colors.primaryForeground, size: 14),
-        WidgetState.selected & WidgetState.disabled: IconThemeData(
-          color: colors.disable(colors.primaryForeground),
-          size: 14,
+      size: size,
+      iconStyle: FVariants.from(
+        IconThemeData(color: colors.primaryForeground, size: iconSize),
+        variants: {
+          [.disabled]: .delta(color: colors.disable(colors.primaryForeground)),
+          //
+          [.error]: .delta(color: colors.errorForeground),
+          [.error.and(.disabled)]: .delta(color: colors.disable(colors.errorForeground)),
+        },
+      ),
+      icon: icons.check,
+      decoration: FVariants.from(
+        ShapeDecoration(
+          shape: RoundedSuperellipseBorder(
+            side: BorderSide(color: colors.mutedForeground, width: 0.6),
+            borderRadius: style.borderRadius.xs2,
+          ),
+          color: colors.card,
         ),
-      }),
-      decoration: FWidgetStateMap({
-        // Error
-        WidgetState.error & WidgetState.selected: BoxDecoration(borderRadius: style.borderRadius, color: colors.error),
-        WidgetState.error: BoxDecoration(
-          borderRadius: style.borderRadius,
-          border: .all(color: colors.error, width: 0.6),
-          color: colors.background,
-        ),
-
-        // Disabled
-        WidgetState.disabled & WidgetState.selected: BoxDecoration(
-          borderRadius: style.borderRadius,
-          color: colors.disable(colors.primary),
-        ),
-        WidgetState.disabled: BoxDecoration(
-          borderRadius: style.borderRadius,
-          border: .all(color: colors.disable(colors.primary), width: 0.6),
-          color: colors.disable(colors.background),
-        ),
-
-        // Enabled
-        WidgetState.selected: BoxDecoration(borderRadius: style.borderRadius, color: colors.primary),
-        WidgetState.any: BoxDecoration(
-          borderRadius: style.borderRadius,
-          border: .all(color: colors.primary, width: 0.6),
-          color: colors.background,
-        ),
-      }),
-      labelTextStyle: style.formFieldStyle.labelTextStyle,
-      descriptionTextStyle: style.formFieldStyle.descriptionTextStyle,
-      errorTextStyle: style.formFieldStyle.errorTextStyle,
-      labelPadding: label.labelPadding,
-      descriptionPadding: label.descriptionPadding,
-      errorPadding: label.errorPadding,
-      childPadding: label.childPadding,
+        variants: {
+          [.disabled]: .shapeDelta(
+            shape: RoundedSuperellipseBorder(
+              side: BorderSide(color: colors.disable(colors.mutedForeground), width: 0.6),
+              borderRadius: style.borderRadius.xs2,
+            ),
+            color: colors.disable(colors.card),
+          ),
+          //
+          [.selected]: .shapeDelta(
+            shape: RoundedSuperellipseBorder(borderRadius: style.borderRadius.xs2),
+            color: colors.primary,
+          ),
+          [.selected.and(.disabled)]: .shapeDelta(
+            shape: RoundedSuperellipseBorder(borderRadius: style.borderRadius.xs2),
+            color: colors.disable(colors.primary),
+          ),
+          //
+          [.error]: .shapeDelta(
+            shape: RoundedSuperellipseBorder(
+              side: BorderSide(color: colors.error, width: 0.6),
+              borderRadius: style.borderRadius.xs2,
+            ),
+          ),
+          [.error.and(.disabled)]: .shapeDelta(
+            shape: RoundedSuperellipseBorder(
+              side: BorderSide(color: colors.disable(colors.error), width: 0.6),
+              borderRadius: style.borderRadius.xs2,
+            ),
+            color: colors.disable(colors.card),
+          ),
+          [.error.and(.selected)]: .shapeDelta(
+            shape: RoundedSuperellipseBorder(borderRadius: style.borderRadius.xs2),
+            color: colors.error,
+          ),
+          [.error.and(.disabled).and(.selected)]: .shapeDelta(
+            shape: RoundedSuperellipseBorder(borderRadius: style.borderRadius.xs2),
+            color: colors.disable(colors.error),
+          ),
+        },
+      ),
+      leadingLabelStyle: horizontalLeadingStyle,
+      trailingLabelStyle: horizontalTrailingStyle,
     );
   }
 }
 
 /// The motion-related properties for a [FCheckbox].
-class FCheckboxMotion with Diagnosticable, _$FCheckboxMotionFunctions {
+///
+/// All motion is automatically disabled when [FAccessibility.motion] is [FAccessibilityMotion.disabled].
+class const FCheckboxMotion({
   /// The duration of the fade in animation. Defaults to 100ms.
-  @override
-  final Duration fadeInDuration;
+  @override final Duration fadeInDuration = const Duration(milliseconds: 100),
 
   /// The duration of the fade out animation. Defaults to 100ms.
-  @override
-  final Duration fadeOutDuration;
+  @override final Duration fadeOutDuration = const Duration(milliseconds: 100),
 
   /// The curve of the fade in animation. Defaults to [Curves.linear].
-  @override
-  final Curve fadeInCurve;
+  @override final Curve fadeInCurve = Curves.linear,
 
   /// The curve of the fade out animation. Defaults to [Curves.linear].
-  @override
-  final Curve fadeOutCurve;
-
+  @override final Curve fadeOutCurve = Curves.linear,
+}) with Diagnosticable, _$FCheckboxMotionFunctions {
   /// Creates a [FCheckboxMotion].
-  const FCheckboxMotion({
-    this.fadeInDuration = const Duration(milliseconds: 100),
-    this.fadeOutDuration = const Duration(milliseconds: 100),
-    this.fadeInCurve = Curves.linear,
-    this.fadeOutCurve = Curves.linear,
-  });
+  this;
 }

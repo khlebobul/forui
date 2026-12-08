@@ -1,9 +1,8 @@
 part of '../date_field.dart';
 
-// ignore: avoid_implementing_value_types
-class _CalendarDateField extends FDateField implements FDateFieldCalendarProperties {
+class _CalendarDateField extends FDateField {
   final FPopoverControl popoverControl;
-  final DateFormat? format;
+  final String Function(BuildContext context, DateTime value, DateFormat format) format;
   final String? hint;
   final TextAlign textAlign;
   final TextAlignVertical? textAlignVertical;
@@ -12,38 +11,11 @@ class _CalendarDateField extends FDateField implements FDateFieldCalendarPropert
   final MouseCursor mouseCursor;
   final bool canRequestFocus;
   final bool clearable;
-  @override
-  final AlignmentGeometry anchor;
-  @override
-  final AlignmentGeometry fieldAnchor;
-  @override
-  final FPortalSpacing spacing;
-  @override
-  final FPortalOverflow overflow;
-  @override
-  final Offset offset;
-  @override
-  final FPopoverHideRegion hideRegion;
-  @override
-  final Object? groupId;
-  @override
-  final VoidCallback? onTapHide;
-  @override
-  final ValueWidgetBuilder<FCalendarDayData> dayBuilder;
-  @override
-  final DateTime? start;
-  @override
-  final DateTime? end;
-  @override
-  final DateTime? today;
-  @override
-  final FCalendarPickerType initialType;
-  @override
-  final bool autoHide;
+  final FFieldClearIconBuilder<FTextFieldStyle> clearIconBuilder;
 
-  const _CalendarDateField({
+  new({
     this.popoverControl = const .managed(),
-    this.format,
+    this.format = FDateField.defaultFormat,
     this.hint,
     this.textAlign = .start,
     this.textAlignVertical,
@@ -52,21 +24,10 @@ class _CalendarDateField extends FDateField implements FDateFieldCalendarPropert
     this.mouseCursor = .defer,
     this.canRequestFocus = true,
     this.clearable = false,
-    this.anchor = .topLeft,
-    this.fieldAnchor = .bottomLeft,
-    this.spacing = const .spacing(4),
-    this.overflow = .flip,
-    this.offset = .zero,
-    this.hideRegion = .excludeChild,
-    this.groupId,
-    this.onTapHide,
-    this.dayBuilder = FCalendar.defaultDayBuilder,
-    this.start,
-    this.end,
-    this.today,
-    this.initialType = .day,
-    this.autoHide = true,
-    super.control,
+    this.clearIconBuilder = FTextField.defaultClearIconBuilder,
+    super.calendar = const FDateFieldGridCalendarProperties(),
+    super.selectionControl,
+    super.size,
     super.style,
     super.autofocus,
     super.focusNode,
@@ -80,7 +41,9 @@ class _CalendarDateField extends FDateField implements FDateFieldCalendarPropert
     super.onReset,
     super.autovalidateMode,
     super.forceErrorText,
+    super.validator,
     super.errorBuilder,
+    super.formFieldKey,
     super.key,
   }) : super._();
 
@@ -98,10 +61,10 @@ class _CalendarDateField extends FDateField implements FDateFieldCalendarPropert
       ..add(DiagnosticsProperty('textAlignVertical', textAlignVertical))
       ..add(EnumProperty('textDirection', textDirection))
       ..add(FlagProperty('expands', value: expands, ifTrue: 'expands'))
-      ..add(ObjectFlagProperty.has('onTapHide', onTapHide))
       ..add(DiagnosticsProperty('mouseCursor', mouseCursor))
       ..add(FlagProperty('canRequestFocus', value: canRequestFocus, ifTrue: 'canRequestFocus'))
-      ..add(FlagProperty('clearable', value: clearable, ifTrue: 'clearable'));
+      ..add(FlagProperty('clearable', value: clearable, ifTrue: 'clearable'))
+      ..add(ObjectFlagProperty.has('clearIconBuilder', clearIconBuilder));
   }
 }
 
@@ -116,8 +79,8 @@ class _CalendarDatePickerState extends _FDateFieldState<_CalendarDateField> {
   @override
   void initState() {
     super.initState();
+    _textController.addListener(_onTextChange);
     _popoverController = widget.popoverControl.create(_handleOnPopoverChange, this);
-    _controller = widget.control.create(_handleOnChange, this);
   }
 
   @override
@@ -133,31 +96,33 @@ class _CalendarDatePickerState extends _FDateFieldState<_CalendarDateField> {
     _popoverController = widget.popoverControl
         .update(old.popoverControl, _popoverController, _handleOnPopoverChange, this)
         .$1;
-    final (controller, updated) = widget.control.update(old.control, _controller, _handleOnChange, this);
-    if (updated) {
-      _controller = controller;
-      _updateTextController();
-    }
+    _updateTextController();
   }
 
   @override
   void dispose() {
     widget.popoverControl.dispose(_popoverController, _handleOnPopoverChange);
-    widget.control.dispose(_controller, _handleOnChange);
-    _textController.dispose();
+    _textController
+      ..removeListener(_onTextChange)
+      ..dispose();
     super.dispose();
   }
 
-  void _handleOnChange() {
-    _updateTextController();
-    if (widget.control case FDateFieldManagedControl(:final onChange?)) {
-      onChange(_controller.value);
+  void _onTextChange() {
+    if (_textController.text.isEmpty) {
+      _selectionController.value = null;
     }
   }
 
+  @override
+  void _handleOnSelectionChange() {
+    super._handleOnSelectionChange();
+    _updateTextController();
+  }
+
   void _updateTextController() {
-    if (_controller.value case final value?) {
-      _textController.text = widget.format?.format(value) ?? _format?.format(value) ?? '';
+    if (_selectionController.value case final value?) {
+      _textController.text = widget.format(context, value, _format!);
     } else {
       _textController.text = '';
     }
@@ -171,23 +136,25 @@ class _CalendarDatePickerState extends _FDateFieldState<_CalendarDateField> {
 
   @override
   Widget build(BuildContext context) {
-    final style = widget.style?.call(context.theme.dateFieldStyle) ?? context.theme.dateFieldStyle;
+    final style = widget.style(context.theme.dateFieldStyle);
     final localizations = FLocalizations.of(context) ?? FDefaultLocalizations();
     final hint = widget.hint ?? localizations.dateFieldHint;
     final onSaved = widget.onSaved;
 
     return Field<DateTime>(
-      controller: _controller,
+      key: widget.formFieldKey,
+      controller: _selectionController,
       enabled: widget.enabled,
       autovalidateMode: widget.autovalidateMode,
       forceErrorText: widget.forceErrorText,
       onSaved: onSaved,
       onReset: widget.onReset,
-      validator: _controller.validator,
+      validator: widget.validator,
       builder: (state) => FTextField(
         control: .managed(controller: _textController),
         focusNode: _focus,
-        style: style.textFieldStyle,
+        size: widget.size,
+        style: style.fieldStyles.resolve({widget.size, context.platformVariant}),
         textAlign: widget.textAlign,
         textAlignVertical: widget.textAlignVertical,
         textDirection: widget.textDirection,
@@ -199,27 +166,25 @@ class _CalendarDatePickerState extends _FDateFieldState<_CalendarDateField> {
         hint: hint,
         readOnly: true,
         enableInteractiveSelection: false,
-        prefixBuilder: widget.prefixBuilder == null
-            ? null
-            : (context, _, states) => widget.prefixBuilder!(context, style, states),
-        suffixBuilder: widget.suffixBuilder == null
-            ? null
-            : (context, _, states) => widget.suffixBuilder!(context, style, states),
+        prefixBuilder: widget.prefixBuilder,
+        suffixBuilder: widget.suffixBuilder,
         clearable: widget.clearable ? (value) => value.text.isNotEmpty : (_) => false,
+        clearIconBuilder: widget.clearIconBuilder,
         label: widget.label,
         description: widget.description,
         error: state.hasError ? widget.errorBuilder(context, state.errorText ?? '') : null,
         enabled: widget.enabled,
-        builder: (context, _, states, field) => _CalendarPopover(
+        builder: (context, _, variants, field) => _CalendarPopover(
           popoverController: _popoverController,
-          calendarController: _controller.calendar,
+          calendarController: _calendarController!,
+          selectionController: _selectionController,
           style: style,
-          properties: widget,
+          properties: widget._calendar!,
           autofocus: true,
           fieldFocusNode: _focus,
           child: CallbackShortcuts(
             bindings: {const SingleActivator(.enter): _onTap},
-            child: widget.builder(context, style, states, field),
+            child: widget.builder(context, style, variants, field),
           ),
         ),
       ),
@@ -227,32 +192,26 @@ class _CalendarDatePickerState extends _FDateFieldState<_CalendarDateField> {
   }
 
   void _onTap() {
-    const {AnimationStatus.completed, AnimationStatus.reverse}.contains(_popoverController.status)
-        ? _focus.requestFocus()
-        : _focus.unfocus();
+    if (const {AnimationStatus.completed, AnimationStatus.reverse}.contains(_popoverController.status)) {
+      _focus.requestFocus();
+      _syncCalendar();
+    } else {
+      _focus.unfocus();
+    }
     _popoverController.toggle();
   }
 }
 
-class _CalendarPopover extends StatelessWidget {
-  final FPopoverController popoverController;
-  final FCalendarController<DateTime?> calendarController;
-  final FDateFieldStyle style;
-  final FDateFieldCalendarProperties properties;
-  final bool autofocus;
-  final FocusNode? fieldFocusNode;
-  final Widget child;
-
-  const _CalendarPopover({
-    required this.popoverController,
-    required this.calendarController,
-    required this.style,
-    required this.properties,
-    required this.autofocus,
-    required this.fieldFocusNode,
-    required this.child,
-  });
-
+class const _CalendarPopover({
+  required final FCalendarController calendarController,
+  required final FDateSelectionController<DateTime?> selectionController,
+  required final FPopoverController popoverController,
+  required final FDateFieldStyle style,
+  required final FDateFieldCalendarProperties properties,
+  required final bool autofocus,
+  required final FocusNode? fieldFocusNode,
+  required final Widget child,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext _) => FPopover(
     control: .managed(controller: popoverController),
@@ -263,45 +222,112 @@ class _CalendarPopover extends StatelessWidget {
     spacing: properties.spacing,
     overflow: properties.overflow,
     offset: properties.offset,
+    useViewPadding: properties.useViewPadding,
+    useViewInsets: properties.useViewInsets,
+    overlayLocation: properties.overlayLocation,
     hideRegion: properties.hideRegion,
     groupId: properties.groupId,
+    cutout: properties.cutout,
+    cutoutBuilder: properties.cutoutBuilder,
     autofocus: autofocus,
     shortcuts: {const SingleActivator(.escape): _hide},
-    popoverBuilder: (_, _) => TextFieldTapRegion(
-      child: ValueListenableBuilder(
-        valueListenable: calendarController,
-        builder: (_, value, _) => FCalendar(
-          control: .managedDate(controller: calendarController),
-          style: style.calendarStyle,
-          initialMonth: switch (value) {
-            null => null,
-            _ when value.isBefore(properties.start ?? .utc(1900)) => properties.today,
-            _ when value.isAfter(properties.end ?? .utc(2100)) => properties.today,
-            _ => value,
-          },
-          onPress: properties.autoHide ? (_) => _hide() : null,
-          dayBuilder: properties.dayBuilder,
-          start: properties.start,
-          end: properties.end,
-          today: properties.today,
-          initialType: properties.initialType,
-        ),
-      ),
+    popoverBuilder: (context, _) {
+      final selection = FDateSelectionControl.managedSingle(controller: selectionController);
+      return TextFieldTapRegion(
+        child: properties.popoverBuilder(context, calendarController, popoverController, switch (properties) {
+          final FDateFieldGridCalendarProperties properties => FCalendar.grid(
+            control: FGridCalendarControl(controller: calendarController as FGridCalendarController),
+            selectionControl: selection,
+            style: style.calendarStyle,
+            fixedWeeks: properties.fixedWeeks,
+            dayBuilder: properties.dayBuilder,
+            monthBuilder: properties.monthBuilder,
+            yearBuilder: properties.yearBuilder,
+            dayScrollPhysics: properties.dayScrollPhysics,
+            dayScrollCacheExtent: properties.dayScrollCacheExtent,
+            dayScrollBehavior: properties.dayScrollBehavior,
+            monthScrollPhysics: properties.monthScrollPhysics,
+            monthScrollCacheExtent: properties.monthScrollCacheExtent,
+            monthScrollBehavior: properties.monthScrollBehavior,
+            yearScrollPhysics: properties.yearScrollPhysics,
+            yearScrollCacheExtent: properties.yearScrollCacheExtent,
+            yearScrollBehavior: properties.yearScrollBehavior,
+            headerBuilder: properties.headerBuilder,
+            footerBuilder: properties.footerBuilder,
+            onDayPress: _onDayPress(properties.onDayPress),
+            onDayLongPress: properties.onDayLongPress,
+          ),
+          final FDateFieldGridSplitCalendarProperties properties => FCalendar.splitGrid(
+            control: FGridSplitCalendarControl(controller: calendarController as FGridSplitCalendarController),
+            selectionControl: selection,
+            style: style.calendarStyle,
+            fixedWeeks: properties.fixedWeeks,
+            dayBuilder: properties.dayBuilder,
+            monthBuilder: properties.monthBuilder,
+            yearBuilder: properties.yearBuilder,
+            dayScrollPhysics: properties.dayScrollPhysics,
+            dayScrollCacheExtent: properties.dayScrollCacheExtent,
+            dayScrollBehavior: properties.dayScrollBehavior,
+            yearScrollPhysics: properties.yearScrollPhysics,
+            yearScrollCacheExtent: properties.yearScrollCacheExtent,
+            yearScrollBehavior: properties.yearScrollBehavior,
+            headerBuilder: properties.headerBuilder,
+            footerBuilder: properties.footerBuilder,
+            onDayPress: _onDayPress(properties.onDayPress),
+            onDayLongPress: properties.onDayLongPress,
+          ),
+          final FDateFieldWheelCalendarProperties properties => FCalendar.wheel(
+            control: FWheelCalendarControl(controller: calendarController as FWheelCalendarController),
+            selectionControl: selection,
+            style: style.calendarStyle,
+            fixedWeeks: properties.fixedWeeks,
+            dayBuilder: properties.dayBuilder,
+            loop: properties.loop,
+            monthFlex: properties.monthFlex,
+            yearFlex: properties.yearFlex,
+            dayScrollPhysics: properties.dayScrollPhysics,
+            dayScrollCacheExtent: properties.dayScrollCacheExtent,
+            dayScrollBehavior: properties.dayScrollBehavior,
+            headerBuilder: properties.headerBuilder,
+            footerBuilder: properties.footerBuilder,
+            onDayPress: _onDayPress(properties.onDayPress),
+            onDayLongPress: properties.onDayLongPress,
+          ),
+        }),
+      );
+    },
+    child: ListenableBuilder(
+      listenable: popoverController,
+      child: child,
+      builder: (_, child) => Semantics(expanded: popoverController.status.isForwardOrCompleted, child: child),
     ),
-    child: child,
   );
 
-  void _hide() {
+  FutureOr<void> Function(DateTime)? _onDayPress(FutureOr<void> Function(DateTime)? onDayPress) {
+    if (!properties.autoHide && onDayPress == null) {
+      return null;
+    }
+
+    return (date) async {
+      await onDayPress?.call(date);
+      if (properties.autoHide) {
+        await _hide();
+      }
+    };
+  }
+
+  Future<void> _hide() async {
     fieldFocusNode?.requestFocus();
-    popoverController.hide();
+    await popoverController.hide();
   }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(DiagnosticsProperty('popoverController', popoverController))
       ..add(DiagnosticsProperty('calendarController', calendarController))
+      ..add(DiagnosticsProperty('selectionController', selectionController))
+      ..add(DiagnosticsProperty('popoverController', popoverController))
       ..add(DiagnosticsProperty('style', style))
       ..add(DiagnosticsProperty('properties', this.properties))
       ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))

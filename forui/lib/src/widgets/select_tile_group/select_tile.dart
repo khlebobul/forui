@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+
+import 'package:material_ui/material_ui.dart';
 
 import 'package:forui/forui.dart';
 import 'package:forui/src/foundation/debug.dart';
@@ -7,11 +8,21 @@ import 'package:forui/src/foundation/debug.dart';
 /// A tile that represents a selection in a [FSelectTileGroup]. It should only be used in a [FSelectTileGroup].
 ///
 /// See:
-/// * https://forui.dev/docs/tile/select-tile-group for working examples.
+/// * https://forui.dev/docs/widgets/tile/select-tile-group for working examples.
 /// * [FSelectTileGroup] for grouping tiles together.
 /// * [FTileStyle] for customizing a select tile's appearance.
 class FSelectTile<T> extends StatelessWidget with FTileMixin {
   /// The style.
+  ///
+  /// To modify the current style:
+  /// ```dart
+  /// style: .delta(...)
+  /// ```
+  ///
+  /// To replace the style:
+  /// ```dart
+  /// style: FItemStyle(...)
+  /// ```
   ///
   /// ## CLI
   /// To generate and customize this style:
@@ -19,9 +30,9 @@ class FSelectTile<T> extends StatelessWidget with FTileMixin {
   /// ```shell
   /// dart run forui style create tile
   /// ```
-  final FItemStyle Function(FItemStyle)? style;
+  final FItemStyleDelta style;
 
-  /// The checked icon. Defaults to `FIcon(FIcons.check)`.
+  /// The checked icon. Defaults to [FIcons.check].
   final Widget? checkedIcon;
 
   /// The unchecked icon.
@@ -57,8 +68,8 @@ class FSelectTile<T> extends StatelessWidget with FTileMixin {
   /// {@macro forui.foundation.FTappable.onHoverChange}
   final ValueChanged<bool>? onHoverChange;
 
-  /// {@macro forui.foundation.FTappable.onStateChange}
-  final ValueChanged<FWidgetStatesDelta>? onStatesChange;
+  /// {@macro forui.foundation.FTappable.onVariantChange}
+  final FTappableVariantChangeCallback? onVariantChange;
 
   /// The shortcuts. Defaults to calling [ActivateIntent].
   final Map<ShortcutActivator, Intent>? shortcuts;
@@ -73,12 +84,12 @@ class FSelectTile<T> extends StatelessWidget with FTileMixin {
   /// {@template forui.widgets.FSelectTile.new}
   /// Creates a [FSelectTile] with a prefix check icon.
   /// {@endtemplate}
-  const FSelectTile({
+  const new({
     required this.title,
     required this.value,
-    this.style,
-    this.checkedIcon = const Icon(FIcons.check),
-    this.uncheckedIcon = const Icon(FIcons.check, color: Colors.transparent),
+    this.style = const .context(),
+    this.checkedIcon,
+    this.uncheckedIcon,
     this.subtitle,
     this.details,
     this.semanticsLabel,
@@ -87,7 +98,7 @@ class FSelectTile<T> extends StatelessWidget with FTileMixin {
     this.focusNode,
     this.onFocusChange,
     this.onHoverChange,
-    this.onStatesChange,
+    this.onVariantChange,
     this.shortcuts,
     this.actions,
     Widget? suffix,
@@ -99,12 +110,12 @@ class FSelectTile<T> extends StatelessWidget with FTileMixin {
   ///
   /// This is identical to [FSelectTile.new]. It provides consistency with other [FTileMixin]
   /// members when using dot-shorthands.
-  const factory FSelectTile.tile({
+  const factory tile({
     required Widget title,
     required T value,
-    FItemStyle Function(FItemStyle)? style,
-    Widget checkedIcon,
-    Widget uncheckedIcon,
+    FItemStyleDelta style,
+    Widget? checkedIcon,
+    Widget? uncheckedIcon,
     Widget? subtitle,
     Widget? details,
     String? semanticsLabel,
@@ -113,7 +124,7 @@ class FSelectTile<T> extends StatelessWidget with FTileMixin {
     FocusNode? focusNode,
     ValueChanged<bool>? onFocusChange,
     ValueChanged<bool>? onHoverChange,
-    ValueChanged<FWidgetStatesDelta>? onStatesChange,
+    FTappableVariantChangeCallback? onVariantChange,
     Map<ShortcutActivator, Intent>? shortcuts,
     Map<Type, Action<Intent>>? actions,
     Widget? suffix,
@@ -123,12 +134,12 @@ class FSelectTile<T> extends StatelessWidget with FTileMixin {
   /// {@template forui.widgets.FSelectTile.suffix}
   /// Creates a [FSelectTile] with a suffix check icon.
   /// {@endtemplate}
-  const FSelectTile.suffix({
+  const new suffix({
     required this.title,
     required this.value,
-    this.style,
-    this.checkedIcon = const Icon(FIcons.check),
-    this.uncheckedIcon = const Icon(FIcons.check, color: Colors.transparent),
+    this.style = const .context(),
+    this.checkedIcon,
+    this.uncheckedIcon,
     this.subtitle,
     this.details,
     this.semanticsLabel,
@@ -137,7 +148,7 @@ class FSelectTile<T> extends StatelessWidget with FTileMixin {
     this.focusNode,
     this.onFocusChange,
     this.onHoverChange,
-    this.onStatesChange,
+    this.onVariantChange,
     this.shortcuts,
     this.actions,
     Widget? prefix,
@@ -148,20 +159,29 @@ class FSelectTile<T> extends StatelessWidget with FTileMixin {
   @override
   Widget build(BuildContext context) {
     final FSelectTileData(:controller, :selected) = .of<T>(context);
+    final icons = context.theme.icons;
+    final checked = checkedIcon ?? icons.check(context);
+    final unchecked =
+        uncheckedIcon ??
+        IconTheme.merge(
+          data: const IconThemeData(color: Colors.transparent),
+          child: icons.check(context),
+        );
+
     return FTile(
       style: style,
       prefix: switch ((_suffix, selected)) {
         (true, _) => _icon,
-        (false, true) => checkedIcon,
-        (false, false) => uncheckedIcon,
+        (false, true) => checked,
+        (false, false) => unchecked,
       },
       title: title,
       subtitle: subtitle,
       details: details,
       suffix: switch ((_suffix, selected)) {
         (false, _) => _icon,
-        (true, true) => checkedIcon,
-        (true, false) => uncheckedIcon,
+        (true, true) => checked,
+        (true, false) => unchecked,
       },
       semanticsLabel: semanticsLabel,
       enabled: enabled,
@@ -171,7 +191,7 @@ class FSelectTile<T> extends StatelessWidget with FTileMixin {
       focusNode: focusNode,
       onFocusChange: onFocusChange,
       onHoverChange: onHoverChange,
-      onStateChange: onStatesChange,
+      onVariantChange: onVariantChange,
       shortcuts: shortcuts,
       actions: actions,
     );
@@ -183,12 +203,13 @@ class FSelectTile<T> extends StatelessWidget with FTileMixin {
     properties
       ..add(DiagnosticsProperty('style', style))
       ..add(StringProperty('semanticsLabel', semanticsLabel))
+      ..add(DiagnosticsProperty('value', value))
       ..add(FlagProperty('enabled', value: enabled, ifTrue: 'enabled'))
       ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
       ..add(DiagnosticsProperty('focusNode', focusNode))
       ..add(ObjectFlagProperty.has('onFocusChange', onFocusChange))
       ..add(ObjectFlagProperty.has('onHoverChange', onHoverChange))
-      ..add(ObjectFlagProperty.has('onStatesChange', onStatesChange))
+      ..add(ObjectFlagProperty.has('onVariantChange', onVariantChange))
       ..add(DiagnosticsProperty('shortcuts', shortcuts))
       ..add(DiagnosticsProperty('actions', actions));
   }
@@ -204,10 +225,10 @@ class FSelectTileData<T> extends InheritedWidget with FTileMixin {
   final FMultiValueNotifier<T> controller;
   final bool selected;
 
-  const FSelectTileData({required this.controller, required this.selected, required super.child, super.key});
+  const new({required this.controller, required this.selected, required super.child, super.key});
 
   @override
-  bool updateShouldNotify(FSelectTileData old) => controller != old.controller || selected != old.selected;
+  bool updateShouldNotify(FSelectTileData<T> old) => controller != old.controller || selected != old.selected;
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {

@@ -1,8 +1,7 @@
-import 'package:flutter/material.dart';
-
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:forui_hooks/forui_hooks.dart';
 
@@ -12,6 +11,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        builder: (_, child) => FTheme(data: FTheme.neutral.light.touch, child: child!),
         home: HookBuilder(
           builder: (context) {
             controller = useFResizableController();
@@ -20,14 +20,14 @@ void main() {
                 axis: .vertical,
                 control: .managed(controller: controller),
                 children: [
-                  FResizableRegion(
-                    initialExtent: 100,
+                  .fixed(
+                    extent: 100,
                     minExtent: 50,
                     builder: (context, snapshot, child) => const Align(child: Text('A')),
                     child: Container(),
                   ),
-                  FResizableRegion(
-                    initialExtent: 100,
+                  .fixed(
+                    extent: 100,
                     minExtent: 50,
                     builder: (context, snapshot, child) => const Align(child: Text('B')),
                     child: Container(),
@@ -49,6 +49,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        builder: (_, child) => FTheme(data: FTheme.neutral.light.touch, child: child!),
         home: HookBuilder(
           builder: (context) {
             controller = useFCascadeResizableController();
@@ -57,14 +58,14 @@ void main() {
                 axis: .vertical,
                 control: .managed(controller: controller),
                 children: [
-                  FResizableRegion(
-                    initialExtent: 100,
+                  .fixed(
+                    extent: 100,
                     minExtent: 50,
                     builder: (context, snapshot, child) => const Align(child: Text('A')),
                     child: Container(),
                   ),
-                  FResizableRegion(
-                    initialExtent: 100,
+                  .fixed(
+                    extent: 100,
                     minExtent: 50,
                     builder: (context, snapshot, child) => const Align(child: Text('B')),
                     child: Container(),

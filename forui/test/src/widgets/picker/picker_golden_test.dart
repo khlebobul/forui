@@ -1,9 +1,15 @@
+@Tags(['golden'])
+library;
+
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:forui/forui.dart';
+
 import '../../test_scaffold.dart';
 
 const months = [
@@ -153,6 +159,9 @@ void main() {
     });
 
     testWidgets('${theme.name} focused', (tester) async {
+      FocusManager.instance.highlightStrategy = .alwaysTraditional;
+      addTearDown(() => FocusManager.instance.highlightStrategy = .automatic);
+
       await tester.pumpWidget(
         TestScaffold(
           theme: theme.data,
@@ -170,6 +179,23 @@ void main() {
       await expectLater(find.byType(TestScaffold), matchesGoldenFile('picker/${theme.name}/focused.png'));
     });
   }
+
+  testWidgets('desktop default', (tester) async {
+    await tester.pumpWidget(
+      TestScaffold(
+        theme: FTheme.neutral.light.desktop,
+        child: FPicker(
+          control: const .managed(initial: [1, 5]),
+          children: [
+            const FPickerWheel(flex: 3, loop: true, children: months),
+            FPickerWheel.builder(builder: (context, index) => Text('Item $index')),
+          ],
+        ),
+      ),
+    );
+
+    await expectLater(find.byType(TestScaffold), matchesGoldenFile('picker/desktop-default.png'));
+  });
 
   testWidgets('touch dragged', (tester) async {
     const key = ValueKey('1st');
@@ -244,5 +270,35 @@ void main() {
     await expectLater(find.byType(TestScaffold), matchesGoldenFile('picker/arrow-key.png'));
 
     debugDefaultTargetPlatformOverride = null;
+  });
+
+  group('accessibility', () {
+    for (final (name, features) in [
+      ('full', const FakeAccessibilityFeatures()),
+      ('reduced', const FakeAccessibilityFeatures(reduceMotion: true)),
+      ('disabled', const FakeAccessibilityFeatures(disableAnimations: true)),
+    ]) {
+      testWidgets('$name motion', (tester) async {
+        tester.platformDispatcher.accessibilityFeaturesTestValue = features;
+        addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+
+        final wheel = FPickerController(indexes: [1]);
+        addTearDown(wheel.dispose);
+        final sheet = autoDispose(AnimationSheetBuilder(frameSize: const Size(300, 300)));
+
+        Widget build() => TestScaffold.app(
+          child: FPicker(
+            control: .managed(controller: wheel),
+            children: const [FPickerWheel(flex: 3, children: months)],
+          ),
+        );
+
+        await tester.pumpWidget(sheet.record(build(), recording: false));
+        unawaited(wheel.animateTo([8]));
+        await tester.pumpFrames(sheet.record(build()), const Duration(milliseconds: 300));
+
+        await expectLater(sheet.collate(5), matchesGoldenFile('picker/motion-$name.png'));
+      });
+    }
   });
 }

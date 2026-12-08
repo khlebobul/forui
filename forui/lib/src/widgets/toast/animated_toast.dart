@@ -11,66 +11,53 @@ import 'package:forui/src/widgets/toast/animated_toaster_parent_data.dart';
 import 'package:forui/src/widgets/toast/toaster_stack.dart';
 
 @internal
-class AnimatedToast extends StatefulWidget {
+class const AnimatedToast({
   /// The style.
-  final FToastStyle style;
+  required final FToastStyle style,
 
   /// A unit vector indicating how a toast's protrusion should be aligned to the toast in front of it.
   ///
   /// For example, `Offset(0, -1)` indicates that the top-center of this toast's protrusion should be aligned to the
   /// top-center of the toast in front of it.
-  final Offset alignTransform;
+  required final Offset alignTransform,
 
   /// The toast's index starting from the back.
-  final int index;
+  required final int index,
 
   /// The total number of toasts.
-  final int length;
+  required final int length,
 
   /// The directions which to swipe to dismiss the toast.
-  final List<AxisDirection> swipeToDismiss;
+  required final List<AxisDirection> swipeToDismiss,
+
+  /// The threshold for determining whether the toast should be dismissed when swiped.
+  required final double dismissThreshold,
 
   /// The toast's show duration.
-  final Duration? duration;
+  required final Duration? duration,
 
   /// The expansion animation, between `[0, 1]`.
-  final double expand;
+  required final double expand,
 
   /// True if the toast is visible.
-  final bool visible;
+  required final bool visible,
 
   /// True if the toast should be auto dismissed.
-  final bool autoDismiss;
+  required final bool autoDismiss,
 
   /// A value that indicates whether a toast is current being swiping.
-  final ValueNotifier<Swipe> swiping;
+  required final ValueNotifier<Swipe> swiping,
 
   /// A value that indicates whether the toast is dismissing.
-  final ValueListenable<bool> dismissing;
+  required final ValueListenable<bool> dismissing,
 
   /// A callback that is called when the toast is closed.
-  final VoidCallback onDismiss;
+  required final VoidCallback onDismiss,
 
   /// The content.
-  final Widget child;
-
-  const AnimatedToast({
-    required this.style,
-    required this.alignTransform,
-    required this.index,
-    required this.length,
-    required this.swipeToDismiss,
-    required this.duration,
-    required this.expand,
-    required this.visible,
-    required this.autoDismiss,
-    required this.swiping,
-    required this.dismissing,
-    required this.onDismiss,
-    required this.child,
-    super.key,
-  });
-
+  required final Widget child,
+  super.key,
+}) extends StatefulWidget {
   @override
   State<AnimatedToast> createState() => _AnimatedToastState();
 
@@ -83,6 +70,7 @@ class AnimatedToast extends StatefulWidget {
       ..add(IntProperty('index', index))
       ..add(IntProperty('length', length))
       ..add(IterableProperty('swipeToDismiss', swipeToDismiss))
+      ..add(PercentProperty('dismissThreshold', dismissThreshold))
       ..add(DiagnosticsProperty('duration', duration))
       ..add(PercentProperty('expand', expand))
       ..add(FlagProperty('visible', value: visible, ifTrue: 'visible'))
@@ -98,6 +86,8 @@ class _AnimatedToastState extends State<AnimatedToast> with TickerProviderStateM
   static const List<AxisDirection> _vertical = [.up, .down];
 
   Timer? _timer;
+  bool _accessibleNavigation = false;
+  FAccessibilityMotion _motion = .all;
   late final AnimationController _entranceDismissController;
   late final AnimationController _transitionController;
   late final AnimationController _visibleController;
@@ -126,7 +116,7 @@ class _AnimatedToastState extends State<AnimatedToast> with TickerProviderStateM
     super.initState();
     widget.dismissing.addListener(_startDismissing);
     if (widget.dismissing.value) {
-      _entranceDismissController.value = 1;
+      _startDismissing();
     }
 
     if (widget.duration case final duration?) {
@@ -176,6 +166,13 @@ class _AnimatedToastState extends State<AnimatedToast> with TickerProviderStateM
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _accessibleNavigation = context.accessibility.accessibleNavigation;
+    _motion = context.accessibility.motion;
+  }
+
+  @override
   void didUpdateWidget(AnimatedToast old) {
     super.didUpdateWidget(old);
     if (widget.dismissing != old.dismissing) {
@@ -191,11 +188,13 @@ class _AnimatedToastState extends State<AnimatedToast> with TickerProviderStateM
         ..duration = widget.style.motion.reentranceDuration
         ..reverseDuration = widget.style.motion.exitDuration;
 
+      _curvedEntranceDismiss.dispose();
       _curvedEntranceDismiss = CurvedAnimation(
         parent: _entranceDismissController,
         curve: widget.style.motion.entranceCurve,
         reverseCurve: widget.style.motion.dismissCurve,
       );
+      _transition.dispose();
       _transition = CurvedAnimation(
         parent: _transitionController,
         curve: widget.style.motion.reentranceCurve,
@@ -228,7 +227,7 @@ class _AnimatedToastState extends State<AnimatedToast> with TickerProviderStateM
   }
 
   void _completeSwipe(AnimationStatus status) {
-    if (status == AnimationStatus.completed) {
+    if (status == .completed) {
       // Reset the swipe fraction to zero if the swipe was not completed.
       if (_swipeFractionEnd == .zero) {
         setState(() {
@@ -238,12 +237,26 @@ class _AnimatedToastState extends State<AnimatedToast> with TickerProviderStateM
         });
       } else {
         // If the swipe was completed, we need to dismiss the toast.
+        widget.dismissing.removeListener(_startDismissing);
         widget.onDismiss();
       }
     }
   }
 
-  void _startDismissing() => _entranceDismissController.reverse();
+  void _startDismissing() {
+    scheduleMicrotask(() {
+      if (!mounted) {
+        return;
+      }
+
+      if (_accessibleNavigation) {
+        // Skip animation if accessibility navigation is enabled.
+        _entranceDismissController.value = 0;
+      } else {
+        _entranceDismissController.reverse();
+      }
+    });
+  }
 
   void _resumeDismissing([Duration stagger = .zero]) {
     if (widget.duration case final duration?) {
@@ -253,7 +266,8 @@ class _AnimatedToastState extends State<AnimatedToast> with TickerProviderStateM
   }
 
   void _dismiss(AnimationStatus status) {
-    if (status == AnimationStatus.dismissed) {
+    if (status == .dismissed) {
+      widget.dismissing.removeListener(_startDismissing);
       widget.onDismiss();
     }
   }
@@ -275,19 +289,20 @@ class _AnimatedToastState extends State<AnimatedToast> with TickerProviderStateM
 
   @override
   Widget build(BuildContext context) {
-    // Slide in & out during entrance & exit.
-    var translation = -widget.alignTransform * (1.0 - _curvedEntranceDismiss.value);
+    final reduceMotion = _accessibleNavigation || _motion != .all;
+
+    var translation = reduceMotion ? Offset.zero : -widget.alignTransform * (1.0 - _curvedEntranceDismiss.value);
     // Slide out during swiping to dismiss.
     translation += .lerp(_swipeFraction, _swipeFractionEnd, _swipeCompletion.value)!;
 
-    // Gradually increase & decrease opacity during entrance & exit.
-    var opacity = _entranceDismiss.value * _visible.value;
+    // The entrance fade looks jarring once the slide is dropped, so snap it under reduced too, not just disabled.
+    var opacity = reduceMotion ? (widget.visible ? 1.0 : 0.0) : _entranceDismiss.value * _visible.value;
     // Gradually decrease opacity during swiping to dismiss.
     opacity *= 1 - _swipeFraction.distance.abs();
 
     return AnimatedToastData(
       index: widget.index,
-      transition: _transition.value,
+      transition: reduceMotion ? 1.0 : _transition.value,
       visible: widget.visible,
       signal: _signal,
       child: IgnorePointer(
@@ -309,23 +324,20 @@ class _AnimatedToastState extends State<AnimatedToast> with TickerProviderStateM
                 }
               },
               onHorizontalDragUpdate: (details) {
-                if (widget.swipeToDismiss.contains(AxisDirection.left)) {
+                if (!disjoint(widget.swipeToDismiss, _horizontal)) {
                   setState(() {
                     final offset = _swipeFraction + Offset(details.primaryDelta! / context.size!.width, 0);
-                    _swipeFraction = Offset(offset.dx.clamp(-1.1, 0.05), offset.dy);
-                  });
-                } else if (widget.swipeToDismiss.contains(AxisDirection.right)) {
-                  setState(() {
-                    final offset = _swipeFraction + Offset(details.primaryDelta! / context.size!.width, 0);
-                    _swipeFraction = Offset(offset.dx.clamp(-0.05, 1.1), offset.dy);
+                    final min = widget.swipeToDismiss.contains(AxisDirection.left) ? -1.1 : -0.05;
+                    final max = widget.swipeToDismiss.contains(AxisDirection.right) ? 1.1 : 0.05;
+                    _swipeFraction = Offset(offset.dx.clamp(min, max), offset.dy);
                   });
                 }
               },
               onHorizontalDragEnd: (_) {
                 if (!disjoint(widget.swipeToDismiss, _horizontal)) {
                   _swipeFractionEnd = switch (_swipeFraction.dx) {
-                    < -0.5 => const Offset(-1, 0),
-                    > 0.5 => const Offset(1, 0),
+                    < 0 when _swipeFraction.dx < -widget.dismissThreshold => const Offset(-1, 0),
+                    > 0 when _swipeFraction.dx > widget.dismissThreshold => const Offset(1, 0),
                     _ => Offset.zero,
                   };
                   _swipeCompletionController.forward();
@@ -339,23 +351,20 @@ class _AnimatedToastState extends State<AnimatedToast> with TickerProviderStateM
                 }
               },
               onVerticalDragUpdate: (details) {
-                if (widget.swipeToDismiss.contains(AxisDirection.up)) {
+                if (!disjoint(widget.swipeToDismiss, _vertical)) {
                   setState(() {
                     final offset = _swipeFraction + Offset(0, details.primaryDelta! / context.size!.height);
-                    _swipeFraction = Offset(offset.dx, offset.dy.clamp(-1.1, 0.05));
-                  });
-                } else if (widget.swipeToDismiss.contains(AxisDirection.down)) {
-                  setState(() {
-                    final offset = _swipeFraction + Offset(0, details.primaryDelta! / context.size!.height);
-                    _swipeFraction = Offset(offset.dx, offset.dy.clamp(-0.05, 1.1));
+                    final min = widget.swipeToDismiss.contains(AxisDirection.up) ? -1.1 : -0.05;
+                    final max = widget.swipeToDismiss.contains(AxisDirection.down) ? 1.1 : 0.05;
+                    _swipeFraction = Offset(offset.dx, offset.dy.clamp(min, max));
                   });
                 }
               },
               onVerticalDragEnd: (_) {
                 if (!disjoint(widget.swipeToDismiss, _vertical)) {
                   _swipeFractionEnd = switch (_swipeFraction.dy) {
-                    < -0.5 => const Offset(0, -1),
-                    > 0.5 => const Offset(0, 1),
+                    < 0 when _swipeFraction.dy < -widget.dismissThreshold => const Offset(0, -1),
+                    > 0 when _swipeFraction.dy > widget.dismissThreshold => const Offset(0, 1),
                     _ => Offset.zero,
                   };
                   _swipeCompletionController.forward();
@@ -364,7 +373,15 @@ class _AnimatedToastState extends State<AnimatedToast> with TickerProviderStateM
               },
               child: FractionalTranslation(
                 translation: translation,
-                child: Opacity(opacity: opacity.clamp(0, 1), child: widget.child),
+                child: Opacity(
+                  opacity: opacity.clamp(0, 1),
+                  child: Semantics(
+                    container: true,
+                    liveRegion: widget.visible,
+                    onDismiss: widget.visible ? _startDismissing : null,
+                    child: widget.child,
+                  ),
+                ),
               ),
             ),
           ),

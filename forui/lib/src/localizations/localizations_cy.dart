@@ -13,54 +13,6 @@ class FLocalizationsCy extends FLocalizations {
   FLocalizationsCy([String locale = 'cy']) : super(locale);
 
   @override
-  String fullDate(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMMd(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String year(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.y(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String yearMonth(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMM(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String abbreviatedMonth(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.MMM(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String day(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.d(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String shortDate(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.yMd(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
   String get barrierLabel => 'Scrim';
 
   @override
@@ -70,6 +22,60 @@ class FLocalizationsCy extends FLocalizations {
 
   @override
   String get autocompleteNoResults => 'Dim cydweddiadau wedi\'u canfod.';
+
+  @override
+  String autocompleteResults(int count) {
+    return '$count canlyniad ar gael';
+  }
+
+  @override
+  String autocompleteSuggestion(String suggestion) {
+    return 'Awgrym: $suggestion';
+  }
+
+  @override
+  String bottomNavigationBarTabSemanticsLabel(int tabIndex, int tabCount) {
+    return 'Tab $tabIndex o $tabCount';
+  }
+
+  @override
+  String get breadcrumbCollapsedSemanticsLabel => 'Rhagor';
+
+  @override
+  String get calendarNextMonthSemanticsLabel => 'Mis nesaf';
+
+  @override
+  String get calendarNextYearSemanticsLabel => 'Blwyddyn nesaf';
+
+  @override
+  String get calendarNextYearsSemanticsLabel => 'Blynyddoedd nesaf';
+
+  @override
+  String get calendarPreviousMonthSemanticsLabel => 'Mis blaenorol';
+
+  @override
+  String get calendarPreviousYearSemanticsLabel => 'Blwyddyn flaenorol';
+
+  @override
+  String get calendarPreviousYearsSemanticsLabel => 'Blynyddoedd blaenorol';
+
+  @override
+  String get calendarShowDaysSemanticsHint => 'Dangos dyddiau';
+
+  @override
+  String get calendarShowMonthPickerSemanticsHint => 'Dangos dewisydd mis';
+
+  @override
+  String get calendarShowMonthYearPickerSemanticsHint => 'Dangos dewisydd mis a blwyddyn';
+
+  @override
+  String get calendarShowYearPickerSemanticsHint => 'Dangos dewisydd blwyddyn';
+
+  @override
+  String get calendarTodaySemanticsLabel => 'Heddiw';
+
+  @override
+  String get contextMenuSemanticsLabel => 'Dewislen cyd-destun';
 
   @override
   String get dateFieldHint => 'Dewiswch ddyddiad';
@@ -84,7 +90,21 @@ class FLocalizationsCy extends FLocalizations {
   String get shortDateSuffix => '';
 
   @override
+  String get dateTimePickerToday => 'Heddiw';
+
+  @override
   String get dialogSemanticsLabel => 'Deialog';
+
+  @override
+  String get headerBackSemanticsLabel => 'Yn ôl';
+
+  @override
+  String get headerCloseSemanticsLabel => 'Cau';
+
+  @override
+  String paginationPageSemanticsLabel(int page) {
+    return 'Tudalen $page';
+  }
 
   @override
   String get paginationPreviousSemanticsLabel => 'Blaenorol';
@@ -102,6 +122,9 @@ class FLocalizationsCy extends FLocalizations {
   String get multiSelectHint => 'Dewis eitemau';
 
   @override
+  String get multiSelectTagSemanticsLabel => 'Tynnu';
+
+  @override
   String get selectHint => 'Dewiswch eitem';
 
   @override
@@ -111,6 +134,11 @@ class FLocalizationsCy extends FLocalizations {
   String get selectNoResults => 'Dim canlyniadau cyfatebol.';
 
   @override
+  String selectResults(int count) {
+    return '$count canlyniad ar gael';
+  }
+
+  @override
   String get selectScrollUpSemanticsLabel => 'Sgrolio i fyny';
 
   @override
@@ -118,6 +146,25 @@ class FLocalizationsCy extends FLocalizations {
 
   @override
   String get sheetSemanticsLabel => 'Taflen';
+
+  @override
+  String get sliderSwitchThumbsSemanticsHint => 'Tapiwch ddwywaith i newid rhwng y dolenni';
+
+  @override
+  String get sliderSelectMinThumbSemanticsLabel => 'Dewiswch y ddolen isafswm';
+
+  @override
+  String get sliderSelectMaxThumbSemanticsLabel => 'Dewiswch y ddolen uchafswm';
+
+  @override
+  String sliderMinSemanticsValue(String value) {
+    return 'Isafswm, $value';
+  }
+
+  @override
+  String sliderMaxSemanticsValue(String value) {
+    return 'Uchafswm, $value';
+  }
 
   @override
   String get textFieldEmailLabel => 'E-bost';
@@ -148,4 +195,10 @@ class FLocalizationsCy extends FLocalizations {
 
   @override
   String get timeFieldInvalidDateError => 'Amser annilys.';
+
+  @override
+  String get timePickerHourSemanticsLabel => 'Awr';
+
+  @override
+  String get timePickerMinuteSemanticsLabel => 'Munud';
 }

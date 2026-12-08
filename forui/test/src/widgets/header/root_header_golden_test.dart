@@ -1,8 +1,12 @@
+@Tags(['golden'])
+library;
+
 import 'package:flutter/widgets.dart';
 
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:forui/forui.dart';
+
 import '../../test_scaffold.dart';
 
 const title =
@@ -14,11 +18,11 @@ void main() {
     await tester.pumpWidget(
       TestScaffold.blue(
         child: FHeader(
-          style: TestScaffold.blueScreen.headerStyles.rootStyle,
+          style: TestScaffold.blueScreen.headerStyles.resolve({}),
           title: const Text('Title'),
           suffixes: [
             FHeaderAction.back(onPress: () {}),
-            const FHeaderAction(icon: Icon(FIcons.alarmClock), onPress: null),
+            const FHeaderAction(icon: Icon(FLucideIcons.alarmClock), onPress: null),
           ],
         ),
       ),
@@ -35,8 +39,8 @@ void main() {
           child: FHeader(
             title: const Text(title),
             suffixes: [
-              const FHeaderAction(icon: Icon(FIcons.alarmClock), onPress: null),
-              FHeaderAction(icon: const Icon(FIcons.plus), onPress: () {}),
+              const FHeaderAction(icon: Icon(FLucideIcons.alarmClock), onPress: null),
+              FHeaderAction(icon: const Icon(FLucideIcons.plus), onPress: () {}),
             ],
           ),
         ),
@@ -56,13 +60,13 @@ void main() {
                 children: [
                   const Text('Lorem ipsum dolor sit amet, consectetur adipiscing elit.'),
                   FHeader(
-                    style: theme.data.headerStyles.rootStyle.copyWith(
+                    style: .delta(
                       backgroundFilter: .blur(sigmaX: 5, sigmaY: 5),
-                      decoration: BoxDecoration(color: theme.data.colors.background.withValues(alpha: 0.5)),
+                      decoration: .value(BoxDecoration(color: theme.data.colors.background.withValues(alpha: 0.5))),
                     ),
                     title: const Text('Title'),
                     suffixes: [
-                      FHeaderAction(icon: const Icon(FIcons.plus), onPress: () {}),
+                      FHeaderAction(icon: const Icon(FLucideIcons.plus), onPress: () {}),
                       FHeaderAction.x(onPress: () {}),
                     ],
                   ),
@@ -87,8 +91,8 @@ void main() {
                 DecoratedBox(
                   decoration: BoxDecoration(border: .all(color: context.theme.colors.primary)),
                   child: FHeader(
-                    title: Text('Title', style: context.theme.typography.xl3),
-                    suffixes: [FHeaderAction(icon: const Icon(FIcons.plus), onPress: () {})],
+                    title: Text('Title', style: context.theme.typography.display.xl3),
+                    suffixes: [FHeaderAction(icon: const Icon(FLucideIcons.plus), onPress: () {})],
                   ),
                 ),
               ],
@@ -111,8 +115,8 @@ void main() {
                 DecoratedBox(
                   decoration: BoxDecoration(border: .all(color: context.theme.colors.primary)),
                   child: FHeader(
-                    title: Text('Title', style: context.theme.typography.xs),
-                    suffixes: [FHeaderAction(icon: const Icon(FIcons.plus), onPress: () {})],
+                    title: Text('Title', style: context.theme.typography.display.xs),
+                    suffixes: [FHeaderAction(icon: const Icon(FLucideIcons.plus), onPress: () {})],
                   ),
                 ),
               ],
@@ -124,15 +128,29 @@ void main() {
       await expectLater(find.byType(TestScaffold), matchesGoldenFile('header/root/${theme.name}-smaller-title.png'));
     });
 
+    testWidgets('${theme.name} with no FRootHeader actions', (tester) async {
+      await tester.pumpWidget(
+        TestScaffold(
+          theme: theme.data,
+          child: const FHeader(title: Text(title)),
+        ),
+      );
+
+      await expectLater(find.byType(TestScaffold), matchesGoldenFile('header/root/${theme.name}-no-actions.png'));
+    });
+
     testWidgets('${theme.name} with focused FRootHeader actions', (tester) async {
+      FocusManager.instance.highlightStrategy = .alwaysTraditional;
+      addTearDown(() => FocusManager.instance.highlightStrategy = .automatic);
+
       await tester.pumpWidget(
         TestScaffold(
           theme: theme.data,
           child: FHeader(
             title: const Text(title),
             suffixes: [
-              const FHeaderAction(icon: Icon(FIcons.alarmClock), onPress: null),
-              FHeaderAction(autofocus: true, icon: const Icon(FIcons.plus), onPress: () {}),
+              const FHeaderAction(icon: Icon(FLucideIcons.alarmClock), onPress: null),
+              FHeaderAction(autofocus: true, icon: const Icon(FLucideIcons.plus), onPress: () {}),
             ],
           ),
         ),
@@ -149,8 +167,8 @@ void main() {
           child: const FHeader(
             title: Text(title),
             suffixes: [
-              FHeaderAction(icon: Icon(FIcons.alarmClock), onPress: null),
-              FHeaderAction(icon: Icon(FIcons.plus), onPress: null),
+              FHeaderAction(icon: Icon(FLucideIcons.alarmClock), onPress: null),
+              FHeaderAction(icon: Icon(FLucideIcons.plus), onPress: null),
             ],
           ),
         ),

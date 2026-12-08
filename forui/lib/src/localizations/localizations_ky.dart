@@ -13,54 +13,6 @@ class FLocalizationsKy extends FLocalizations {
   FLocalizationsKy([String locale = 'ky']) : super(locale);
 
   @override
-  String fullDate(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMMd(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String year(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.y(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String yearMonth(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMM(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String abbreviatedMonth(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.MMM(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String day(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.d(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String shortDate(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.yMd(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
   String get barrierLabel => 'Кенеп';
 
   @override
@@ -70,6 +22,60 @@ class FLocalizationsKy extends FLocalizations {
 
   @override
   String get autocompleteNoResults => 'Эч кандай дал келүү табылган жок.';
+
+  @override
+  String autocompleteResults(int count) {
+    return '$count жыйынтык бар';
+  }
+
+  @override
+  String autocompleteSuggestion(String suggestion) {
+    return 'Сунуш: $suggestion';
+  }
+
+  @override
+  String bottomNavigationBarTabSemanticsLabel(int tabIndex, int tabCount) {
+    return '$tabCount ичинен $tabIndex-өтмөк';
+  }
+
+  @override
+  String get breadcrumbCollapsedSemanticsLabel => 'Дагы';
+
+  @override
+  String get calendarNextMonthSemanticsLabel => 'Кийинки ай';
+
+  @override
+  String get calendarNextYearSemanticsLabel => 'Кийинки жыл';
+
+  @override
+  String get calendarNextYearsSemanticsLabel => 'Кийинки жылдар';
+
+  @override
+  String get calendarPreviousMonthSemanticsLabel => 'Мурунку ай';
+
+  @override
+  String get calendarPreviousYearSemanticsLabel => 'Мурунку жыл';
+
+  @override
+  String get calendarPreviousYearsSemanticsLabel => 'Мурунку жылдар';
+
+  @override
+  String get calendarShowDaysSemanticsHint => 'Күндөрдү көрсөтүү';
+
+  @override
+  String get calendarShowMonthPickerSemanticsHint => 'Ай тандагычын көрсөтүү';
+
+  @override
+  String get calendarShowMonthYearPickerSemanticsHint => 'Ай жана жыл тандагычын көрсөтүү';
+
+  @override
+  String get calendarShowYearPickerSemanticsHint => 'Жыл тандагычын көрсөтүү';
+
+  @override
+  String get calendarTodaySemanticsLabel => 'Бүгүн';
+
+  @override
+  String get contextMenuSemanticsLabel => 'Контексттик меню';
 
   @override
   String get dateFieldHint => 'Күндү тандоо';
@@ -84,7 +90,21 @@ class FLocalizationsKy extends FLocalizations {
   String get shortDateSuffix => '';
 
   @override
+  String get dateTimePickerToday => 'Бүгүн';
+
+  @override
   String get dialogSemanticsLabel => 'Dialog';
+
+  @override
+  String get headerBackSemanticsLabel => 'Артка';
+
+  @override
+  String get headerCloseSemanticsLabel => 'Жабуу';
+
+  @override
+  String paginationPageSemanticsLabel(int page) {
+    return '$page-бет';
+  }
 
   @override
   String get paginationPreviousSemanticsLabel => 'Previous';
@@ -102,6 +122,9 @@ class FLocalizationsKy extends FLocalizations {
   String get multiSelectHint => 'Элементтерди тандоо';
 
   @override
+  String get multiSelectTagSemanticsLabel => 'Алып салуу';
+
+  @override
   String get selectHint => 'Элементти тандаңыз';
 
   @override
@@ -111,6 +134,11 @@ class FLocalizationsKy extends FLocalizations {
   String get selectNoResults => 'No matches found.';
 
   @override
+  String selectResults(int count) {
+    return '$count жыйынтык бар';
+  }
+
+  @override
   String get selectScrollUpSemanticsLabel => 'Өйдө сыдыруу';
 
   @override
@@ -118,6 +146,25 @@ class FLocalizationsKy extends FLocalizations {
 
   @override
   String get sheetSemanticsLabel => 'экран';
+
+  @override
+  String get sliderSwitchThumbsSemanticsHint => 'Кармагычтарды которуштуруу үчүн эки жолу таптаңыз';
+
+  @override
+  String get sliderSelectMinThumbSemanticsLabel => 'Минималдуу кармагычты тандоо';
+
+  @override
+  String get sliderSelectMaxThumbSemanticsLabel => 'Максималдуу кармагычты тандоо';
+
+  @override
+  String sliderMinSemanticsValue(String value) {
+    return 'Минимум, $value';
+  }
+
+  @override
+  String sliderMaxSemanticsValue(String value) {
+    return 'Максимум, $value';
+  }
 
   @override
   String get textFieldEmailLabel => 'Электрондук почта';
@@ -148,4 +195,10 @@ class FLocalizationsKy extends FLocalizations {
 
   @override
   String get timeFieldInvalidDateError => 'Жараксыз убакыт.';
+
+  @override
+  String get timePickerHourSemanticsLabel => 'Саат';
+
+  @override
+  String get timePickerMinuteSemanticsLabel => 'Мүнөт';
 }

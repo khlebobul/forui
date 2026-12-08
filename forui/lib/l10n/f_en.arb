@@ -1,66 +1,4 @@
 {
-  "fullDate": "{date}",
-  "@fullDate": {
-    "description": "The full date.",
-    "placeholders": {
-      "date": {
-        "type": "DateTime",
-        "format": "yMMMMd"
-      }
-    }
-  },
-  "year": "{date}",
-  "@year": {
-    "description": "The year.",
-    "placeholders": {
-      "date": {
-        "type": "DateTime",
-        "format": "y"
-      }
-    }
-  },
-  "yearMonth": "{date}",
-  "@yearMonth": {
-    "description": "The year and month.",
-    "placeholders": {
-      "date": {
-        "type": "DateTime",
-        "format": "yMMMM"
-      }
-    }
-  },
-  "abbreviatedMonth": "{date}",
-  "@abbreviatedMonth": {
-    "description": "The abbreviated month.",
-    "placeholders": {
-      "date": {
-        "type": "DateTime",
-        "format": "MMM"
-      }
-    }
-  },
-  "day": "{date}",
-  "@day": {
-    "description": "The day of the month.",
-    "placeholders": {
-      "date": {
-        "type": "DateTime",
-        "format": "d"
-      }
-    }
-  },
-  "shortDate": "{date}",
-  "@shortDate": {
-    "description": "The short date.",
-    "placeholders": {
-      "date": {
-        "type": "DateTime",
-        "format": "yMd"
-      }
-    }
-  },
-
-
   "barrierLabel": "Barrier",
   "@barrierLabel": {
     "description": "The label for the barrier rendered underneath the content of a bottom sheet (used as the 'modalRouteContentName' of the 'barrierOnTapHint' message)."
@@ -74,14 +12,92 @@
       }
     }
   },
-
-
   "autocompleteNoResults": "No matches found.",
   "@autocompleteNoResults": {
     "description": "The message displayed when there are no matching results."
   },
-
-
+  "autocompleteResults": "{count, plural, =1{1 result available} other{{count} results available}}",
+  "@autocompleteResults": {
+    "description": "Announced to screen readers when autocomplete suggestions appear or their count changes, e.g. '3 results available'.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "autocompleteSuggestion": "Suggestion: {suggestion}",
+  "@autocompleteSuggestion": {
+    "description": "The semantic hint announcing the inline autocomplete completion, e.g. 'Suggestion: Apple'.",
+    "placeholders": {
+      "suggestion": {
+        "type": "String"
+      }
+    }
+  },
+  "bottomNavigationBarTabSemanticsLabel": "Tab {tabIndex} of {tabCount}",
+  "@bottomNavigationBarTabSemanticsLabel": {
+    "description": "The semantic label announcing a bottom navigation bar item's position, e.g. 'Tab 1 of 3'.",
+    "placeholders": {
+      "tabIndex": {
+        "type": "int"
+      },
+      "tabCount": {
+        "type": "int"
+      }
+    }
+  },
+  "breadcrumbCollapsedSemanticsLabel": "More",
+  "@breadcrumbCollapsedSemanticsLabel": {
+    "description": "The label for a collapsed breadcrumb item's trigger, which reveals the hidden breadcrumb items."
+  },
+  "calendarNextMonthSemanticsLabel": "Next month",
+  "@calendarNextMonthSemanticsLabel": {
+    "description": "The label for the calendar header's next-month navigation button."
+  },
+  "calendarNextYearSemanticsLabel": "Next year",
+  "@calendarNextYearSemanticsLabel": {
+    "description": "The label for the calendar header's next-year navigation button."
+  },
+  "calendarNextYearsSemanticsLabel": "Next years",
+  "@calendarNextYearsSemanticsLabel": {
+    "description": "The label for the calendar header's next-years navigation button."
+  },
+  "calendarPreviousMonthSemanticsLabel": "Previous month",
+  "@calendarPreviousMonthSemanticsLabel": {
+    "description": "The label for the calendar header's previous-month navigation button."
+  },
+  "calendarPreviousYearSemanticsLabel": "Previous year",
+  "@calendarPreviousYearSemanticsLabel": {
+    "description": "The label for the calendar header's previous-year navigation button."
+  },
+  "calendarPreviousYearsSemanticsLabel": "Previous years",
+  "@calendarPreviousYearsSemanticsLabel": {
+    "description": "The label for the calendar header's previous-years navigation button."
+  },
+  "calendarShowDaysSemanticsHint": "Show days",
+  "@calendarShowDaysSemanticsHint": {
+    "description": "The hint for the calendar header toggle that returns to the day grid."
+  },
+  "calendarShowMonthPickerSemanticsHint": "Show month picker",
+  "@calendarShowMonthPickerSemanticsHint": {
+    "description": "The hint for the calendar header toggle that opens the month picker."
+  },
+  "calendarShowMonthYearPickerSemanticsHint": "Show month and year picker",
+  "@calendarShowMonthYearPickerSemanticsHint": {
+    "description": "The hint for the wheel calendar header toggle that opens the combined month and year picker."
+  },
+  "calendarShowYearPickerSemanticsHint": "Show year picker",
+  "@calendarShowYearPickerSemanticsHint": {
+    "description": "The hint for the calendar header toggle that opens the year picker."
+  },
+  "calendarTodaySemanticsLabel": "Today",
+  "@calendarTodaySemanticsLabel": {
+    "description": "The label appended to a calendar day cell's accessibility label when it is the current day."
+  },
+  "contextMenuSemanticsLabel": "Context menu",
+  "@contextMenuSemanticsLabel": {
+    "description": "The semantic label for a context menu."
+  },
   "dateFieldHint": "Pick a date",
   "@dateFieldHint": {
     "description": "The hint text for the calendar-only date field."
@@ -98,14 +114,31 @@
   "@shortDateSuffix": {
     "description": "The short date's suffix, typically empty."
   },
-
-
+  "dateTimePickerToday": "Today",
+  "@dateTimePickerToday": {
+    "description": "The label for today's date in the date time picker."
+  },
   "dialogSemanticsLabel": "Dialog",
   "@dialogSemanticsLabel": {
     "description": "The sheet's label."
   },
-
-
+  "headerBackSemanticsLabel": "Back",
+  "@headerBackSemanticsLabel": {
+    "description": "The default semantic label for a header's back button."
+  },
+  "headerCloseSemanticsLabel": "Close",
+  "@headerCloseSemanticsLabel": {
+    "description": "The default semantic label for a header's close button."
+  },
+  "paginationPageSemanticsLabel": "Page {page}",
+  "@paginationPageSemanticsLabel": {
+    "description": "The label for a page button in a pagination control, e.g. 'Page 5'.",
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
   "paginationPreviousSemanticsLabel": "Previous",
   "@paginationPreviousSemanticsLabel": {
     "description": "The label for the previous button in a pagination control."
@@ -114,25 +147,22 @@
   "@paginationNextSemanticsLabel": {
     "description": "The label for the next button in a pagination control."
   },
-
-
   "popoverSemanticsLabel": "Popover",
   "@popoverSemanticsLabel": {
     "description": "The semantic label for a popover."
   },
-
-
   "progressSemanticsLabel": "Loading",
   "@progressSemanticsLabel": {
     "description": "The default semantics label for a progress indicator."
   },
-
-
   "multiSelectHint": "Select items",
   "@multiSelectHint": {
     "description": "The hint text for the multi-select field."
   },
-
+  "multiSelectTagSemanticsLabel": "Remove",
+  "@multiSelectTagSemanticsLabel": {
+    "description": "The semantics label for a removable tag in a multi-select field, merged with the tag's own label."
+  },
   "selectHint": "Select an item",
   "@selectHint": {
     "description": "The hint text for the select field."
@@ -145,6 +175,15 @@
   "@selectNoResults": {
     "description": "The message displayed when there are no matching results."
   },
+  "selectResults": "{count, plural, =1{1 result available} other{{count} results available}}",
+  "@selectResults": {
+    "description": "Announced to screen readers when search results appear or their count changes, e.g. '3 results available'.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "selectScrollUpSemanticsLabel": "Scroll up",
   "@selectScrollUpSemanticsLabel": {
     "description": "The semantic label for the scroll handle in a select field."
@@ -153,13 +192,40 @@
   "@selectScrollDownSemanticsLabel": {
     "description": "The semantic label for the scroll handle in a select field."
   },
-
-
   "sheetSemanticsLabel": "Sheet",
   "@sheetSemanticsLabel": {
     "description": "The semantic label for a sheet."
   },
-
+  "sliderSwitchThumbsSemanticsHint": "Double tap to switch thumbs",
+  "@sliderSwitchThumbsSemanticsHint": {
+    "description": "The semantic hint for a range slider's track, announcing that double tapping switches the selected thumb."
+  },
+  "sliderSelectMinThumbSemanticsLabel": "Select minimum thumb",
+  "@sliderSelectMinThumbSemanticsLabel": {
+    "description": "The label for the custom semantics action that selects a range slider's minimum thumb."
+  },
+  "sliderSelectMaxThumbSemanticsLabel": "Select maximum thumb",
+  "@sliderSelectMaxThumbSemanticsLabel": {
+    "description": "The label for the custom semantics action that selects a range slider's maximum thumb."
+  },
+  "sliderMinSemanticsValue": "Minimum, {value}",
+  "@sliderMinSemanticsValue": {
+    "description": "The semantic value of a range slider when the minimum thumb is selected, e.g. 'Minimum, 20%'.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "sliderMaxSemanticsValue": "Maximum, {value}",
+  "@sliderMaxSemanticsValue": {
+    "description": "The semantic value of a range slider when the maximum thumb is selected, e.g. 'Maximum, 80%'.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "textFieldEmailLabel": "Email",
   "@textFieldEmailLabel": {
     "description": "The email text field's label."
@@ -174,19 +240,14 @@
   },
   "passwordFieldObscureTextButtonSemanticsLabel": "Hide password",
   "@passwordFieldObscureTextButtonSemanticsLabel": {
-    "description": "The semantic label for the obscure text button in a text field when the text is unobscured."
-  },
-  "passwordFieldUnobscureTextButtonSemanticsLabel": "Show password",
-  "@passwordFieldObscureTextButtonSemanticsLabel": {
     "description": "The semantic label for the unobscure text button in a text field when the text is obscured."
   },
-
-
+  "passwordFieldUnobscureTextButtonSemanticsLabel": "Show password",
   "timeFieldTimeSeparator": ":",
   "@timeFieldTimeSeparator": {
     "description": "The time field's time separator, typically ':'."
   },
-  "timeFieldPeriodSeparator": " ",
+  "timeFieldPeriodSeparator": " ",
   "@timeFieldPeriodSeparator": {
     "description": "The time field's period separator, typically ' '."
   },
@@ -198,5 +259,13 @@
   "@timeFieldHint": {
     "description": "The hint text for the picker-only time field."
   },
-  "timeFieldInvalidDateError": "Invalid time."
+  "timeFieldInvalidDateError": "Invalid time.",
+  "timePickerHourSemanticsLabel": "Hour",
+  "@timePickerHourSemanticsLabel": {
+    "description": "The semantic label for the hour wheel in a time or date time picker."
+  },
+  "timePickerMinuteSemanticsLabel": "Minute",
+  "@timePickerMinuteSemanticsLabel": {
+    "description": "The semantic label for the minute wheel in a time or date time picker."
+  }
 }

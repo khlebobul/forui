@@ -1,8 +1,8 @@
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 
+import 'package:material_ui/material_ui.dart';
 import 'package:meta/meta.dart';
 
 import 'package:forui/forui.dart';
@@ -20,13 +20,17 @@ class ContentData<T> extends InheritedWidget {
 
   final FSelectSectionStyle style;
   final bool enabled;
-  final bool first;
+  final bool autofocusFirst;
+  final bool Function(T) autofocus;
+  final bool Function(T) visible;
   final ValueChanged<BuildContext> ensureVisible;
 
-  const ContentData({
+  const new({
     required this.style,
     required this.enabled,
-    required this.first,
+    required this.autofocusFirst,
+    required this.autofocus,
+    required this.visible,
     required this.ensureVisible,
     required super.child,
     super.key,
@@ -34,7 +38,12 @@ class ContentData<T> extends InheritedWidget {
 
   @override
   bool updateShouldNotify(ContentData<T> old) =>
-      style != old.style || first != old.first || enabled != old.enabled || ensureVisible != old.ensureVisible;
+      style != old.style ||
+      autofocusFirst != old.autofocusFirst ||
+      enabled != old.enabled ||
+      autofocus != old.autofocus ||
+      visible != old.visible ||
+      ensureVisible != old.ensureVisible;
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -42,34 +51,27 @@ class ContentData<T> extends InheritedWidget {
     properties
       ..add(DiagnosticsProperty('style', style))
       ..add(FlagProperty('enabled', value: enabled, ifTrue: 'enabled', ifFalse: 'disabled'))
-      ..add(FlagProperty('first', value: first, ifTrue: 'first'))
-      ..add(ObjectFlagProperty('ensureVisible', ensureVisible, ifPresent: 'ensureVisible'));
+      ..add(ObjectFlagProperty.has('autofocus', autofocus))
+      ..add(FlagProperty('autofocusFirst', value: autofocusFirst, ifTrue: 'autofocusFirst'))
+      ..add(ObjectFlagProperty.has('visible', visible))
+      ..add(ObjectFlagProperty.has('ensureVisible', ensureVisible));
   }
 }
 
 @internal
-class Content<T> extends StatefulWidget {
-  final ScrollController? controller;
-  final FSelectContentStyle style;
-  final bool first;
-  final bool enabled;
-  final bool scrollHandles;
-  final ScrollPhysics physics;
-  final FItemDivider divider;
-  final List<FSelectItemMixin> children;
-
-  const Content({
-    required this.controller,
-    required this.style,
-    required this.first,
-    required this.enabled,
-    required this.scrollHandles,
-    required this.physics,
-    required this.divider,
-    required this.children,
-    super.key,
-  });
-
+class const Content<T>({
+  required final ScrollController? controller,
+  required final FSelectContentStyle style,
+  required final bool enabled,
+  required final bool scrollHandles,
+  required final ScrollPhysics physics,
+  required final FItemDivider divider,
+  required final bool autofocusFirst,
+  required final bool Function(T) autofocus,
+  required final bool Function(T) visible,
+  required final List<FSelectItemMixin> children,
+  super.key,
+}) extends StatefulWidget {
   @override
   State<Content<T>> createState() => _ContentState<T>();
 
@@ -79,9 +81,11 @@ class Content<T> extends StatefulWidget {
     properties
       ..add(DiagnosticsProperty('controller', controller))
       ..add(DiagnosticsProperty('style', style))
-      ..add(FlagProperty('first', value: first, ifTrue: 'first'))
       ..add(FlagProperty('enabled', value: enabled, ifTrue: 'enabled', ifFalse: 'disabled'))
       ..add(FlagProperty('scrollHandles', value: scrollHandles, ifTrue: 'scroll handles'))
+      ..add(FlagProperty('autofocusFirst', value: autofocusFirst, ifTrue: 'autofocusFirst'))
+      ..add(ObjectFlagProperty.has('autofocus', autofocus))
+      ..add(ObjectFlagProperty.has('visible', visible))
       ..add(DiagnosticsProperty('physics', physics))
       ..add(EnumProperty('divider', divider));
   }
@@ -133,8 +137,10 @@ class _ContentState<T> extends State<Content<T>> {
     final style = widget.style.sectionStyle.itemStyle;
     Widget content = ContentData<T>(
       style: widget.style.sectionStyle,
-      first: false,
       enabled: widget.enabled,
+      autofocusFirst: false,
+      autofocus: widget.autofocus,
+      visible: widget.visible,
       ensureVisible: _ensureVisible,
       child: Padding(
         padding: widget.style.padding,
@@ -154,13 +160,15 @@ class _ContentState<T> extends State<Content<T>> {
               if (widget.children.firstOrNull case final first?)
                 ContentData<T>(
                   style: widget.style.sectionStyle,
-                  first: widget.first,
                   enabled: widget.enabled,
+                  autofocusFirst: widget.autofocusFirst,
+                  autofocus: widget.autofocus,
+                  visible: widget.visible,
                   ensureVisible: _ensureVisible,
                   child: FInheritedItemData(
                     data: FItemData(
-                      style: style,
-                      dividerColor: widget.style.sectionStyle.dividerColor,
+                      styles: .all(style),
+                      dividerColor: widget.style.sectionStyle.dividerColor.cast(),
                       dividerWidth: widget.style.sectionStyle.dividerWidth,
                       divider: widget.children.length == 1 ? FItemDivider.none : widget.divider,
                       enabled: widget.enabled,
@@ -173,8 +181,8 @@ class _ContentState<T> extends State<Content<T>> {
               for (final (i, child) in widget.children.indexed.skip(1))
                 FInheritedItemData(
                   data: FItemData(
-                    style: style,
-                    dividerColor: widget.style.sectionStyle.dividerColor,
+                    styles: .all(style),
+                    dividerColor: widget.style.sectionStyle.dividerColor.cast(),
                     dividerWidth: widget.style.sectionStyle.dividerWidth,
                     divider: i == widget.children.length - 1 ? FItemDivider.none : widget.divider,
                     enabled: widget.enabled,
@@ -210,11 +218,25 @@ class _ContentState<T> extends State<Content<T>> {
       );
     }
 
-    return content;
+    // Force the highlight on so items stay highlighted regardless of the global highlight mode. Focus is the
+    // active-descendant highlight rather than a keyboard-traversal affordance.
+    return FAccessibilityScope(
+      data: FAccessibility(
+        accessibleNavigation: context.accessibility.accessibleNavigation,
+        motion: context.accessibility.motion,
+        focusHighlight: true,
+      ),
+      child: content,
+    );
   }
 
   Future<void> _ensureVisible(BuildContext context) async {
-    await Scrollable.ensureVisible(context);
+    // Scrollable.ensureVisible scrolls ALL ancestor scrollables, not just the dropdown's internal one, causing the
+    // ancestor scrollables to jump.
+    if ((context.findRenderObject(), Scrollable.maybeOf(context)) case (final object?, final scrollable?)) {
+      await scrollable.position.ensureVisible(object);
+    }
+
     // There is an edge case, when at max scroll extent, the first visible item, if selected, remains partially obscured
     // by the scroll handle.
     if (widget.scrollHandles && 0 < _controller.offset && _controller.offset < _controller.position.maxScrollExtent) {
@@ -233,34 +255,36 @@ class _ContentState<T> extends State<Content<T>> {
 }
 
 /// An [FSelect]'s contents style.
-class FSelectContentStyle extends FPopoverStyle with Diagnosticable, _$FSelectContentStyleFunctions {
+class FSelectContentStyle({
   /// A section's style.
-  @override
-  final FSelectSectionStyle sectionStyle;
+  @override required final FSelectSectionStyle sectionStyle,
 
   /// A scroll handle's style.
-  @override
-  final FSelectScrollHandleStyle scrollHandleStyle;
+  @override required final FSelectScrollHandleStyle scrollHandleStyle,
+  required super.decoration,
 
-  /// The padding surrounding the content. Defaults to `const EdgeInsets.symmetric(vertical: 5)`.
-  @override
-  final EdgeInsetsGeometry padding;
-
+  /// The padding surrounding the content. Defaults to `EdgeInsets.symmetric(vertical: 6)`.
+  @override final EdgeInsetsGeometry padding = const .symmetric(vertical: 6),
+  super.barrierFilter,
+  super.backgroundFilter,
+  super.popoverPadding,
+  super.arrowStyle,
+  super.motion,
+}) extends FPopoverStyle with Diagnosticable, _$FSelectContentStyleFunctions {
   /// Creates a [FSelectContentStyle].
-  FSelectContentStyle({
-    required this.sectionStyle,
-    required this.scrollHandleStyle,
-    required super.decoration,
-    this.padding = const .symmetric(vertical: 5),
-    super.barrierFilter,
-    super.backgroundFilter,
-    super.viewInsets,
-  });
+  this;
 
   /// Creates a [FSelectContentStyle] that inherits its properties.
-  FSelectContentStyle.inherit({required super.colors, required super.style, required FTypography typography})
-    : sectionStyle = .inherit(colors: colors, style: style, typography: typography),
-      scrollHandleStyle = .inherit(colors: colors),
-      padding = const .symmetric(vertical: 5),
-      super.inherit();
+  new inherit({
+    required FColors colors,
+    required FStyle style,
+    required FIcons icons,
+    required FTypography typography,
+    required bool touch,
+  }) : this(
+         sectionStyle: .inherit(colors: colors, style: style, typography: typography, touch: touch),
+         scrollHandleStyle: .inherit(colors: colors, icons: icons, typography: typography),
+         padding: const .symmetric(vertical: 6),
+         decoration: FPopoverStyle.inherit(colors: colors, style: style).decoration,
+       );
 }

@@ -6,7 +6,9 @@ import 'package:flutter/widgets.dart';
 import 'package:meta/meta.dart';
 
 import 'package:forui/forui.dart';
+import 'package:forui/src/foundation/annotations.dart';
 
+@SentinelValues(FSidebarStyle, {'backgroundFilter': 'Sentinels.imageFilter'})
 part 'sidebar.design.dart';
 
 /// A sidebar widget that provides an opinionated layout on the side of the screen.
@@ -31,10 +33,20 @@ part 'sidebar.design.dart';
 /// ```
 ///
 /// See:
-/// * https://forui.dev/docs/navigation/sidebar for working examples.
+/// * https://forui.dev/docs/widgets/navigation/sidebar for working examples.
 /// * [FSidebarStyle] for customizing a sidebar's appearance.
 class FSidebar extends StatefulWidget {
   /// The style.
+  ///
+  /// To modify the current style:
+  /// ```dart
+  /// style: .delta(...)
+  /// ```
+  ///
+  /// To replace the style:
+  /// ```dart
+  /// style: FSidebarStyle(...)
+  /// ```
   ///
   /// ## CLI
   /// To generate and customize this style:
@@ -42,7 +54,7 @@ class FSidebar extends StatefulWidget {
   /// ```shell
   /// dart run forui style create sidebar
   /// ```
-  final FSidebarStyle Function(FSidebarStyle style)? style;
+  final FSidebarStyleDelta style;
 
   /// An optional sticky header.
   final Widget? header;
@@ -67,11 +79,11 @@ class FSidebar extends StatefulWidget {
   final TraversalEdgeBehavior? traversalEdgeBehavior;
 
   /// Creates a sidebar with a list of children that will be wrapped in a [ListView].
-  FSidebar({
+  new({
     required List<Widget> children,
     this.header,
     this.footer,
-    this.style,
+    this.style = const .context(),
     this.autofocus = false,
     this.focusNode,
     this.traversalEdgeBehavior,
@@ -83,10 +95,10 @@ class FSidebar extends StatefulWidget {
        child = ListView(children: children);
 
   /// Creates a sidebar with a builder function that will be wrapped in a [ListView.builder].
-  FSidebar.builder({
+  new builder({
     required Widget Function(BuildContext context, int index) itemBuilder,
     required int itemCount,
-    this.style,
+    this.style = const .context(),
     this.header,
     this.footer,
     this.autofocus = false,
@@ -103,11 +115,11 @@ class FSidebar extends StatefulWidget {
   ///
   /// Use this constructor when you want to provide your own scrollable content widget instead of using the default
   /// [ListView].
-  const FSidebar.raw({
+  const new raw({
     required this.child,
     this.header,
     this.footer,
-    this.style,
+    this.style = const .context(),
     this.autofocus = false,
     this.focusNode,
     this.traversalEdgeBehavior,
@@ -167,7 +179,7 @@ class _FSidebarState extends State<FSidebar> {
 
   @override
   Widget build(BuildContext context) {
-    final style = widget.style?.call(context.theme.sidebarStyle) ?? context.theme.sidebarStyle;
+    final style = widget.style(context.theme.sidebarStyle);
 
     Widget sidebar = FocusScope(
       autofocus: widget.autofocus,
@@ -180,11 +192,11 @@ class _FSidebarState extends State<FSidebar> {
             constraints: style.constraints,
             child: Column(
               children: [
-                if (widget.header != null) Padding(padding: style.headerPadding, child: widget.header!),
+                if (widget.header != null) Padding(padding: style.headerPadding, child: widget.header),
                 Expanded(
                   child: Padding(padding: style.contentPadding, child: widget.child),
                 ),
-                if (widget.footer != null) Padding(padding: style.footerPadding, child: widget.footer!),
+                if (widget.footer != null) Padding(padding: style.footerPadding, child: widget.footer),
               ],
             ),
           ),
@@ -221,7 +233,7 @@ class FSidebarData extends InheritedWidget {
   final FSidebarStyle style;
 
   /// Creates a [FSidebarData].
-  const FSidebarData({required this.style, required super.child, super.key});
+  const new({required this.style, required super.child, super.key});
 
   @override
   bool updateShouldNotify(FSidebarData old) => style != old.style;
@@ -234,66 +246,56 @@ class FSidebarData extends InheritedWidget {
 }
 
 /// A [FSidebar]'s style.
-class FSidebarStyle with Diagnosticable, _$FSidebarStyleFunctions {
+class const FSidebarStyle({
   /// The decoration.
-  @override
-  final BoxDecoration decoration;
+  @override required final Decoration decoration,
+
+  /// The group's style.
+  @override required final FSidebarGroupStyle groupStyle,
+
+  /// The sidebar's width. Defaults to `BoxConstraints.tightFor(width: 256)`.
+  @override final BoxConstraints constraints = const .tightFor(width: 256),
 
   /// An optional background filter applied to the sidebar.
   ///
   /// This is typically combined with a translucent background in [decoration] to create a glassmorphic effect.
-  @override
-  final ImageFilter? backgroundFilter;
+  @override final ImageFilter? backgroundFilter,
 
-  /// The sidebar's width. Defaults to `BoxConstraints.tightFor(width: 250)`.
-  @override
-  final BoxConstraints constraints;
-
-  /// The group's style.
-  @override
-  final FSidebarGroupStyle groupStyle;
-
-  /// The padding for the header section. Defaults to `EdgeInsets.fromLTRB(0, 16, 0, 0)`.
+  /// The padding for the header section. Defaults to `EdgeInsets.fromLTRB(0, 8, 0, 0)`.
   ///
   /// It is recommended to set the horizontal padding to 0. This ensures that the elements such as the scrollbar is not
   /// overlapped by the content.
-  @override
-  final EdgeInsetsGeometry headerPadding;
+  @override final EdgeInsetsGeometry headerPadding = const .fromLTRB(0, 8, 0, 0),
 
-  /// The padding for the content section. Defaults to `EdgeInsets.symmetric(vertical: 12)`.
+  /// The padding for the content section. Defaults to `EdgeInsets.symmetric(vertical: 8)`.
   ///
   /// It is recommended to set the horizontal padding to 0. This ensures that the elements such as the scrollbar is not
   /// overlapped by the content.
-  @override
-  final EdgeInsetsGeometry contentPadding;
+  @override final EdgeInsetsGeometry contentPadding = const .symmetric(vertical: 8),
 
-  /// The padding for the footer section. Defaults to `EdgeInsets.fromLTRB(0, 0, 0, 16)`.
+  /// The padding for the footer section. Defaults to `EdgeInsets.fromLTRB(0, 0, 0, 8)`.
   ///
   /// It is recommended to set the horizontal padding to 0. This ensures that the elements such as the scrollbar is not
   /// overlapped by the content.
-  @override
-  final EdgeInsetsGeometry footerPadding;
-
+  @override final EdgeInsetsGeometry footerPadding = const .fromLTRB(0, 0, 0, 8),
+}) with Diagnosticable, _$FSidebarStyleFunctions {
   /// Creates a [FSidebarStyle].
-  const FSidebarStyle({
-    required this.decoration,
-    required this.groupStyle,
-    this.constraints = const .tightFor(width: 250),
-    this.backgroundFilter,
-    this.headerPadding = const .fromLTRB(0, 16, 0, 0),
-    this.contentPadding = const .symmetric(vertical: 12),
-    this.footerPadding = const .fromLTRB(0, 0, 0, 16),
-  });
+  this;
 
   /// Creates a [FSidebarStyle] that inherits its properties.
-  FSidebarStyle.inherit({required FColors colors, required FTypography typography, required FStyle style})
-    : this(
-        decoration: BoxDecoration(
-          color: colors.background,
-          border: .fromSTEB(
-            end: BorderSide(color: colors.border, width: style.borderWidth),
-          ),
-        ),
-        groupStyle: .inherit(colors: colors, typography: typography, style: style),
-      );
+  new inherit({
+    required FColors colors,
+    required FTypography typography,
+    required FIcons icons,
+    required FStyle style,
+    required bool touch,
+  }) : this(
+         decoration: BoxDecoration(
+           color: colors.background,
+           border: .fromSTEB(
+             end: BorderSide(color: colors.border, width: style.borderWidth),
+           ),
+         ),
+         groupStyle: .inherit(colors: colors, typography: typography, icons: icons, style: style, touch: touch),
+       );
 }

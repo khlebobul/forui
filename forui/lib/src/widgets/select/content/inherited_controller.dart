@@ -14,14 +14,14 @@ class InheritedSelectController<T> extends InheritedWidget {
   }
 
   final FPopoverController popover;
+  final bool? radio;
   final bool Function(T) contains;
-  final bool Function(T) focus;
   final ValueChanged<T> onPress;
 
-  const InheritedSelectController({
+  const new({
     required this.popover,
+    required this.radio,
     required this.contains,
-    required this.focus,
     required this.onPress,
     required super.child,
     super.key,
@@ -29,15 +29,15 @@ class InheritedSelectController<T> extends InheritedWidget {
 
   @override
   bool updateShouldNotify(InheritedSelectController<T> old) =>
-      popover != old.popover || contains != old.contains || focus != old.focus || onPress != old.onPress;
+      popover != old.popover || contains != old.contains || onPress != old.onPress || radio != old.radio;
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
       ..add(DiagnosticsProperty('popover', popover))
+      ..add(FlagProperty('radio', value: radio, ifTrue: 'radio'))
       ..add(ObjectFlagProperty.has('contains', contains))
-      ..add(ObjectFlagProperty.has('focus', focus))
       ..add(ObjectFlagProperty.has('onPress', onPress));
   }
 }

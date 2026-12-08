@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
+import 'package:intl/intl.dart';
 import 'package:meta/meta.dart';
 
 import 'package:forui/forui.dart';
@@ -10,13 +11,30 @@ part 'determinate_progress.design.dart';
 /// A determinate linear progress indicator.
 ///
 /// See:
-/// * https://forui.dev/docs/feedback/progress for working examples.
+/// * https://forui.dev/docs/widgets/feedback/progress for working examples.
 /// * [FDeterminateProgressStyle] for customizing a progress's appearance.
 /// * [FProgress] for for an indeterminate linear progress indicator.
 /// * [FCircularProgress] for for an indeterminate circular progress indicator.
 class FDeterminateProgress extends StatefulWidget {
   /// The style.
-  final FDeterminateProgressStyle Function(FDeterminateProgressStyle style)? style;
+  ///
+  /// To modify the current style:
+  /// ```dart
+  /// style: .delta(...)
+  /// ```
+  ///
+  /// To replace the style:
+  /// ```dart
+  /// style: FDeterminateProgressStyle(...)
+  /// ```
+  ///
+  /// ## CLI
+  /// To generate and customize this style:
+  ///
+  /// ```shell
+  /// dart run forui style create determinate-progress
+  /// ```
+  final FDeterminateProgressStyleDelta style;
 
   /// The semantics label. Defaults to [FLocalizations.progressSemanticsLabel].
   final String? semanticsLabel;
@@ -28,7 +46,7 @@ class FDeterminateProgress extends StatefulWidget {
   final double value;
 
   /// Creates a determinate [FDeterminateProgress].
-  const FDeterminateProgress({required this.value, this.style, this.semanticsLabel, super.key})
+  const new({required this.value, this.style = const .context(), this.semanticsLabel, super.key})
     : assert((0.0 <= value && value <= 1.0), 'value ($value) must be between 0.0 and 1.0');
 
   @override
@@ -46,8 +64,15 @@ class FDeterminateProgress extends StatefulWidget {
 
 class _State extends State<FDeterminateProgress> with SingleTickerProviderStateMixin {
   FDeterminateProgressStyle? _style;
-  late final AnimationController _controller = AnimationController(vsync: this);
-  late final CurvedAnimation _animation = CurvedAnimation(parent: _controller, curve: Curves.linear);
+  FAccessibilityMotion? _motion;
+  late AnimationController _controller;
+  double? _target;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(vsync: this);
+  }
 
   @override
   void didChangeDependencies() {
@@ -62,92 +87,92 @@ class _State extends State<FDeterminateProgress> with SingleTickerProviderStateM
   }
 
   void _setup() {
-    final style = widget.style?.call(context.theme.determinateProgressStyle) ?? context.theme.determinateProgressStyle;
+    final style = _style = widget.style(context.theme.determinateProgressStyle);
+    final motion = context.accessibility.motion;
+    if (_target != widget.value || _motion != motion) {
+      _target = widget.value;
+      _motion = motion;
 
-    if (_style != style) {
-      _style = style;
-      _controller
-        ..value = _controller.value
-        ..duration = style.motion.duration;
-      _animation.curve = style.motion.curve;
-    }
-
-    if (widget.value != _controller.value) {
-      _controller.animateTo(widget.value, duration: style.motion.duration * (widget.value - _controller.value).abs());
+      if (_motion == .disabled) {
+        _controller.value = widget.value;
+      } else {
+        _controller.animateTo(widget.value, duration: style.motion.duration, curve: style.motion.curve);
+      }
     }
   }
 
   @override
   void dispose() {
-    _animation.dispose();
     _controller.dispose();
     super.dispose();
   }
 
   @override
-  Widget build(BuildContext context) => ConstrainedBox(
-    constraints: _style!.constraints,
-    child: Semantics(
-      label: widget.semanticsLabel ?? (FLocalizations.of(context) ?? FDefaultLocalizations()).progressSemanticsLabel,
-      child: DecoratedBox(
-        decoration: _style!.trackDecoration,
-        child: Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: AnimatedBuilder(
-            animation: _animation,
-            builder: (_, child) => FractionallySizedBox(widthFactor: _animation.value, child: child!),
-            child: Container(decoration: _style!.fillDecoration),
+  Widget build(BuildContext context) {
+    final localizations = FLocalizations.of(context) ?? FDefaultLocalizations();
+    return ConstrainedBox(
+      constraints: _style!.constraints,
+      child: Semantics(
+        label: widget.semanticsLabel ?? localizations.progressSemanticsLabel,
+        value: NumberFormat.percentPattern(localizations.localeName).format(widget.value),
+        child: DecoratedBox(
+          decoration: _style!.trackDecoration,
+          child: Align(
+            alignment: .centerStart,
+            child: AnimatedBuilder(
+              animation: _controller,
+              builder: (_, child) => FractionallySizedBox(widthFactor: _controller.value, child: child),
+              child: Container(decoration: _style!.fillDecoration),
+            ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 /// A [FDeterminateProgress]'s style.
-class FDeterminateProgressStyle with Diagnosticable, _$FDeterminateProgressStyleFunctions {
-  /// The linear progress's constraints. Defaults to a height of 10.0 and no horizontal constraint.
-  @override
-  final BoxConstraints constraints;
-
+class const FDeterminateProgressStyle({
   /// The track's decoration.
-  @override
-  final BoxDecoration trackDecoration;
+  @override required final Decoration trackDecoration,
 
   /// The fill's decoration.
-  @override
-  final BoxDecoration fillDecoration;
+  @override required final Decoration fillDecoration,
 
-  /// The motion-related properties for an indeterminate [FDeterminateProgress].
-  @override
-  final FDeterminateProgressMotion motion;
+  /// The linear progress's constraints. Defaults to a height of 6.0 and no horizontal constraint.
+  @override final BoxConstraints constraints = const .tightFor(height: 6.0),
 
+  /// The motion-related properties for an indeterminate [FDeterminateProgress]. Defaults to
+  /// [FDeterminateProgressMotion].
+  @override final FDeterminateProgressMotion motion = const FDeterminateProgressMotion(),
+}) with Diagnosticable, _$FDeterminateProgressStyleFunctions {
   /// Creates a [FDeterminateProgressStyle].
-  const FDeterminateProgressStyle({
-    required this.trackDecoration,
-    required this.fillDecoration,
-    this.constraints = const .tightFor(height: 10.0),
-    this.motion = const FDeterminateProgressMotion(),
-  });
+  this;
 
   /// Creates a [FDeterminateProgressStyle] that inherits its properties.
-  FDeterminateProgressStyle.inherit({required FColors colors, required FStyle style})
+  new inherit({required FColors colors, required FStyle style})
     : this(
-        trackDecoration: BoxDecoration(borderRadius: style.borderRadius, color: colors.secondary),
-        fillDecoration: BoxDecoration(borderRadius: style.borderRadius, color: colors.primary),
+        trackDecoration: ShapeDecoration(
+          shape: RoundedSuperellipseBorder(borderRadius: style.borderRadius.pill),
+          color: colors.muted,
+        ),
+        fillDecoration: ShapeDecoration(
+          shape: RoundedSuperellipseBorder(borderRadius: style.borderRadius.pill),
+          color: colors.primary,
+        ),
       );
 }
 
 /// Motion-related properties for a [FDeterminateProgress].
-class FDeterminateProgressMotion with Diagnosticable, _$FDeterminateProgressMotionFunctions {
-  /// The animation's duration for a full progress from 0.0 to 1.0. Defaults to 1s.
-  @override
-  final Duration duration;
+///
+/// All motion is automatically disabled when [FAccessibility.motion] is [FAccessibilityMotion.disabled].
+class const FDeterminateProgressMotion({
+  /// The animation's duration. Defaults to 1s.
+  @override final Duration duration = const Duration(milliseconds: 1000),
 
   /// The animation curve. Defaults to [Curves.linear].
-  @override
-  final Curve curve;
-
+  @override final Curve curve = Curves.linear,
+}) with Diagnosticable, _$FDeterminateProgressMotionFunctions {
   /// Creates a [FDeterminateProgressMotion].
-  const FDeterminateProgressMotion({this.duration = const Duration(milliseconds: 1000), this.curve = Curves.linear});
+  this;
 }

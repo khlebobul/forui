@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
-
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:forui/forui.dart';
 import 'package:forui/src/widgets/accordion/accordion_controller.dart';
+
 import '../../test_scaffold.dart';
 
 void main() {
@@ -185,5 +185,24 @@ void main() {
     // New item at same index should still have its controller registered
     expect(controller.controllers.length, 1);
     expect(find.text('Title B'), findsOneWidget);
+  });
+
+  group('accessibility', () {
+    testWidgets('header exposes expanded state that flips on toggle', (tester) async {
+      await tester.pumpWidget(
+        TestScaffold(
+          child: const FAccordion(
+            children: [FAccordionItem(title: Text('Title'), child: Text('Content'))],
+          ),
+        ),
+      );
+
+      expect(tester.getSemantics(find.text('Title')), isSemantics(hasExpandedState: true, isExpanded: false));
+
+      await tester.tap(find.text('Title'));
+      await tester.pumpAndSettle();
+
+      expect(tester.getSemantics(find.text('Title')), isSemantics(hasExpandedState: true, isExpanded: true));
+    });
   });
 }

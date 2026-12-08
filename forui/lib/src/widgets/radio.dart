@@ -1,10 +1,22 @@
+import 'dart:ui';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import 'package:meta/meta.dart';
 
 import 'package:forui/forui.dart';
+import 'package:forui/src/foundation/annotations.dart';
+import 'package:forui/src/theme/variant.dart';
 
+@Variants('FRadio', {
+  'disabled': (2, 'The semantic variant when this widget is disabled and cannot be interacted with.'),
+  'error': (2, 'The semantic variant when this widget is in an error state.'),
+  'selected': (2, 'The semantic variant when this widget is selected.'),
+  'focused': (1, 'The interaction variant when the given widget or any of its descendants have focus.'),
+  'hovered': (1, 'The interaction variant when the user drags their mouse cursor over the given widget.'),
+  'pressed': (1, 'The interaction variant when the user is actively pressing down on the given widget.'),
+})
 part 'radio.design.dart';
 
 /// A radio button that typically allows the user to choose only one of a predefined set of options.
@@ -12,11 +24,23 @@ part 'radio.design.dart';
 /// It is recommended to use [FSelectGroup] in conjunction with [FSelectGroupItemMixin.radio] to create a group of radio
 /// buttons.
 ///
+/// {@macro forui.widgets.label.error_transition}
+///
 /// See:
-/// * https://forui.dev/docs/form/radio for working examples.
+/// * https://forui.dev/docs/widgets/form/radio for working examples.
 /// * [FRadioStyle] for customizing a radio's appearance.
 class FRadio extends StatelessWidget {
   /// The style. Defaults to [FThemeData.radioStyle].
+  ///
+  /// To modify the current style:
+  /// ```dart
+  /// style: .delta(...)
+  /// ```
+  ///
+  /// To replace the style:
+  /// ```dart
+  /// style: FRadioStyle(...)
+  /// ```
   ///
   /// ## CLI
   /// To generate and customize this style:
@@ -24,7 +48,10 @@ class FRadio extends StatelessWidget {
   /// ```shell
   /// dart run forui style create radio
   /// ```
-  final FRadioStyle Function(FRadioStyle style)? style;
+  final FRadioStyleDelta style;
+
+  /// Whether the label is positioned before the radio (leading) instead of after it (trailing). Defaults to false.
+  final bool leadingLabel;
 
   /// The label displayed next to the radio.
   final Widget? label;
@@ -59,8 +86,9 @@ class FRadio extends StatelessWidget {
   final ValueChanged<bool>? onFocusChange;
 
   /// Creates a [FRadio].
-  const FRadio({
-    this.style,
+  const new({
+    this.style = const .context(),
+    this.leadingLabel = false,
     this.label,
     this.description,
     this.error,
@@ -76,55 +104,62 @@ class FRadio extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = this.style?.call(context.theme.radioStyle) ?? context.theme.radioStyle;
-    final formStates = {
-      if (!enabled) WidgetState.disabled,
-      if (error != null) WidgetState.error,
-      if (value) WidgetState.selected,
-    };
+    final style = this.style(context.theme.radioStyle);
+    final motionDisabled = context.accessibility.motion == .disabled;
+    final formVariants = <FFormFieldVariant>{if (!enabled) .disabled, if (error != null) .error};
+    final (layout, labelStyle) = leadingLabel
+        ? (FLabelLayout.horizontalLeading, style.leadingLabelStyle)
+        : (FLabelLayout.horizontalTrailing, style.trailingLabelStyle);
 
     return FTappable(
       style: style.tappableStyle,
       semanticsLabel: semanticsLabel,
       selected: value,
+      semanticsButton: false,
+      semanticsChecked: value,
+      semanticsInMutuallyExclusiveGroup: true,
       onPress: enabled ? () => onChange?.call(!value) : null,
       autofocus: autofocus,
       focusNode: focusNode,
       onFocusChange: onFocusChange,
-      builder: (context, states, _) {
-        states = {...states, ...formStates};
+      builder: (context, tappableVariants, _) {
+        final variants = <FVariant>{...tappableVariants, ...formVariants};
 
         return FLabel(
-          axis: .horizontal,
-          states: formStates,
-          style: style,
+          layout: layout,
+          variants: variants as Set<FFormFieldVariant>,
+          style: labelStyle,
           label: label,
           description: description,
           error: error,
           // A separate FFocusedOutline is used instead of FTappable's built-in one so that only the radio,
           // rather than the entire FLabel, is outlined.
           child: FFocusedOutline(
-            focused: states.contains(WidgetState.focused),
+            focused: tappableVariants.contains(FTappableVariant.focused),
             style: style.focusedOutlineStyle,
             child: Stack(
               alignment: .center,
               children: [
-                Container(
-                  padding: const .all(2),
+                AnimatedContainer(
+                  duration: motionDisabled ? .zero : style.motion.transitionDuration,
+                  curve: style.motion.transitionCurve,
+                  padding: style.padding,
                   decoration: BoxDecoration(
-                    border: Border.all(color: style.borderColor.resolve(states)),
-                    color: style.backgroundColor.resolve(states),
+                    border: .all(color: style.borderColor.resolve(variants), width: style.borderWidth),
+                    color: style.backgroundColor.resolve(variants),
                     shape: .circle,
                   ),
-                  child: const SizedBox.square(dimension: 10),
+                  child: SizedBox.square(dimension: style.indicatorSize),
                 ),
-                DecoratedBox(
-                  decoration: BoxDecoration(color: style.indicatorColor.resolve(states), shape: .circle),
+                AnimatedContainer(
+                  duration: motionDisabled ? .zero : style.motion.transitionDuration,
+                  curve: style.motion.transitionCurve,
+                  decoration: BoxDecoration(color: style.indicatorColor.resolve(variants), shape: .circle),
                   child: AnimatedSize(
-                    duration: style.motion.duration,
-                    reverseDuration: style.motion.reverseDuration,
-                    curve: style.motion.curve,
-                    child: value ? const SizedBox.square(dimension: 9) : const SizedBox.shrink(),
+                    duration: motionDisabled ? .zero : style.motion.selectDuration,
+                    reverseDuration: motionDisabled ? .zero : style.motion.unselectDuration,
+                    curve: style.motion.selectCurve,
+                    child: value ? SizedBox.square(dimension: style.indicatorSize) : const SizedBox.shrink(),
                   ),
                 ),
               ],
@@ -140,6 +175,7 @@ class FRadio extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(DiagnosticsProperty('style', style))
+      ..add(FlagProperty('leadingLabel', value: leadingLabel, ifTrue: 'leadingLabel'))
       ..add(StringProperty('semanticsLabel', semanticsLabel))
       ..add(FlagProperty('value', value: value, ifTrue: 'checked'))
       ..add(ObjectFlagProperty.has('onChange', onChange))
@@ -151,118 +187,106 @@ class FRadio extends StatelessWidget {
 }
 
 /// A [FRadio]'s style.
-class FRadioStyle extends FLabelStyle with _$FRadioStyleFunctions {
+class const FRadioStyle({
   /// The tappable style.
-  @override
-  final FTappableStyle tappableStyle;
+  @override required final FTappableStyle tappableStyle,
 
   /// The focused outline style.
-  @override
-  final FFocusedOutlineStyle focusedOutlineStyle;
+  @override required final FFocusedOutlineStyle focusedOutlineStyle,
+
+  /// The padding between the border and indicator circles.
+  @override required final EdgeInsetsGeometry padding,
 
   /// The [FRadio]'s border color.
-  ///
-  /// The supported states are:
-  /// * [WidgetState.disabled]
-  /// * [WidgetState.error]
-  /// * [WidgetState.focused]
-  /// * [WidgetState.hovered]
-  /// * [WidgetState.pressed]
-  /// * [WidgetState.selected]
-  @override
-  final FWidgetStateMap<Color> borderColor;
+  @override required final FVariants<FRadioVariantConstraint, FRadioVariant, Color, Delta> borderColor,
+
+  /// The border width.
+  @override required final double borderWidth,
 
   /// The [FRadio]'s background color.
-  ///
-  /// The supported states are:
-  /// * [WidgetState.disabled]
-  /// * [WidgetState.error]
-  /// * [WidgetState.focused]
-  /// * [WidgetState.hovered]
-  /// * [WidgetState.pressed]
-  /// * [WidgetState.selected]
-  @override
-  final FWidgetStateMap<Color> backgroundColor;
+  @override required final FVariants<FRadioVariantConstraint, FRadioVariant, Color, Delta> backgroundColor,
 
   /// The [FRadio]'s indicator color.
-  ///
-  /// The supported states are:
-  /// * [WidgetState.disabled]
-  /// * [WidgetState.error]
-  /// * [WidgetState.focused]
-  /// * [WidgetState.hovered]
-  /// * [WidgetState.pressed]
-  /// * [WidgetState.selected]
-  @override
-  final FWidgetStateMap<Color> indicatorColor;
+  @override required final FVariants<FRadioVariantConstraint, FRadioVariant, Color, Delta> indicatorColor,
 
-  /// The motion-related properties.
-  @override
-  final FRadioMotion motion;
+  /// The inner indicator's size.
+  @override required final double indicatorSize,
 
+  /// The label style when [FRadio.leadingLabel] is true.
+  @override required final FLabelStyle leadingLabelStyle,
+
+  /// The label style when [FRadio.leadingLabel] is false (the default).
+  @override required final FLabelStyle trailingLabelStyle,
+
+  /// The motion-related properties. Defaults to [FRadioMotion].
+  @override final FRadioMotion motion = const FRadioMotion(),
+}) with Diagnosticable, _$FRadioStyleFunctions {
   /// Creates a [FRadioStyle].
-  const FRadioStyle({
-    required this.tappableStyle,
-    required this.focusedOutlineStyle,
-    required this.borderColor,
-    required this.backgroundColor,
-    required this.indicatorColor,
-    required super.labelTextStyle,
-    required super.descriptionTextStyle,
-    required super.errorTextStyle,
-    this.motion = const FRadioMotion(),
-    super.labelPadding,
-    super.descriptionPadding,
-    super.errorPadding,
-    super.childPadding,
-  });
+  this;
 
   /// Creates a [FRadioStyle] that inherits its properties.
-  factory FRadioStyle.inherit({required FColors colors, required FStyle style}) {
-    final label = FLabelStyles.inherit(style: style).horizontalStyle;
+  factory inherit({required FColors colors, required FStyle style, required bool touch}) {
+    final labels = FLabelStyles.inherit(style: style);
+    final (padding, indicatorSize) = switch (touch) {
+      true => (const EdgeInsets.all(3), 12.0),
+      false => (const EdgeInsets.all(3), 8.0),
+    };
+
     return .new(
       tappableStyle: style.tappableStyle.copyWith(motion: FTappableMotion.none),
       focusedOutlineStyle: FFocusedOutlineStyle(color: colors.primary, borderRadius: .circular(100)),
-      borderColor: FWidgetStateMap({
-        WidgetState.error: colors.error,
-        WidgetState.disabled: colors.disable(colors.primary),
-        WidgetState.any: colors.primary,
-      }),
-      backgroundColor: .all(colors.background),
-      indicatorColor: FWidgetStateMap({
-        WidgetState.error: colors.error,
-        WidgetState.disabled: colors.disable(colors.primary),
-        WidgetState.any: colors.primary,
-      }),
-      labelTextStyle: style.formFieldStyle.labelTextStyle,
-      descriptionTextStyle: style.formFieldStyle.descriptionTextStyle,
-      errorTextStyle: style.formFieldStyle.errorTextStyle,
-      labelPadding: label.labelPadding,
-      descriptionPadding: label.descriptionPadding,
-      errorPadding: label.errorPadding,
-      childPadding: label.childPadding,
+      padding: padding,
+      borderColor: FVariants(
+        colors.mutedForeground,
+        variants: {
+          [.disabled]: colors.disable(colors.mutedForeground),
+          //
+          [.error]: colors.error,
+          [.error.and(.disabled)]: colors.disable(colors.error),
+        },
+      ),
+      borderWidth: style.borderWidth,
+      indicatorSize: indicatorSize,
+      backgroundColor: FVariants(
+        colors.card,
+        variants: {
+          [.disabled]: colors.disable(colors.card),
+        },
+      ),
+      indicatorColor: FVariants(
+        colors.primary,
+        variants: {
+          [.disabled]: colors.disable(colors.primary),
+          //
+          [.error]: colors.error,
+          [.error.and(.disabled)]: colors.disable(colors.error),
+        },
+      ),
+      leadingLabelStyle: labels.horizontalLeadingStyle,
+      trailingLabelStyle: labels.horizontalTrailingStyle,
     );
   }
 }
 
 /// The motion-related properties for a [FRadio].
-class FRadioMotion with Diagnosticable, _$FRadioMotionFunctions {
+///
+/// All motion is automatically disabled when [FAccessibility.motion] is [FAccessibilityMotion.disabled].
+class const FRadioMotion({
+  /// The duration of the transition between states. Defaults to 100ms.
+  @override final Duration transitionDuration = const Duration(milliseconds: 100),
+
+  /// The curve of the transition between states. Defaults to [Curves.linear].
+  @override final Curve transitionCurve = Curves.linear,
+
   /// The duration of the animation when selected. Defaults to 100ms.
-  @override
-  final Duration duration;
+  @override final Duration selectDuration = const Duration(milliseconds: 100),
 
-  /// The duration of the reverse animation when unselected. Defaults to 100ms.
-  @override
-  final Duration reverseDuration;
+  /// The duration of the animation when unselected. Defaults to 100ms.
+  @override final Duration unselectDuration = const Duration(milliseconds: 100),
 
-  /// The curve of the animation. Defaults to [Curves.easeOutCirc].
-  @override
-  final Curve curve;
-
+  /// The curve of the select & unselect animation. Defaults to [Curves.easeOutCirc].
+  @override final Curve selectCurve = Curves.easeOutCirc,
+}) with Diagnosticable, _$FRadioMotionFunctions {
   /// Creates a [FRadioMotion].
-  const FRadioMotion({
-    this.duration = const Duration(milliseconds: 100),
-    this.reverseDuration = const Duration(milliseconds: 100),
-    this.curve = Curves.easeOutCirc,
-  });
+  this;
 }

@@ -13,54 +13,6 @@ class FLocalizationsVi extends FLocalizations {
   FLocalizationsVi([String locale = 'vi']) : super(locale);
 
   @override
-  String fullDate(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMMd(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String year(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.y(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String yearMonth(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMM(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String abbreviatedMonth(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.MMM(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String day(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.d(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String shortDate(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.yMd(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
   String get barrierLabel => 'Scrim';
 
   @override
@@ -70,6 +22,60 @@ class FLocalizationsVi extends FLocalizations {
 
   @override
   String get autocompleteNoResults => 'Không tìm thấy kết quả phù hợp.';
+
+  @override
+  String autocompleteResults(int count) {
+    return 'Có $count kết quả';
+  }
+
+  @override
+  String autocompleteSuggestion(String suggestion) {
+    return 'Đề xuất: $suggestion';
+  }
+
+  @override
+  String bottomNavigationBarTabSemanticsLabel(int tabIndex, int tabCount) {
+    return 'Thẻ $tabIndex trong tổng số $tabCount';
+  }
+
+  @override
+  String get breadcrumbCollapsedSemanticsLabel => 'Thêm';
+
+  @override
+  String get calendarNextMonthSemanticsLabel => 'Tháng sau';
+
+  @override
+  String get calendarNextYearSemanticsLabel => 'Năm sau';
+
+  @override
+  String get calendarNextYearsSemanticsLabel => 'Các năm sau';
+
+  @override
+  String get calendarPreviousMonthSemanticsLabel => 'Tháng trước';
+
+  @override
+  String get calendarPreviousYearSemanticsLabel => 'Năm trước';
+
+  @override
+  String get calendarPreviousYearsSemanticsLabel => 'Các năm trước';
+
+  @override
+  String get calendarShowDaysSemanticsHint => 'Hiển thị ngày';
+
+  @override
+  String get calendarShowMonthPickerSemanticsHint => 'Hiển thị bộ chọn tháng';
+
+  @override
+  String get calendarShowMonthYearPickerSemanticsHint => 'Hiển thị bộ chọn tháng và năm';
+
+  @override
+  String get calendarShowYearPickerSemanticsHint => 'Hiển thị bộ chọn năm';
+
+  @override
+  String get calendarTodaySemanticsLabel => 'Hôm nay';
+
+  @override
+  String get contextMenuSemanticsLabel => 'Trình đơn ngữ cảnh';
 
   @override
   String get dateFieldHint => 'Chọn ngày';
@@ -84,7 +90,21 @@ class FLocalizationsVi extends FLocalizations {
   String get shortDateSuffix => '';
 
   @override
+  String get dateTimePickerToday => 'Hôm nay';
+
+  @override
   String get dialogSemanticsLabel => 'Hộp thoại';
+
+  @override
+  String get headerBackSemanticsLabel => 'Quay lại';
+
+  @override
+  String get headerCloseSemanticsLabel => 'Đóng';
+
+  @override
+  String paginationPageSemanticsLabel(int page) {
+    return 'Trang $page';
+  }
 
   @override
   String get paginationPreviousSemanticsLabel => 'Trước';
@@ -102,6 +122,9 @@ class FLocalizationsVi extends FLocalizations {
   String get multiSelectHint => 'Chọn các mục';
 
   @override
+  String get multiSelectTagSemanticsLabel => 'Xóa';
+
+  @override
   String get selectHint => 'Chọn một mục';
 
   @override
@@ -111,6 +134,11 @@ class FLocalizationsVi extends FLocalizations {
   String get selectNoResults => 'Không có kết quả phù hợp.';
 
   @override
+  String selectResults(int count) {
+    return 'Có $count kết quả';
+  }
+
+  @override
   String get selectScrollUpSemanticsLabel => 'Cuộn lên';
 
   @override
@@ -118,6 +146,25 @@ class FLocalizationsVi extends FLocalizations {
 
   @override
   String get sheetSemanticsLabel => 'Bảng';
+
+  @override
+  String get sliderSwitchThumbsSemanticsHint => 'Nhấn đúp để chuyển núm trượt';
+
+  @override
+  String get sliderSelectMinThumbSemanticsLabel => 'Chọn núm trượt tối thiểu';
+
+  @override
+  String get sliderSelectMaxThumbSemanticsLabel => 'Chọn núm trượt tối đa';
+
+  @override
+  String sliderMinSemanticsValue(String value) {
+    return 'Tối thiểu, $value';
+  }
+
+  @override
+  String sliderMaxSemanticsValue(String value) {
+    return 'Tối đa, $value';
+  }
 
   @override
   String get textFieldEmailLabel => 'Email';
@@ -148,4 +195,10 @@ class FLocalizationsVi extends FLocalizations {
 
   @override
   String get timeFieldInvalidDateError => 'Thời gian không hợp lệ.';
+
+  @override
+  String get timePickerHourSemanticsLabel => 'Giờ';
+
+  @override
+  String get timePickerMinuteSemanticsLabel => 'Phút';
 }

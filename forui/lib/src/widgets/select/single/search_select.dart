@@ -7,7 +7,7 @@ class _SearchSelect<T> extends FSelect<T> {
   final Widget Function(BuildContext context, FSelectSearchStyle style) contentLoadingBuilder;
   final Widget Function(BuildContext context, Object? error, StackTrace stackTrace)? contentErrorBuilder;
 
-  const _SearchSelect({
+  const new({
     required this.filter,
     required this.contentBuilder,
     required super.format,
@@ -16,6 +16,7 @@ class _SearchSelect<T> extends FSelect<T> {
     this.contentErrorBuilder,
     super.control,
     super.popoverControl,
+    super.size,
     super.style,
     super.autofocus,
     super.focusNode,
@@ -39,20 +40,29 @@ class _SearchSelect<T> extends FSelect<T> {
     super.mouseCursor,
     super.canRequestFocus,
     super.clearable,
+    super.clearIconBuilder,
+    super.popoverBuilder,
     super.contentAnchor,
     super.fieldAnchor,
     super.contentConstraints,
     super.contentSpacing,
     super.contentOverflow,
+    super.contentUseViewPadding,
+    super.contentUseViewInsets,
+    super.contentOverlayLocation,
     super.contentOffset,
     super.contentHideRegion,
     super.contentGroupId,
+    super.contentCutout,
+    super.contentCutoutBuilder,
     super.autoHide,
+    super.retainFocus,
     super.contentEmptyBuilder,
     super.contentScrollController,
     super.contentScrollHandles,
     super.contentPhysics,
     super.contentDivider,
+    super.formFieldKey,
     super.key,
   }) : super._();
 
@@ -74,13 +84,19 @@ class _SearchSelect<T> extends FSelect<T> {
 
 class _SearchSelectState<T> extends _State<_SearchSelect<T>, T> {
   @override
-  Widget content(BuildContext context, FSelectStyle style) => SearchContent<T>(
+  Widget content(
+    BuildContext context,
+    FSelectStyle style, {
+    required bool autofocusFirst,
+    required bool Function(T) autofocus,
+  }) => SearchContent<T>(
     scrollController: widget.contentScrollController,
     searchStyle: style.searchStyle,
     contentStyle: style.contentStyle,
     properties: widget.searchFieldProperties,
     scrollHandles: widget.contentScrollHandles,
-    first: _controller.value == null,
+    autofocusFirst: autofocusFirst,
+    autofocus: autofocus,
     enabled: widget.enabled,
     physics: widget.contentPhysics,
     divider: widget.contentDivider,

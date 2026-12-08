@@ -1,8 +1,11 @@
-import 'package:flutter/material.dart';
+@Tags(['golden'])
+library;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:forui/forui.dart';
+
 import '../../test_scaffold.dart';
 
 void main() {
@@ -12,9 +15,9 @@ void main() {
         TestScaffold.blue(
           child: FButton(
             autofocus: true,
-            style: TestScaffold.blueScreen.buttonStyles.primary,
-            prefix: const Icon(FIcons.circlePlay),
-            suffix: const Icon(FIcons.circleStop),
+            style: TestScaffold.blueScreen.buttonStyles.base.base,
+            prefix: const Icon(FLucideIcons.circlePlay),
+            suffix: const Icon(FLucideIcons.circleStop),
             onPress: () {},
             child: const Text('Button'),
           ),
@@ -28,8 +31,8 @@ void main() {
       await tester.pumpWidget(
         TestScaffold.blue(
           child: FButton.icon(
-            style: TestScaffold.blueScreen.buttonStyles.primary,
-            child: const Icon(FIcons.circleStop),
+            style: TestScaffold.blueScreen.buttonStyles.base.base,
+            child: const Icon(FLucideIcons.circleStop),
             onPress: () {},
           ),
         ),
@@ -41,20 +44,20 @@ void main() {
 
   for (final theme in TestScaffold.themes) {
     for (final (name, variant) in [
-      ('primary', FButtonStyle.primary()),
-      ('secondary', FButtonStyle.secondary()),
-      ('destructive', FButtonStyle.destructive()),
-      ('outline', FButtonStyle.outline()),
-      ('ghost', FButtonStyle.ghost()),
+      ('primary', FButtonVariant.primary),
+      ('secondary', FButtonVariant.secondary),
+      ('destructive', FButtonVariant.destructive),
+      ('outline', FButtonVariant.outline),
+      ('ghost', FButtonVariant.ghost),
     ]) {
       testWidgets('${theme.name} enabled with FButtonContent', (tester) async {
         await tester.pumpWidget(
           TestScaffold(
             theme: theme.data,
             child: FButton(
-              style: variant,
-              prefix: const Icon(FIcons.circlePlay),
-              suffix: const Icon(FIcons.circleStop),
+              variant: variant,
+              prefix: const Icon(FLucideIcons.circlePlay),
+              suffix: const Icon(FLucideIcons.circleStop),
               onPress: () {},
               child: const Text('Button'),
             ),
@@ -72,10 +75,10 @@ void main() {
           TestScaffold(
             theme: theme.data,
             child: FButton(
-              style: variant,
+              variant: variant,
               mainAxisSize: .min,
-              prefix: const Icon(FIcons.circlePlay),
-              suffix: const Icon(FIcons.circleStop),
+              prefix: const Icon(FLucideIcons.circlePlay),
+              suffix: const Icon(FLucideIcons.circleStop),
               onPress: () {},
               child: const Text('Button'),
             ),
@@ -93,9 +96,9 @@ void main() {
           TestScaffold(
             theme: theme.data,
             child: FButton(
-              style: variant,
-              prefix: const Icon(FIcons.circlePlay),
-              suffix: const Icon(FIcons.circleStop),
+              variant: variant,
+              prefix: const Icon(FLucideIcons.circlePlay),
+              suffix: const Icon(FLucideIcons.circleStop),
               onPress: () {},
               child: const Text('Button'),
             ),
@@ -119,9 +122,9 @@ void main() {
           TestScaffold(
             theme: theme.data,
             child: FButton(
-              style: variant,
-              prefix: const Icon(FIcons.circlePlay),
-              suffix: const Icon(FIcons.circleStop),
+              variant: variant,
+              prefix: const Icon(FLucideIcons.circlePlay),
+              suffix: const Icon(FLucideIcons.circleStop),
               onPress: () {},
               child: const Text('Button'),
             ),
@@ -141,14 +144,17 @@ void main() {
       });
 
       testWidgets('${theme.name} focused', (tester) async {
+        FocusManager.instance.highlightStrategy = .alwaysTraditional;
+        addTearDown(() => FocusManager.instance.highlightStrategy = .automatic);
+
         await tester.pumpWidget(
           TestScaffold(
             theme: theme.data,
             child: FButton(
               autofocus: true,
-              style: variant,
-              prefix: const Icon(FIcons.circlePlay),
-              suffix: const Icon(FIcons.circleStop),
+              variant: variant,
+              prefix: const Icon(FLucideIcons.circlePlay),
+              suffix: const Icon(FLucideIcons.circleStop),
               onPress: () {},
               child: const Text('Button'),
             ),
@@ -163,9 +169,9 @@ void main() {
           TestScaffold(
             theme: theme.data,
             child: FButton(
-              style: variant,
-              prefix: const Icon(FIcons.circlePlay),
-              suffix: const Icon(FIcons.circleStop),
+              variant: variant,
+              prefix: const Icon(FLucideIcons.circlePlay),
+              suffix: const Icon(FLucideIcons.circleStop),
               onPress: null,
               child: const Text('Button'),
             ),
@@ -183,7 +189,7 @@ void main() {
           TestScaffold(
             theme: theme.data,
             child: FButton.raw(
-              style: variant,
+              variant: variant,
               onPress: () {},
               child: Padding(
                 padding: const .all(50),
@@ -213,7 +219,7 @@ void main() {
           TestScaffold(
             theme: theme.data,
             child: FButton.raw(
-              style: variant,
+              variant: variant,
               onPress: null,
               child: Padding(
                 padding: const .all(50),
@@ -242,7 +248,7 @@ void main() {
         await tester.pumpWidget(
           TestScaffold(
             theme: theme.data,
-            child: FButton.icon(onPress: () {}, style: variant, child: const Icon(FIcons.chevronRight)),
+            child: FButton.icon(onPress: () {}, variant: variant, child: const Icon(FLucideIcons.chevronRight)),
           ),
         );
 
@@ -256,7 +262,7 @@ void main() {
         await tester.pumpWidget(
           TestScaffold(
             theme: theme.data,
-            child: FButton.icon(onPress: null, style: variant, child: const Icon(FIcons.chevronRight)),
+            child: FButton.icon(onPress: null, variant: variant, child: const Icon(FLucideIcons.chevronRight)),
           ),
         );
 
@@ -270,7 +276,7 @@ void main() {
             child: FButton(
               prefix: const FCircularProgress(),
               onPress: () {},
-              style: variant,
+              variant: variant,
               child: const Text('Loading'),
             ),
           ),
@@ -289,7 +295,7 @@ void main() {
             child: FButton(
               prefix: const FCircularProgress(),
               onPress: null,
-              style: variant,
+              variant: variant,
               child: const Text('Loading'),
             ),
           ),
@@ -300,6 +306,80 @@ void main() {
           matchesGoldenFile('button/${theme.name}/$name/circular-progress-disabled-button.png'),
         );
       });
+
+      testWidgets('${theme.name} selected', (tester) async {
+        await tester.pumpWidget(
+          TestScaffold(
+            theme: theme.data,
+            child: FButton(
+              variant: variant,
+              selected: true,
+              prefix: const Icon(FLucideIcons.circlePlay),
+              suffix: const Icon(FLucideIcons.circleStop),
+              onPress: () {},
+              child: const Text('Button'),
+            ),
+          ),
+        );
+
+        await expectLater(find.byType(TestScaffold), matchesGoldenFile('button/${theme.name}/$name/selected.png'));
+      });
+
+      testWidgets('${theme.name} selected and disabled', (tester) async {
+        await tester.pumpWidget(
+          TestScaffold(
+            theme: theme.data,
+            child: FButton(
+              variant: variant,
+              selected: true,
+              prefix: const Icon(FLucideIcons.circlePlay),
+              suffix: const Icon(FLucideIcons.circleStop),
+              onPress: null,
+              child: const Text('Button'),
+            ),
+          ),
+        );
+
+        await expectLater(
+          find.byType(TestScaffold),
+          matchesGoldenFile('button/${theme.name}/$name/selected-disabled.png'),
+        );
+      });
     }
+  }
+
+  for (final (name, size) in [
+    ('xs', FButtonSizeVariant.xs),
+    ('sm', FButtonSizeVariant.sm),
+    ('md', FButtonSizeVariant.md),
+    ('lg', FButtonSizeVariant.lg),
+  ]) {
+    testWidgets('$name content', (tester) async {
+      await tester.pumpWidget(
+        TestScaffold(
+          child: FButton(
+            variant: .outline,
+            size: size,
+            mainAxisSize: .min,
+            prefix: const Icon(FLucideIcons.mail),
+            suffix: const Icon(FLucideIcons.chevronRight),
+            onPress: () {},
+            child: const Text('Button'),
+          ),
+        ),
+      );
+
+      await expectLater(find.byType(TestScaffold), matchesGoldenFile('button/size/$name-content.png'));
+    });
+
+    testWidgets('$name icon', (tester) async {
+      await tester.pumpWidget(
+        TestScaffold(
+          child: FButton.icon(size: size, onPress: () {}, child: const Icon(FLucideIcons.chevronRight)),
+        ),
+      );
+
+      await expectLater(find.byType(TestScaffold), matchesGoldenFile('button/size/$name-icon.png'));
+    });
   }
 }

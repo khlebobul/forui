@@ -1,13 +1,17 @@
 name: _
 environment:
-  sdk: ">=3.10.0 <4.0.0"
-  flutter: ">=3.38.0"
+  sdk: ">=3.14.0 <4.0.0"
+  flutter: ">=3.50.0"
 workspace:
+  - create
+  - docs_snippets
   - forui
-  - forui_assets
+  - forui_cli
   - forui_hooks
   - forui_internal_gen
-  - samples
+  - forui_lucide
+  - forui_phosphor
+  - spotlight
 
 dev_dependencies:
-  flint: ^2.13.0
+  flint: '>=2.17.0 <2.18.0'

@@ -15,18 +15,28 @@ part 'sidebar_group.design.dart';
 /// action. The label is typically used to describe the group, while the action can be used for group-level operations.
 ///
 /// See:
-/// * https://forui.dev/docs/navigation/sidebar for working examples.
+/// * https://forui.dev/docs/widgets/navigation/sidebar for working examples.
 /// * [FSidebarGroupStyle] for customizing a sidebar group's appearance.
 class FSidebarGroup extends StatelessWidget {
   /// The sidebar group's style.
+  ///
+  /// To modify the current style:
+  /// ```dart
+  /// style: .delta(...)
+  /// ```
+  ///
+  /// To replace the style:
+  /// ```dart
+  /// style: FSidebarGroupStyle(...)
+  /// ```
   ///
   /// ## CLI
   /// To generate and customize this style:
   ///
   /// ```shell
-  /// dart run forui style create sidebar
+  /// dart run forui style create sidebar-group
   /// ```
-  final FSidebarGroupStyle Function(FSidebarGroupStyle style)? style;
+  final FSidebarGroupStyleDelta style;
 
   /// The label of the group.
   final Widget? label;
@@ -37,8 +47,8 @@ class FSidebarGroup extends StatelessWidget {
   /// Called when the action's hover state changes.
   final ValueChanged<bool>? onActionHoverChange;
 
-  /// Called when the action's state changes.
-  final ValueChanged<FWidgetStatesDelta>? onActionStateChange;
+  /// Called when the action's variant changes.
+  final FTappableVariantChangeCallback? onActionVariantChange;
 
   /// Called when the action is pressed.
   final VoidCallback? onActionPress;
@@ -50,13 +60,13 @@ class FSidebarGroup extends StatelessWidget {
   final List<Widget> children;
 
   /// Creates a [FSidebarGroup].
-  const FSidebarGroup({
+  const new({
     required this.children,
-    this.style,
+    this.style = const .context(),
     this.label,
     this.action,
     this.onActionHoverChange,
-    this.onActionStateChange,
+    this.onActionVariantChange,
     this.onActionPress,
     this.onActionLongPress,
     super.key,
@@ -64,10 +74,7 @@ class FSidebarGroup extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final sidebarData = FSidebarData.maybeOf(context);
-    final inheritedStyle = sidebarData?.style.groupStyle ?? context.theme.sidebarStyle.groupStyle;
-    final style = this.style?.call(inheritedStyle) ?? inheritedStyle;
-
+    final style = this.style(FSidebarData.maybeOf(context)?.style.groupStyle ?? context.theme.sidebarStyle.groupStyle);
     return FSidebarGroupData(
       style: style,
       child: Padding(
@@ -92,12 +99,12 @@ class FSidebarGroup extends StatelessWidget {
                         style: style.tappableStyle,
                         focusedOutlineStyle: style.focusedOutlineStyle,
                         onHoverChange: onActionHoverChange,
-                        onStateChange: onActionStateChange,
+                        onVariantChange: onActionVariantChange,
                         onPress: onActionPress,
                         onLongPress: onActionLongPress,
-                        builder: (_, states, child) =>
-                            IconTheme(data: style.actionStyle.resolve(states), child: child!),
-                        child: action!,
+                        builder: (_, variants, child) =>
+                            IconTheme(data: style.actionStyle.resolve(variants), child: child!),
+                        child: action,
                       )
                     else
                       const SizedBox(),
@@ -120,7 +127,7 @@ class FSidebarGroup extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(ObjectFlagProperty.has('onActionHoverChange', onActionHoverChange))
-      ..add(ObjectFlagProperty.has('onActionStateChange', onActionStateChange))
+      ..add(ObjectFlagProperty.has('onActionVariantChange', onActionVariantChange))
       ..add(ObjectFlagProperty.has('onActionPress', onActionPress))
       ..add(ObjectFlagProperty.has('onActionLongPress', onActionLongPress))
       ..add(DiagnosticsProperty('style', style));
@@ -140,7 +147,7 @@ class FSidebarGroupData extends InheritedWidget {
   final FSidebarGroupStyle style;
 
   /// Creates a [FSidebarGroupData].
-  const FSidebarGroupData({required this.style, required super.child, super.key});
+  const new({required this.style, required super.child, super.key});
 
   @override
   bool updateShouldNotify(FSidebarGroupData old) => style != old.style;
@@ -153,71 +160,58 @@ class FSidebarGroupData extends InheritedWidget {
 }
 
 /// The style for a [FSidebarGroup].
-class FSidebarGroupStyle with Diagnosticable, _$FSidebarGroupStyleFunctions {
-  /// The padding. Defaults to `EdgeInsets.symmetric(horizontal: 16)`.
-  @override
-  final EdgeInsets padding;
-
-  /// The spacing between the label and action in the header. Defaults to 8.
-  @override
-  final double headerSpacing;
-
-  /// The padding around the header. Defaults to `EdgeInsets.fromLTRB(12, 0, 8, 2)`.
-  @override
-  final EdgeInsetsGeometry headerPadding;
-
+class const FSidebarGroupStyle({
   /// The label's text style.
-  @override
-  final TextStyle labelStyle;
+  @override required final TextStyle labelStyle,
 
   /// The action's style.
   @override
-  final FWidgetStateMap<IconThemeData> actionStyle;
-
-  /// The spacing between children. Defaults to 2.
-  @override
-  final double childrenSpacing;
-
-  /// The padding around the children. Defaults to `EdgeInsets.fromLTRB(0, 0, 0, 24)`.
-  @override
-  final EdgeInsetsGeometry childrenPadding;
+  required final FVariants<FTappableVariantConstraint, FTappableVariant, IconThemeData, IconThemeDataDelta> actionStyle,
 
   /// The tappable action's style.
-  @override
-  final FTappableStyle tappableStyle;
+  @override required final FTappableStyle tappableStyle,
 
   /// The focused outline style.
-  @override
-  final FFocusedOutlineStyle focusedOutlineStyle;
+  @override required final FFocusedOutlineStyle focusedOutlineStyle,
 
   /// The item's style.
-  @override
-  final FSidebarItemStyle itemStyle;
+  @override required final FSidebarItemStyle itemStyle,
 
+  /// The padding. Defaults to `EdgeInsets.symmetric(horizontal: 16)`.
+  @override final EdgeInsets padding = const .symmetric(horizontal: 16),
+
+  /// The spacing between the label and action in the header. Defaults to 8.
+  @override final double headerSpacing = 8,
+
+  /// The padding around the header. Defaults to `EdgeInsets.fromLTRB(8, 0, 8, 2)`.
+  @override final EdgeInsetsGeometry headerPadding = const .fromLTRB(8, 0, 8, 2),
+
+  /// The spacing between children. Defaults to 4.
+  @override final double childrenSpacing = 4,
+
+  /// The padding around the children. Defaults to `EdgeInsets.fromLTRB(0, 0, 0, 16)`.
+  @override final EdgeInsetsGeometry childrenPadding = const .fromLTRB(0, 0, 0, 16),
+}) with Diagnosticable, _$FSidebarGroupStyleFunctions {
   /// Creates a [FSidebarGroupStyle].
-  const FSidebarGroupStyle({
-    required this.labelStyle,
-    required this.actionStyle,
-    required this.tappableStyle,
-    required this.focusedOutlineStyle,
-    required this.itemStyle,
-    this.padding = const .symmetric(horizontal: 16),
-    this.headerSpacing = 8,
-    this.headerPadding = const .fromLTRB(12, 0, 8, 2),
-    this.childrenSpacing = 2,
-    this.childrenPadding = const .fromLTRB(0, 0, 0, 24),
-  });
+  this;
 
   /// Creates a [FSidebarGroupStyle] that inherits its properties.
-  FSidebarGroupStyle.inherit({required FColors colors, required FTypography typography, required FStyle style})
-    : this(
-        labelStyle: typography.sm.copyWith(color: colors.mutedForeground, overflow: .ellipsis, fontWeight: .w500),
-        actionStyle: FWidgetStateMap({
-          WidgetState.hovered | WidgetState.pressed: IconThemeData(color: colors.primary, size: 18),
-          WidgetState.any: IconThemeData(color: colors.mutedForeground, size: 18),
-        }),
-        tappableStyle: style.tappableStyle,
-        focusedOutlineStyle: style.focusedOutlineStyle,
-        itemStyle: .inherit(colors: colors, typography: typography, style: style),
-      );
+  new inherit({
+    required FColors colors,
+    required FTypography typography,
+    required FIcons icons,
+    required FStyle style,
+    required bool touch,
+  }) : this(
+         labelStyle: typography.body.xs.copyWith(color: colors.mutedForeground, overflow: .ellipsis, fontWeight: .w500),
+         actionStyle: FVariants.from(
+           IconThemeData(color: colors.mutedForeground, size: typography.body.md.fontSize),
+           variants: {
+             [.hovered, .pressed]: .delta(color: colors.foreground),
+           },
+         ),
+         tappableStyle: style.tappableStyle,
+         focusedOutlineStyle: style.focusedOutlineStyle,
+         itemStyle: .inherit(colors: colors, typography: typography, icons: icons, style: style, touch: touch),
+       );
 }

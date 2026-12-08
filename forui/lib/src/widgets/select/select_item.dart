@@ -1,17 +1,25 @@
+// ignore_for_file: unnecessary_ignore
+
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 
+import 'package:material_ui/material_ui.dart';
 import 'package:meta/meta.dart';
 
 import 'package:forui/forui.dart';
+import 'package:forui/src/foundation/annotations.dart';
+import 'package:forui/src/theme/variant.dart';
 import 'package:forui/src/widgets/select/content/content.dart';
 import 'package:forui/src/widgets/select/content/inherited_controller.dart';
 
+@Variants('FSelectSection', {
+  'disabled': (2, 'The semantic variant when this widget is disabled and cannot be interacted with.'),
+})
 part 'select_item.design.dart';
 
-Widget? _defaultSuffixBuilder(BuildContext _, bool selected) => selected ? const Icon(FIcons.check) : null;
+Widget? _defaultSuffixBuilder(BuildContext context, bool selected) =>
+    selected ? context.theme.icons.check(context) : null;
 
 /// A marker interface which denotes that mixed-in widgets can be used in a [FSelect].
 mixin FSelectItemMixin on Widget {
@@ -23,7 +31,7 @@ mixin FSelectItemMixin on Widget {
   static FSelectSection<T> section<T>({
     required Widget label,
     required Map<String, T> items,
-    FSelectSectionStyle Function(FSelectSectionStyle style)? style,
+    FSelectSectionStyleDelta style = const .context(),
     bool? enabled,
     FItemDivider divider = .none,
     Key? key,
@@ -35,7 +43,7 @@ mixin FSelectItemMixin on Widget {
   static FSelectSection<T> richSection<T>({
     required Widget label,
     required List<FSelectItem<T>> children,
-    FSelectSectionStyle Function(FSelectSectionStyle style)? style,
+    FSelectSectionStyleDelta style = const .context(),
     bool? enabled,
     FItemDivider divider = .none,
     Key? key,
@@ -49,7 +57,7 @@ mixin FSelectItemMixin on Widget {
   static FSelectItem<T> item<T>({
     required Widget title,
     required T value,
-    FItemStyle Function(FItemStyle style)? style,
+    FItemStyleDelta style = const .context(),
     bool? enabled,
     Widget? prefix,
     Widget? subtitle,
@@ -73,7 +81,7 @@ mixin FSelectItemMixin on Widget {
   static FSelectItem<T> raw<T>({
     required Widget child,
     required T value,
-    FItemStyle Function(FItemStyle style)? style,
+    FItemStyleDelta style = const .context(),
     bool? enabled,
     Widget? prefix,
     Key? key,
@@ -84,13 +92,23 @@ mixin FSelectItemMixin on Widget {
 class FSelectSection<T> extends StatelessWidget with FSelectItemMixin {
   /// The style. Defaults to the [FSelectSectionStyle] inherited from the parent [FSelect].
   ///
+  /// To modify the current style:
+  /// ```dart
+  /// style: .delta(...)
+  /// ```
+  ///
+  /// To replace the style:
+  /// ```dart
+  /// style: FSelectSectionStyle(...)
+  /// ```
+  ///
   /// ## CLI
   /// To generate and customize this style:
   ///
   /// ```shell
   /// dart run forui style create select-section
   /// ```
-  final FSelectSectionStyle Function(FSelectSectionStyle style)? style;
+  final FSelectSectionStyleDelta style;
 
   /// True if the section is enabled. Disabled sections cannot be selected, and is skipped during traversal.
   ///
@@ -112,10 +130,10 @@ class FSelectSection<T> extends StatelessWidget with FSelectItemMixin {
   ///
   /// For more control over the items' appearances, use [FSelectSection.rich].
   /// {@endtemplate}
-  FSelectSection({
+  new({
     required Widget label,
     required Map<String, T> items,
-    FSelectSectionStyle Function(FSelectSectionStyle style)? style,
+    FSelectSectionStyleDelta style = const .context(),
     bool? enabled,
     FItemDivider divider = .none,
     Key? key,
@@ -131,10 +149,10 @@ class FSelectSection<T> extends StatelessWidget with FSelectItemMixin {
   /// {@template forui.widgets.FSelectSection.rich}
   /// Creates a [FSelectSection] with the given [children].
   /// {@endtemplate}
-  const FSelectSection.rich({
+  const new rich({
     required this.label,
     required this.children,
-    this.style,
+    this.style = const .context(),
     this.enabled,
     this.divider = .none,
     super.key,
@@ -144,20 +162,21 @@ class FSelectSection<T> extends StatelessWidget with FSelectItemMixin {
   Widget build(BuildContext context) {
     final content = ContentData.of<T>(context);
     final enabled = this.enabled ?? content.enabled;
-    final style = this.style?.call(content.style) ?? content.style;
-    final itemStyle = style.itemStyle.call(context);
+    final style = this.style(content.style);
 
     return ContentData<T>(
       style: style,
       enabled: enabled,
-      first: false,
+      autofocusFirst: false,
+      autofocus: content.autofocus,
+      visible: content.visible,
       ensureVisible: content.ensureVisible,
       child: Column(
         mainAxisSize: .min,
         crossAxisAlignment: .start,
         children: [
           DefaultTextStyle.merge(
-            style: style.labelTextStyle.resolve({if (!enabled) .disabled}),
+            style: style.labelTextStyle.resolve({if (!enabled) FSelectSectionVariant.disabled}),
             child: Padding(padding: style.labelPadding, child: label),
           ),
           // There is an edge case where a non-first, enabled child of a disabled section will not be auto-focused.
@@ -165,11 +184,13 @@ class FSelectSection<T> extends StatelessWidget with FSelectItemMixin {
           if (children.firstOrNull case final first?)
             ContentData<T>(
               style: style,
-              first: content.first,
               enabled: enabled,
+              autofocusFirst: content.autofocusFirst,
+              autofocus: content.autofocus,
+              visible: content.visible,
               ensureVisible: content.ensureVisible,
               child: FInheritedItemData.merge(
-                style: itemStyle,
+                styles: .all(style.itemStyle),
                 divider: divider,
                 index: 0,
                 last: children.length == 1,
@@ -178,12 +199,13 @@ class FSelectSection<T> extends StatelessWidget with FSelectItemMixin {
             ),
           for (final (i, child) in children.indexed.skip(1))
             FInheritedItemData.merge(
-              style: itemStyle,
+              styles: .all(style.itemStyle),
               divider: divider,
               index: i,
               last: i == children.length - 1,
               child: child,
             ),
+          if (style.spacing > 0) SizedBox(height: style.spacing),
         ],
       ),
     );
@@ -200,103 +222,95 @@ class FSelectSection<T> extends StatelessWidget with FSelectItemMixin {
 }
 
 /// A [FSelectSection]'s style.
-class FSelectSectionStyle with Diagnosticable, _$FSelectSectionStyleFunctions {
-  /// The enabled label's text style.
-  ///
-  /// Supported states:
-  /// * [WidgetState.disabled]
+class FSelectSectionStyle({
+  /// The label's text style.
   @override
-  final FWidgetStateMap<TextStyle> labelTextStyle;
+  required final FVariants<FSelectSectionVariantConstraint, FSelectSectionVariant, TextStyle, TextStyleDelta>
+  labelTextStyle,
 
-  /// The padding around the label. Defaults to `EdgeInsetsDirectional.only(start: 15, top: 7.5, bottom: 7.5, end: 10)`.
-  @override
-  final EdgeInsetsGeometry labelPadding;
+  /// The color of the divider between items in this section.
+  @override required final FVariants<FSelectSectionVariantConstraint, FSelectSectionVariant, Color, Delta> dividerColor,
 
-  /// The divider's style.
-  ///
-  /// Supported states:
-  /// * [WidgetState.disabled]
-  @override
-  final FWidgetStateMap<Color> dividerColor;
-
-  /// The divider's width.
-  @override
-  final double dividerWidth;
+  /// The width of the divider between items in this section.
+  @override required final double dividerWidth,
 
   /// The section's items' style.
-  @override
-  final FItemStyle itemStyle;
+  @override required final FItemStyle itemStyle,
 
+  /// The padding around the label. Defaults to `EdgeInsetsDirectional.only(start: 14, top: 6, bottom: 6, end: 10)`.
+  @override final EdgeInsetsGeometry labelPadding = const .directional(start: 14, top: 6, bottom: 6, end: 10),
+
+  /// The spacing below the section. Defaults to 4.
+  ///
+  /// ## Contract
+  /// Throws [AssertionError] if [spacing] is negative.
+  @override final double spacing = 4,
+}) with Diagnosticable, _$FSelectSectionStyleFunctions {
   /// Creates a [FSelectSectionStyle].
-  FSelectSectionStyle({
-    required this.labelTextStyle,
-    required this.dividerColor,
-    required this.dividerWidth,
-    required this.itemStyle,
-    this.labelPadding = const .directional(start: 15, top: 7.5, bottom: 7.5, end: 10),
-  });
+  this : assert(0 <= spacing, 'spacing ($spacing) must be >= 0');
 
   /// Creates a [FSelectSectionStyle] that inherits its properties.
-  factory FSelectSectionStyle.inherit({
+  factory inherit({
     required FColors colors,
     required FStyle style,
     required FTypography typography,
-  }) {
-    const padding = EdgeInsetsDirectional.only(start: 11, top: 7.5, bottom: 7.5, end: 6);
-    final iconStyle = FWidgetStateMap({
-      WidgetState.disabled: IconThemeData(color: colors.disable(colors.primary), size: 15),
-      WidgetState.any: IconThemeData(color: colors.primary, size: 15),
-    });
-    final textStyle = FWidgetStateMap({
-      WidgetState.disabled: typography.sm.copyWith(color: colors.disable(colors.primary)),
-      WidgetState.any: typography.sm.copyWith(color: colors.primary),
-    });
-
-    return .new(
-      labelTextStyle: FWidgetStateMap({
-        WidgetState.disabled: typography.sm.copyWith(color: colors.disable(colors.primary), fontWeight: .w600),
-        WidgetState.any: typography.sm.copyWith(color: colors.primary, fontWeight: .w600),
-      }),
-      dividerColor: .all(colors.border),
-      dividerWidth: style.borderWidth,
-      itemStyle: FItemStyle(
-        backgroundColor: .all(null),
-        decoration: FWidgetStateMap({
-          ~WidgetState.disabled & (WidgetState.focused | WidgetState.hovered | WidgetState.pressed): BoxDecoration(
+    required bool touch,
+  }) => .new(
+    labelTextStyle: FVariants.from(
+      typography.body.xs.copyWith(color: colors.mutedForeground),
+      variants: {
+        [.disabled]: .delta(color: colors.disable(colors.mutedForeground)),
+      },
+    ),
+    dividerColor: .all(colors.border),
+    dividerWidth: style.borderWidth,
+    itemStyle: FItemStyle(
+      backgroundColor: const .all(null),
+      contentDecoration: .from(
+        const ShapeDecoration(shape: RoundedSuperellipseBorder()),
+        variants: {
+          [.focused, .hovered, .pressed]: .shapeDelta(
+            shape: RoundedSuperellipseBorder(borderRadius: style.borderRadius.md),
             color: colors.secondary,
-            borderRadius: style.borderRadius,
           ),
-        }),
-        contentStyle: .inherit(colors: colors, typography: typography).copyWith(
-          padding: padding,
-          prefixIconStyle: iconStyle,
-          prefixIconSpacing: 10,
-          titleTextStyle: textStyle,
-          titleSpacing: 4,
-          subtitleTextStyle: FWidgetStateMap({
-            WidgetState.disabled: typography.xs.copyWith(color: colors.disable(colors.mutedForeground)),
-            WidgetState.any: typography.xs.copyWith(color: colors.mutedForeground),
-          }),
-          suffixIconStyle: FWidgetStateMap({
-            WidgetState.disabled: IconThemeData(color: colors.disable(colors.primary), size: 15),
-            WidgetState.any: IconThemeData(color: colors.primary, size: 15),
-          }),
-        ),
-        rawItemContentStyle: FRawItemContentStyle(
-          padding: padding,
-          prefixIconStyle: iconStyle,
-          childTextStyle: textStyle,
-        ),
-        tappableStyle: style.tappableStyle.copyWith(motion: FTappableMotion.none),
-        focusedOutlineStyle: null,
+          //
+          [.disabled]: const .shapeDelta(),
+        },
       ),
-    );
-  }
+      contentStyle: .inherit(
+        colors: colors,
+        typography: typography,
+        prefix: colors.foreground,
+        foreground: colors.foreground,
+        mutedForeground: colors.mutedForeground,
+        touch: touch,
+      ),
+      rawContentStyle: .inherit(
+        colors: colors,
+        typography: typography,
+        prefix: colors.foreground,
+        color: colors.foreground,
+        touch: touch,
+      ),
+      tappableStyle: style.tappableStyle.copyWith(motion: FTappableMotion.none),
+      focusedOutlineStyle: null,
+    ),
+  );
 }
 
 /// A selectable item in a [FSelect] that can optionally be nested in a [FSelectSection].
 abstract class FSelectItem<T> extends StatefulWidget with FSelectItemMixin {
   /// The style. Defaults to the [FItemStyle] inherited from the parent [FSelectSection] or [FSelect].
+  ///
+  /// To modify the current style:
+  /// ```dart
+  /// style: .delta(...)
+  /// ```
+  ///
+  /// To replace the style:
+  /// ```dart
+  /// style: FItemStyle(...)
+  /// ```
   ///
   /// ## CLI
   /// To generate and customize this style:
@@ -304,7 +318,7 @@ abstract class FSelectItem<T> extends StatefulWidget with FSelectItemMixin {
   /// ```shell
   /// dart run forui style create select-section
   /// ```
-  final FItemStyle Function(FItemStyle style)? style;
+  final FItemStyleDelta style;
 
   /// The value.
   final T value;
@@ -320,14 +334,13 @@ abstract class FSelectItem<T> extends StatefulWidget with FSelectItemMixin {
   /// {@template forui.widgets.FSelectItem.new}
   /// Creates a [FSelectItem] with a custom [title] and value.
   /// {@endtemplate}
-  const factory FSelectItem({
+  const factory({
     required Widget title,
     required T value,
-    FItemStyle Function(FItemStyle style)? style,
+    FItemStyleDelta style,
     bool? enabled,
     Widget? prefix,
     Widget? subtitle,
-    // ignore: avoid_positional_boolean_parameters
     Widget? Function(BuildContext context, bool selected) suffixBuilder,
     Key? key,
   }) = _SelectItem<T>;
@@ -336,10 +349,10 @@ abstract class FSelectItem<T> extends StatefulWidget with FSelectItemMixin {
   ///
   /// This is identical to [FSelectItem.new]. It provides consistency with other [FSelectItemMixin] members when using
   /// dot-shorthands.
-  const factory FSelectItem.item({
+  const factory item({
     required Widget title,
     required T value,
-    FItemStyle Function(FItemStyle style)? style,
+    FItemStyleDelta style,
     bool? enabled,
     Widget? prefix,
     Widget? subtitle,
@@ -351,16 +364,16 @@ abstract class FSelectItem<T> extends StatefulWidget with FSelectItemMixin {
   /// {@template forui.widgets.FSelectItem.raw}
   /// Creates a [FSelectItem] with a raw layout.
   /// {@endtemplate}
-  const factory FSelectItem.raw({
+  const factory raw({
     required Widget child,
     required T value,
-    FItemStyle Function(FItemStyle style)? style,
+    FItemStyleDelta style,
     bool? enabled,
     Widget? prefix,
     Key? key,
   }) = _RawSelectItem<T>;
 
-  const FSelectItem._({required this.value, this.style, this.enabled, this.prefix, super.key});
+  const new _({required this.value, this.style = const .context(), this.enabled, this.prefix, super.key});
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -373,11 +386,12 @@ abstract class FSelectItem<T> extends StatefulWidget with FSelectItemMixin {
 }
 
 abstract class _State<W extends FSelectItem<T>, T> extends State<W> {
-  late final FocusNode _focus = .new(debugLabel: widget.value.toString());
+  late FocusNode _focus;
 
   @override
   void initState() {
     super.initState();
+    _focus = FocusNode(debugLabel: widget.value.toString());
 
     // This is hacky but I'm not sure how to properly do this.
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -385,9 +399,8 @@ abstract class _State<W extends FSelectItem<T>, T> extends State<W> {
         return;
       }
 
-      final InheritedSelectController(:focus, :onPress) = .of<T>(context);
       final content = ContentData.of<T>(context);
-      if (focus(widget.value)) {
+      if (content.visible(widget.value)) {
         content.ensureVisible(context);
       }
     });
@@ -401,24 +414,36 @@ abstract class _State<W extends FSelectItem<T>, T> extends State<W> {
 
   @override
   Widget build(BuildContext context) {
-    final InheritedSelectController(:popover, :contains, :focus, :onPress) = .of<T>(context);
+    final InheritedSelectController(:popover, :radio, :contains, :onPress) = .of<T>(context);
     final content = ContentData.of<T>(context);
 
     return _item(
       context,
       widget.enabled ?? content.enabled,
       contains(widget.value),
-      focus(widget.value) || content.first,
-      (delta) {
-        if (delta.added.contains(WidgetState.hovered) ||
-            (!delta.previous.contains(WidgetState.hovered) && delta.added.contains(WidgetState.pressed))) {
+      radio,
+      content.autofocus(widget.value) || content.autofocusFirst,
+      (previous, current) {
+        final added = current.difference(previous);
+        if (added.contains(FTappableVariant.hovered) ||
+            (!previous.contains(FTappableVariant.hovered) && added.contains(FTappableVariant.pressed))) {
           _focus.requestFocus();
-        } else if (delta.removed.contains(WidgetState.hovered) ||
-            (!delta.current.contains(WidgetState.hovered) && delta.removed.contains(WidgetState.pressed))) {
+        } else if (previous.difference(current).contains(FTappableVariant.hovered)) {
+          // Only unfocus on hover exit. Releasing a press retains focus so the highlight stays on the last tapped item
+          // on touch devices.
           _focus.unfocus();
         }
       },
-      () => onPress(widget.value),
+      () {
+        // Autofocus cannot move to tapped item when another item is focused. This keeps highlight on last tapped item
+        // on touch devices.
+        //
+        // This is done here instead of above in onVariantChange since that is debounced.
+        if (_focus.enclosingScope?.focusedChild != null) {
+          _focus.requestFocus();
+        }
+        onPress(widget.value);
+      },
     );
   }
 
@@ -426,8 +451,9 @@ abstract class _State<W extends FSelectItem<T>, T> extends State<W> {
     BuildContext context,
     bool enabled,
     bool selected,
+    bool? radio,
     bool focused,
-    ValueChanged<FWidgetStatesDelta> onStateChange,
+    FTappableVariantChangeCallback onVariantChange,
     VoidCallback onPress,
   );
 }
@@ -439,7 +465,7 @@ class _SelectItem<T> extends FSelectItem<T> {
   // ignore: avoid_positional_boolean_parameters
   final Widget? Function(BuildContext context, bool selected) suffixBuilder;
 
-  const _SelectItem({
+  const new({
     required this.title,
     required super.value,
     this.subtitle,
@@ -466,16 +492,20 @@ class _SelectItemState<T> extends _State<_SelectItem<T>, T> {
     BuildContext context,
     bool enabled,
     bool selected,
+    bool? radio,
     bool focused,
-    ValueChanged<FWidgetStatesDelta> onStateChange,
+    FTappableVariantChangeCallback onVariantChange,
     VoidCallback onPress,
   ) => FItem(
-    style: widget.style?.call,
+    style: widget.style,
     enabled: enabled,
     selected: selected,
+    semanticsButton: false,
+    semanticsChecked: selected,
+    semanticsInMutuallyExclusiveGroup: radio,
     autofocus: focused,
     focusNode: _focus,
-    onStateChange: onStateChange,
+    onVariantChange: onVariantChange,
     onPress: onPress,
     prefix: widget.prefix,
     title: widget.title,
@@ -487,7 +517,7 @@ class _SelectItemState<T> extends _State<_SelectItem<T>, T> {
 class _RawSelectItem<T> extends FSelectItem<T> {
   final Widget child;
 
-  const _RawSelectItem({required this.child, required super.value, super.style, super.enabled, super.prefix, super.key})
+  const new({required this.child, required super.value, super.style, super.enabled, super.prefix, super.key})
     : super._();
 
   @override
@@ -500,16 +530,20 @@ class _RawSelectItemState<T> extends _State<_RawSelectItem<T>, T> {
     BuildContext context,
     bool enabled,
     bool selected,
+    bool? radio,
     bool focused,
-    ValueChanged<FWidgetStatesDelta> onStateChange,
+    FTappableVariantChangeCallback onVariantChange,
     VoidCallback onPress,
   ) => FItem.raw(
-    style: widget.style?.call,
+    style: widget.style,
     enabled: enabled,
     selected: selected,
+    semanticsButton: false,
+    semanticsChecked: selected,
+    semanticsInMutuallyExclusiveGroup: radio,
     autofocus: focused,
     focusNode: _focus,
-    onStateChange: onStateChange,
+    onVariantChange: onVariantChange,
     onPress: onPress,
     prefix: widget.prefix,
     child: widget.child,

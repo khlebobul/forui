@@ -1,8 +1,12 @@
+@Tags(['golden'])
+library;
+
 import 'package:flutter/widgets.dart';
 
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:forui/forui.dart';
+
 import '../../test_scaffold.dart';
 
 void main() {
@@ -14,16 +18,18 @@ void main() {
           children: [
             FSidebarGroup(
               label: const Text('Group 1'),
-              action: const Icon(FIcons.plus),
+              action: const Icon(FLucideIcons.plus),
               onActionPress: () {},
               children: [
-                FSidebarItem(icon: const Icon(FIcons.box), label: const Text('Item 1'), onPress: () {}),
-                FSidebarItem(icon: const Icon(FIcons.folder), label: const Text('Item 2'), onPress: () {}),
+                FSidebarItem(icon: const Icon(FLucideIcons.box), label: const Text('Item 1'), onPress: () {}),
+                FSidebarItem(icon: const Icon(FLucideIcons.folder), label: const Text('Item 2'), onPress: () {}),
               ],
             ),
             FSidebarGroup(
               label: const Text('Group 2'),
-              children: [FSidebarItem(icon: const Icon(FIcons.file), label: const Text('Item 3'), onPress: () {})],
+              children: [
+                FSidebarItem(icon: const Icon(FLucideIcons.file), label: const Text('Item 3'), onPress: () {}),
+              ],
             ),
           ],
         ),
@@ -44,16 +50,18 @@ void main() {
             children: [
               FSidebarGroup(
                 label: const Text('Group 1'),
-                action: const Icon(FIcons.plus),
+                action: const Icon(FLucideIcons.plus),
                 onActionPress: () {},
                 children: [
-                  FSidebarItem(icon: const Icon(FIcons.box), label: const Text('Item 1'), onPress: () {}),
-                  FSidebarItem(icon: const Icon(FIcons.folder), label: const Text('Item 2'), onPress: () {}),
+                  FSidebarItem(icon: const Icon(FLucideIcons.box), label: const Text('Item 1'), onPress: () {}),
+                  FSidebarItem(icon: const Icon(FLucideIcons.folder), label: const Text('Item 2'), onPress: () {}),
                 ],
               ),
               FSidebarGroup(
                 label: const Text('Group 2'),
-                children: [FSidebarItem(icon: const Icon(FIcons.file), label: const Text('Item 3'), onPress: () {})],
+                children: [
+                  FSidebarItem(icon: const Icon(FLucideIcons.file), label: const Text('Item 3'), onPress: () {}),
+                ],
               ),
             ],
           ),
@@ -136,7 +144,7 @@ void main() {
         TestScaffold(
           theme: theme.data,
           child: FSidebar(
-            style: (s) => s.copyWith(constraints: s.constraints.copyWith(minWidth: 500, maxWidth: 500)),
+            style: const .delta(constraints: BoxConstraints(minWidth: 500, maxWidth: 500)),
             header: const Text('Header'),
             footer: const Text('Footer'),
             children: [
@@ -213,11 +221,13 @@ void main() {
             children: [
               const Text('Lorem ipsum dolor sit amet, consectetur adipiscing elit.'),
               FSidebar(
-                style: theme.data.sidebarStyle.copyWith(
+                style: .delta(
                   backgroundFilter: .blur(sigmaX: 5, sigmaY: 5),
-                  decoration: BoxDecoration(
-                    color: theme.data.colors.background.withValues(alpha: 0.5),
-                    borderRadius: theme.data.style.borderRadius,
+                  decoration: .value(
+                    BoxDecoration(
+                      color: theme.data.colors.background.withValues(alpha: 0.5),
+                      borderRadius: theme.data.style.borderRadius.md,
+                    ),
                   ),
                 ),
                 header: const Text('Header'),
@@ -225,17 +235,17 @@ void main() {
                 children: [
                   FSidebarGroup(
                     label: const Text('Group 1'),
-                    action: const Icon(FIcons.plus),
+                    action: const Icon(FLucideIcons.plus),
                     onActionPress: () {},
                     children: [
-                      FSidebarItem(icon: const Icon(FIcons.box), label: const Text('Item 1'), onPress: () {}),
-                      FSidebarItem(icon: const Icon(FIcons.folder), label: const Text('Item 2'), onPress: () {}),
+                      FSidebarItem(icon: const Icon(FLucideIcons.box), label: const Text('Item 1'), onPress: () {}),
+                      FSidebarItem(icon: const Icon(FLucideIcons.folder), label: const Text('Item 2'), onPress: () {}),
                     ],
                   ),
                   FSidebarGroup(
                     label: const Text('Group 2'),
                     children: [
-                      FSidebarItem(icon: const Icon(FIcons.file), label: const Text('Item 3'), onPress: () {}),
+                      FSidebarItem(icon: const Icon(FLucideIcons.file), label: const Text('Item 3'), onPress: () {}),
                     ],
                   ),
                 ],
@@ -259,16 +269,18 @@ void main() {
             children: [
               FSidebarGroup(
                 label: const Text('Group 1'),
-                action: const Icon(FIcons.plus),
+                action: const Icon(FLucideIcons.plus),
                 onActionPress: () {},
                 children: [
-                  FSidebarItem(icon: const Icon(FIcons.box), label: const Text('Item 1'), onPress: () {}),
-                  FSidebarItem(icon: const Icon(FIcons.folder), label: const Text('Item 2'), onPress: () {}),
+                  FSidebarItem(icon: const Icon(FLucideIcons.box), label: const Text('Item 1'), onPress: () {}),
+                  FSidebarItem(icon: const Icon(FLucideIcons.folder), label: const Text('Item 2'), onPress: () {}),
                 ],
               ),
               FSidebarGroup(
                 label: const Text('Group 2'),
-                children: [FSidebarItem(icon: const Icon(FIcons.file), label: const Text('Item 3'), onPress: () {})],
+                children: [
+                  FSidebarItem(icon: const Icon(FLucideIcons.file), label: const Text('Item 3'), onPress: () {}),
+                ],
               ),
             ],
           ),

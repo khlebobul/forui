@@ -13,54 +13,6 @@ class FLocalizationsEl extends FLocalizations {
   FLocalizationsEl([String locale = 'el']) : super(locale);
 
   @override
-  String fullDate(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMMd(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String year(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.y(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String yearMonth(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMM(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String abbreviatedMonth(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.MMM(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String day(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.d(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String shortDate(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.yMd(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
   String get barrierLabel => 'Επικάλυψη';
 
   @override
@@ -70,6 +22,60 @@ class FLocalizationsEl extends FLocalizations {
 
   @override
   String get autocompleteNoResults => 'Δεν βρέθηκαν αντιστοιχίες.';
+
+  @override
+  String autocompleteResults(int count) {
+    return '$count διαθέσιμα αποτελέσματα';
+  }
+
+  @override
+  String autocompleteSuggestion(String suggestion) {
+    return 'Πρόταση: $suggestion';
+  }
+
+  @override
+  String bottomNavigationBarTabSemanticsLabel(int tabIndex, int tabCount) {
+    return 'Καρτέλα $tabIndex από $tabCount';
+  }
+
+  @override
+  String get breadcrumbCollapsedSemanticsLabel => 'Περισσότερα';
+
+  @override
+  String get calendarNextMonthSemanticsLabel => 'Επόμενος μήνας';
+
+  @override
+  String get calendarNextYearSemanticsLabel => 'Επόμενο έτος';
+
+  @override
+  String get calendarNextYearsSemanticsLabel => 'Επόμενα έτη';
+
+  @override
+  String get calendarPreviousMonthSemanticsLabel => 'Προηγούμενος μήνας';
+
+  @override
+  String get calendarPreviousYearSemanticsLabel => 'Προηγούμενο έτος';
+
+  @override
+  String get calendarPreviousYearsSemanticsLabel => 'Προηγούμενα έτη';
+
+  @override
+  String get calendarShowDaysSemanticsHint => 'Εμφάνιση ημερών';
+
+  @override
+  String get calendarShowMonthPickerSemanticsHint => 'Εμφάνιση επιλογέα μήνα';
+
+  @override
+  String get calendarShowMonthYearPickerSemanticsHint => 'Εμφάνιση επιλογέα μήνα και έτους';
+
+  @override
+  String get calendarShowYearPickerSemanticsHint => 'Εμφάνιση επιλογέα έτους';
+
+  @override
+  String get calendarTodaySemanticsLabel => 'Σήμερα';
+
+  @override
+  String get contextMenuSemanticsLabel => 'Μενού περιβάλλοντος';
 
   @override
   String get dateFieldHint => 'Επιλέξτε ημερομηνία';
@@ -84,7 +90,21 @@ class FLocalizationsEl extends FLocalizations {
   String get shortDateSuffix => '';
 
   @override
+  String get dateTimePickerToday => 'Σήμερα';
+
+  @override
   String get dialogSemanticsLabel => 'Παράθυρο διαλόγου';
+
+  @override
+  String get headerBackSemanticsLabel => 'Πίσω';
+
+  @override
+  String get headerCloseSemanticsLabel => 'Κλείσιμο';
+
+  @override
+  String paginationPageSemanticsLabel(int page) {
+    return 'Σελίδα $page';
+  }
 
   @override
   String get paginationPreviousSemanticsLabel => 'Previous';
@@ -102,6 +122,9 @@ class FLocalizationsEl extends FLocalizations {
   String get multiSelectHint => 'Επιλέξτε στοιχεία';
 
   @override
+  String get multiSelectTagSemanticsLabel => 'Κατάργηση';
+
+  @override
   String get selectHint => 'Επιλέξτε ένα στοιχείο';
 
   @override
@@ -111,6 +134,11 @@ class FLocalizationsEl extends FLocalizations {
   String get selectNoResults => 'No matches found.';
 
   @override
+  String selectResults(int count) {
+    return '$count διαθέσιμα αποτελέσματα';
+  }
+
+  @override
   String get selectScrollUpSemanticsLabel => 'Κύλιση προς τα πάνω';
 
   @override
@@ -118,6 +146,25 @@ class FLocalizationsEl extends FLocalizations {
 
   @override
   String get sheetSemanticsLabel => 'Φύλλο';
+
+  @override
+  String get sliderSwitchThumbsSemanticsHint => 'Πατήστε δύο φορές για εναλλαγή λαβών';
+
+  @override
+  String get sliderSelectMinThumbSemanticsLabel => 'Επιλογή λαβής ελάχιστου';
+
+  @override
+  String get sliderSelectMaxThumbSemanticsLabel => 'Επιλογή λαβής μέγιστου';
+
+  @override
+  String sliderMinSemanticsValue(String value) {
+    return 'Ελάχιστο, $value';
+  }
+
+  @override
+  String sliderMaxSemanticsValue(String value) {
+    return 'Μέγιστο, $value';
+  }
 
   @override
   String get textFieldEmailLabel => 'Email';
@@ -138,7 +185,7 @@ class FLocalizationsEl extends FLocalizations {
   String get timeFieldTimeSeparator => ':';
 
   @override
-  String get timeFieldPeriodSeparator => ' ';
+  String get timeFieldPeriodSeparator => ' ';
 
   @override
   String get timeFieldSuffix => '';
@@ -148,4 +195,10 @@ class FLocalizationsEl extends FLocalizations {
 
   @override
   String get timeFieldInvalidDateError => 'Μη έγκυρη ώρα.';
+
+  @override
+  String get timePickerHourSemanticsLabel => 'Ώρα';
+
+  @override
+  String get timePickerMinuteSemanticsLabel => 'Λεπτό';
 }

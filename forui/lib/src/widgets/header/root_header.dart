@@ -6,10 +6,10 @@ part of 'header.dart';
 /// It is typically used on pages at the root of the navigation stack.
 ///
 /// See:
-/// * https://forui.dev/docs/navigation/header for working examples.
+/// * https://forui.dev/docs/widgets/navigation/header for working examples.
 class _FRootHeader extends FHeader {
   /// The header's style.
-  final FHeaderStyle Function(FHeaderStyle style)? style;
+  final FHeaderStyleDelta style;
 
   /// The actions, aligned to the right in LTR locales. Defaults to an empty list.
   ///
@@ -17,40 +17,54 @@ class _FRootHeader extends FHeader {
   final List<Widget> suffixes;
 
   /// Creates a [FHeader].
-  const _FRootHeader({this.style, this.suffixes = const [], super.title, super.key}) : super._();
+  const new({this.style = const .context(), this.suffixes = const [], super.title, super.key}) : super._();
 
   @override
   Widget build(BuildContext context) {
-    final style = this.style?.call(context.theme.headerStyles.rootStyle) ?? context.theme.headerStyles.rootStyle;
+    final style = this.style(context.theme.headerStyles.resolve({FHeaderVariant.root, context.platformVariant}));
+
+    Widget actions = const SizedBox();
+    if (suffixes.isNotEmpty) {
+      actions = FHeaderData(
+        actionStyle: style.actionStyle,
+        child: Row(children: suffixes.expand((action) => [SizedBox(width: style.actionSpacing), action]).toList()),
+      );
+
+      if (style.slidableActions.resolve({context.platformVariant})) {
+        actions = FTappableGroup(child: actions);
+      }
+    }
+
     Widget header = SafeArea(
       bottom: false,
       child: Semantics(
         header: true,
-        child: Padding(
-          padding: style.padding,
-          child: Row(
-            mainAxisAlignment: .spaceBetween,
-            children: [
-              Expanded(
-                child: DefaultTextStyle.merge(
-                  overflow: .ellipsis,
-                  maxLines: 1,
-                  softWrap: false,
-                  style: style.titleTextStyle,
-                  textHeightBehavior: const TextHeightBehavior(
-                    applyHeightToFirstAscent: false,
-                    applyHeightToLastDescent: false,
+        child: DecoratedBox(
+          decoration: style.decoration,
+          child: ConstrainedBox(
+            constraints: style.constraints,
+            child: Padding(
+              padding: style.padding,
+              child: Row(
+                mainAxisAlignment: .spaceBetween,
+                children: [
+                  Expanded(
+                    child: DefaultTextStyle.merge(
+                      overflow: .ellipsis,
+                      maxLines: 1,
+                      softWrap: false,
+                      style: style.titleTextStyle,
+                      textHeightBehavior: const TextHeightBehavior(
+                        applyHeightToFirstAscent: false,
+                        applyHeightToLastDescent: false,
+                      ),
+                      child: title,
+                    ),
                   ),
-                  child: title,
-                ),
+                  actions,
+                ],
               ),
-              FHeaderData(
-                actionStyle: style.actionStyle,
-                child: Row(
-                  children: suffixes.expand((action) => [SizedBox(width: style.actionSpacing), action]).toList(),
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),

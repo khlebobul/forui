@@ -1,8 +1,11 @@
-import 'package:flutter/material.dart';
+@Tags(['golden'])
+library;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:forui/forui.dart';
+
 import '../../../test_scaffold.dart';
 
 void main() {
@@ -28,7 +31,7 @@ void main() {
       await tester.pumpWidget(
         TestScaffold.app(
           theme: theme.data,
-          child: const FDateField.calendar(key: key),
+          child: FDateField.calendar(key: key),
         ),
       );
 
@@ -39,7 +42,7 @@ void main() {
     });
 
     testWidgets('${theme.name} with no icon', (tester) async {
-      await tester.pumpWidget(TestScaffold(theme: theme.data, child: const FDateField.calendar(prefixBuilder: null)));
+      await tester.pumpWidget(TestScaffold(theme: theme.data, child: FDateField.calendar(prefixBuilder: null)));
 
       await expectLater(find.byType(TestScaffold), matchesGoldenFile('date-field/${theme.name}/calendar/no-icon.png'));
     });
@@ -51,7 +54,7 @@ void main() {
           child: FDateField.calendar(
             key: key,
             builder: (context, _, _, child) => ColoredBox(color: context.theme.colors.destructive, child: child),
-            today: DateTime(2025, 4),
+            calendar: FDateFieldGridCalendarProperties(control: FGridCalendarControl(today: DateTime(2025, 4))),
           ),
         ),
       );
@@ -68,7 +71,10 @@ void main() {
           theme: theme.data,
           locale: const Locale('hr'),
           alignment: .topCenter,
-          child: FDateField.calendar(key: key, today: .utc(2025, 1, 15)),
+          child: FDateField.calendar(
+            key: key,
+            calendar: FDateFieldGridCalendarProperties(control: FGridCalendarControl(today: .utc(2025, 1, 15))),
+          ),
         ),
       );
 
@@ -87,7 +93,10 @@ void main() {
           theme: theme.data,
           locale: const Locale('en', 'SG'),
           alignment: .topCenter,
-          child: FDateField.calendar(key: key, today: .utc(2025, 1, 15)),
+          child: FDateField.calendar(
+            key: key,
+            calendar: FDateFieldGridCalendarProperties(control: FGridCalendarControl(today: .utc(2025, 1, 15))),
+          ),
         ),
       );
 
@@ -106,7 +115,13 @@ void main() {
           theme: theme.data,
           locale: const Locale('en', 'SG'),
           alignment: .topCenter,
-          child: FDateField.calendar(key: key, today: .utc(2025, 1, 15), autoHide: false),
+          child: FDateField.calendar(
+            key: key,
+            calendar: FDateFieldGridCalendarProperties(
+              autoHide: false,
+              control: FGridCalendarControl(today: .utc(2025, 1, 15)),
+            ),
+          ),
         ),
       );
 
@@ -126,7 +141,7 @@ void main() {
       await tester.pumpWidget(
         TestScaffold.app(
           theme: theme.data,
-          child: const FDateField.calendar(enabled: false, key: key),
+          child: FDateField.calendar(enabled: false, key: key),
         ),
       );
 
@@ -141,7 +156,11 @@ void main() {
         TestScaffold.app(
           alignment: .topCenter,
           theme: theme.data,
-          child: FDateField.calendar(forceErrorText: 'Error', key: key, today: DateTime(2025, 4)),
+          child: FDateField.calendar(
+            forceErrorText: 'Error',
+            key: key,
+            calendar: FDateFieldGridCalendarProperties(control: FGridCalendarControl(today: DateTime(2025, 4))),
+          ),
         ),
       );
 
@@ -156,7 +175,9 @@ void main() {
         TestScaffold.app(
           theme: theme.data,
           alignment: .topCenter,
-          child: FDateField.calendar(today: DateTime(2025, 5, 21)),
+          child: FDateField.calendar(
+            calendar: FDateFieldGridCalendarProperties(control: FGridCalendarControl(today: DateTime(2025, 5, 21))),
+          ),
         ),
       );
 
@@ -172,5 +193,89 @@ void main() {
         matchesGoldenFile('date-field/${theme.name}/calendar/keyboard-navigation.png'),
       );
     });
+
+    for (final (name, properties) in [
+      ('grid', FDateFieldGridCalendarProperties(control: FGridCalendarControl(today: DateTime.utc(2025, 1, 15)))),
+      (
+        'split-grid',
+        FDateFieldGridSplitCalendarProperties(control: FGridSplitCalendarControl(today: DateTime.utc(2025, 1, 15))),
+      ),
+      ('wheel', FDateFieldWheelCalendarProperties(control: FWheelCalendarControl(today: DateTime.utc(2025, 1, 15)))),
+    ]) {
+      testWidgets('${theme.name} $name calendar', (tester) async {
+        await tester.pumpWidget(
+          TestScaffold.app(
+            theme: theme.data,
+            locale: const Locale('en', 'SG'),
+            alignment: .topCenter,
+            child: FDateField.calendar(key: key, calendar: properties),
+          ),
+        );
+
+        await tester.tap(find.byKey(key));
+        await tester.pumpAndSettle();
+
+        await expectLater(
+          find.byType(TestScaffold),
+          matchesGoldenFile('date-field/${theme.name}/calendar/mode-$name.png'),
+        );
+      });
+    }
+
+    testWidgets('${theme.name} wheel month-year picker', (tester) async {
+      final controller = autoDispose(FWheelCalendarController(today: DateTime.utc(2025, 1, 15)));
+
+      await tester.pumpWidget(
+        TestScaffold.app(
+          theme: theme.data,
+          locale: const Locale('en', 'SG'),
+          alignment: .topCenter,
+          child: FDateField.calendar(
+            key: key,
+            calendar: FDateFieldWheelCalendarProperties(control: FWheelCalendarControl(controller: controller)),
+          ),
+        ),
+      );
+
+      await tester.tap(find.byKey(key));
+      await tester.pumpAndSettle();
+
+      controller.toggleMonthYearPicker();
+      await tester.pumpAndSettle();
+
+      await expectLater(
+        find.byType(TestScaffold),
+        matchesGoldenFile('date-field/${theme.name}/calendar/mode-wheel-picker.png'),
+      );
+    });
   }
+
+  testWidgets('popover builder', (tester) async {
+    await tester.pumpWidget(
+      TestScaffold.app(
+        alignment: .topCenter,
+        child: FDateField.calendar(
+          key: key,
+          calendar: FDateFieldGridCalendarProperties(
+            control: FGridCalendarControl(today: DateTime(2025, 5, 21)),
+            popoverBuilder: (context, _, _, content) => SingleChildScrollView(
+              child: Column(
+                mainAxisSize: .min,
+                children: [
+                  const Padding(padding: .all(8), child: Text('Before')),
+                  content,
+                  const Padding(padding: .all(8), child: Text('After')),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byKey(key));
+    await tester.pumpAndSettle();
+
+    await expectLater(find.byType(TestScaffold), matchesGoldenFile('date-field/calendar/popover-builder.png'));
+  });
 }

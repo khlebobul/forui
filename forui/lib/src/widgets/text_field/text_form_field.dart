@@ -1,7 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+
+import 'package:material_ui/material_ui.dart';
 
 import 'package:forui/forui.dart';
 import 'package:forui/src/localizations/localized_text.dart';
@@ -16,7 +17,7 @@ import 'package:forui/src/widgets/text_field/text_field_control.dart';
 /// It lets the user enter text, either with a hardware keyboard or with an onscreen keyboard.
 ///
 /// See:
-/// * https://forui.dev/docs/form/text-form-field for working examples.
+/// * https://forui.dev/docs/widgets/form/text-form-field for working examples.
 /// * [FTextFieldStyle] for customizing a text field's appearance.
 /// * [FTextField] for creating a text field that can be used in a form.
 /// * [TextField] for more details about working with a text field.
@@ -32,12 +33,12 @@ class FTextFormField extends StatelessWidget with FFormFieldProperties<String> {
   static Widget password({
     FTextFieldControl control = const .managed(),
     FObscureTextControl obscureTextControl = const .managed(),
-    FTextFieldStyle Function(FTextFieldStyle style)? style,
-    FFieldBuilder<FTextFieldStyle> builder = Input.defaultBuilder,
+    FTextFieldSizeVariant size = .md,
+    FTextFieldStyleDelta style = const .context(),
+    FFieldBuilder<FTextFieldStyle> builder = FTextField.defaultBuilder,
     Widget? label = const LocalizedText.password(),
     String? hint,
     Widget? description,
-    Widget? error,
     TextMagnifierConfiguration? magnifierConfiguration,
     Object groupId = EditableText,
     FocusNode? focusNode,
@@ -83,24 +84,26 @@ class FTextFormField extends StatelessWidget with FFormFieldProperties<String> {
     bool stylusHandwritingEnabled = true,
     bool enableIMEPersonalizedLearning = true,
     ContentInsertionConfiguration? contentInsertionConfiguration,
-    EditableTextContextMenuBuilder contextMenuBuilder = Input.defaultContextMenuBuilder,
+    EditableTextContextMenuBuilder contextMenuBuilder = FTextField.defaultContextMenuBuilder,
     bool canRequestFocus = true,
     UndoHistoryController? undoController,
     SpellCheckConfiguration? spellCheckConfiguration,
     FPasswordFieldIconBuilder<FTextFieldStyle>? prefixBuilder,
-    FPasswordFieldIconBuilder<FTextFieldStyle>? suffixBuilder = PasswordField.defaultToggleBuilder,
-    bool Function(TextEditingValue) clearable = Input.defaultClearable,
-    FFieldClearIconBuilder clearIconBuilder = Input.defaultClearIconBuilder,
+    FPasswordFieldIconBuilder<FTextFieldStyle>? suffixBuilder = FTextField.defaultObscureIconBuilder,
+    bool Function(TextEditingValue) clearable = FTextField.defaultClearable,
+    FFieldClearIconBuilder<FTextFieldStyle> clearIconBuilder = FTextField.defaultClearIconBuilder,
     FormFieldSetter<String>? onSaved,
     VoidCallback? onReset,
     FormFieldValidator<String>? validator,
     AutovalidateMode autovalidateMode = .disabled,
     String? forceErrorText,
-    Widget Function(BuildContext context, String message) errorBuilder = _errorBuilder,
+    Widget Function(BuildContext context, String message) errorBuilder = FFormFieldProperties.defaultErrorBuilder,
+    Key? formFieldKey,
     Key? key,
   }) => PasswordFormField(
     control: control,
     properties: PasswordFieldProperties(
+      size: size,
       style: style,
       builder: builder,
       label: label,
@@ -168,19 +171,22 @@ class FTextFormField extends StatelessWidget with FFormFieldProperties<String> {
     autovalidateMode: autovalidateMode,
     forceErrorText: forceErrorText,
     errorBuilder: errorBuilder,
+    formFieldKey: formFieldKey,
     key: key,
   );
-
-  static Widget _errorBuilder(BuildContext _, String text) => Text(text);
 
   /// {@macro forui.text_field.control}
   final FTextFieldControl control;
 
+  /// {@macro forui.text_field.size}
+  final FTextFieldSizeVariant size;
+
   /// {@macro forui.text_field.style}
-  final FTextFieldStyle Function(FTextFieldStyle style)? style;
+  final FTextFieldStyleDelta style;
 
   /// {@macro forui.text_field.builder}
-  final Widget Function(BuildContext context, FTextFieldStyle style, Set<WidgetState> states, Widget field) builder;
+  final Widget Function(BuildContext context, FTextFieldStyle style, Set<FTextFieldVariant> variants, Widget field)
+  builder;
 
   /// {@macro forui.text_field.label}
   @override
@@ -345,16 +351,16 @@ class FTextFormField extends StatelessWidget with FFormFieldProperties<String> {
   final SpellCheckConfiguration? spellCheckConfiguration;
 
   /// {@macro forui.text_field.prefixBuilder}
-  final Widget Function(BuildContext context, FTextFieldStyle style, Set<WidgetState> states)? prefixBuilder;
+  final Widget Function(BuildContext context, FTextFieldStyle style, Set<FTextFieldVariant> variants)? prefixBuilder;
 
   /// {@macro forui.text_field.suffixBuilder}
-  final Widget Function(BuildContext context, FTextFieldStyle style, Set<WidgetState> states)? suffixBuilder;
+  final Widget Function(BuildContext context, FTextFieldStyle style, Set<FTextFieldVariant> variants)? suffixBuilder;
 
   /// {@macro forui.text_field.clearable}
   final bool Function(TextEditingValue) clearable;
 
   /// {@macro forui.text_field.clearIconBuilder}
-  final FFieldClearIconBuilder clearIconBuilder;
+  final FFieldClearIconBuilder<FTextFieldStyle> clearIconBuilder;
 
   @override
   final FormFieldSetter<String>? onSaved;
@@ -374,11 +380,15 @@ class FTextFormField extends StatelessWidget with FFormFieldProperties<String> {
   @override
   final Widget Function(BuildContext context, String message) errorBuilder;
 
+  /// {@macro forui.foundation.doc_templates.formFieldKey}
+  final Key? formFieldKey;
+
   /// Creates a [FTextFormField].
-  const FTextFormField({
+  const new({
     this.control = const .managed(),
-    this.style,
-    this.builder = Input.defaultBuilder,
+    this.size = .md,
+    this.style = const .context(),
+    this.builder = FTextField.defaultBuilder,
     this.label,
     this.hint,
     this.description,
@@ -428,28 +438,30 @@ class FTextFormField extends StatelessWidget with FFormFieldProperties<String> {
     this.stylusHandwritingEnabled = true,
     this.enableIMEPersonalizedLearning = true,
     this.contentInsertionConfiguration,
-    this.contextMenuBuilder = Input.defaultContextMenuBuilder,
+    this.contextMenuBuilder = FTextField.defaultContextMenuBuilder,
     this.canRequestFocus = true,
     this.undoController,
     this.spellCheckConfiguration,
     this.prefixBuilder,
     this.suffixBuilder,
-    this.clearable = Input.defaultClearable,
-    this.clearIconBuilder = Input.defaultClearIconBuilder,
+    this.clearable = FTextField.defaultClearable,
+    this.clearIconBuilder = FTextField.defaultClearIconBuilder,
     this.onSaved,
     this.onReset,
     this.validator,
     this.autovalidateMode = .disabled,
     this.forceErrorText,
-    this.errorBuilder = _errorBuilder,
+    this.errorBuilder = FFormFieldProperties.defaultErrorBuilder,
+    this.formFieldKey,
     super.key,
   });
 
   /// Creates a [FTextFormField] configured for emails.
-  const FTextFormField.email({
+  const new email({
     this.control = const .managed(),
-    this.style,
-    this.builder = Input.defaultBuilder,
+    this.size = .md,
+    this.style = const .context(),
+    this.builder = FTextField.defaultBuilder,
     this.label = const LocalizedText.email(),
     this.hint,
     this.description,
@@ -499,20 +511,21 @@ class FTextFormField extends StatelessWidget with FFormFieldProperties<String> {
     this.stylusHandwritingEnabled = true,
     this.enableIMEPersonalizedLearning = true,
     this.contentInsertionConfiguration,
-    this.contextMenuBuilder = Input.defaultContextMenuBuilder,
+    this.contextMenuBuilder = FTextField.defaultContextMenuBuilder,
     this.canRequestFocus = true,
     this.undoController,
     this.spellCheckConfiguration,
     this.prefixBuilder,
     this.suffixBuilder,
-    this.clearable = Input.defaultClearable,
-    this.clearIconBuilder = Input.defaultClearIconBuilder,
+    this.clearable = FTextField.defaultClearable,
+    this.clearIconBuilder = FTextField.defaultClearIconBuilder,
     this.onSaved,
     this.onReset,
     this.validator,
     this.autovalidateMode = .disabled,
     this.forceErrorText,
-    this.errorBuilder = _errorBuilder,
+    this.errorBuilder = FFormFieldProperties.defaultErrorBuilder,
+    this.formFieldKey,
     super.key,
   });
 
@@ -521,10 +534,11 @@ class FTextFormField extends StatelessWidget with FFormFieldProperties<String> {
   /// The text field's height can be configured by adjusting [minLines]. By default, the text field will expand every
   /// time a new line is added. To limit the maximum height of the text field and make it scrollable, consider setting
   /// [maxLines].
-  const FTextFormField.multiline({
+  const new multiline({
     this.control = const .managed(),
-    this.style,
-    this.builder = Input.defaultBuilder,
+    this.size = .md,
+    this.style = const .context(),
+    this.builder = FTextField.defaultBuilder,
     this.label,
     this.hint,
     this.description,
@@ -574,20 +588,21 @@ class FTextFormField extends StatelessWidget with FFormFieldProperties<String> {
     this.stylusHandwritingEnabled = true,
     this.enableIMEPersonalizedLearning = true,
     this.contentInsertionConfiguration,
-    this.contextMenuBuilder = Input.defaultContextMenuBuilder,
+    this.contextMenuBuilder = FTextField.defaultContextMenuBuilder,
     this.canRequestFocus = true,
     this.undoController,
     this.spellCheckConfiguration,
     this.prefixBuilder,
     this.suffixBuilder,
-    this.clearable = Input.defaultClearable,
-    this.clearIconBuilder = Input.defaultClearIconBuilder,
+    this.clearable = FTextField.defaultClearable,
+    this.clearIconBuilder = FTextField.defaultClearIconBuilder,
     this.onSaved,
     this.onReset,
     this.validator,
     this.autovalidateMode = .disabled,
     this.forceErrorText,
-    this.errorBuilder = _errorBuilder,
+    this.errorBuilder = FFormFieldProperties.defaultErrorBuilder,
+    this.formFieldKey,
     super.key,
   });
 
@@ -595,6 +610,7 @@ class FTextFormField extends StatelessWidget with FFormFieldProperties<String> {
   Widget build(BuildContext context) => TextFieldControl(
     control: control,
     builder: (context, controller, _) => FormInput(
+      key: formFieldKey,
       controller: controller,
       onSaved: onSaved,
       onReset: onReset,
@@ -606,6 +622,7 @@ class FTextFormField extends StatelessWidget with FFormFieldProperties<String> {
       restorationId: restorationId,
       builder: (state) => Input(
         controller: controller,
+        size: size,
         style: style,
         builder: builder,
         label: label,
@@ -640,6 +657,7 @@ class FTextFormField extends StatelessWidget with FFormFieldProperties<String> {
         maxLength: maxLength,
         maxLengthEnforcement: maxLengthEnforcement,
         onTap: onTap,
+        onTapOutside: onTapOutside,
         onTapAlwaysCalled: onTapAlwaysCalled,
         onEditingComplete: onEditingComplete,
         onSubmit: onSubmit,
@@ -668,7 +686,6 @@ class FTextFormField extends StatelessWidget with FFormFieldProperties<String> {
         suffixBuilder: suffixBuilder,
         clearable: clearable,
         clearIconBuilder: clearIconBuilder,
-        key: key,
       ),
     ),
   );
@@ -678,6 +695,7 @@ class FTextFormField extends StatelessWidget with FFormFieldProperties<String> {
     super.debugFillProperties(properties);
     properties
       ..add(DiagnosticsProperty('control', control))
+      ..add(DiagnosticsProperty('size', size))
       ..add(DiagnosticsProperty('style', style))
       ..add(ObjectFlagProperty.has('builder', builder))
       ..add(StringProperty('hint', hint))
@@ -749,6 +767,7 @@ class FTextFormField extends StatelessWidget with FFormFieldProperties<String> {
       ..add(ObjectFlagProperty.has('validator', validator))
       ..add(EnumProperty('autovalidateMode', autovalidateMode))
       ..add(StringProperty('forceErrorText', forceErrorText))
-      ..add(ObjectFlagProperty.has('errorBuilder', errorBuilder));
+      ..add(ObjectFlagProperty.has('errorBuilder', errorBuilder))
+      ..add(DiagnosticsProperty('formFieldKey', formFieldKey));
   }
 }

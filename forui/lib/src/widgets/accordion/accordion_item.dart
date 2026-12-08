@@ -6,14 +6,27 @@ import 'package:forui/src/widgets/accordion/accordion.dart';
 import 'package:forui/src/widgets/accordion/accordion_controller.dart';
 
 /// A marker interface which denotes that mixed-in widgets can be used in a [FAccordion].
-mixin FAccordionItemMixin on Widget {}
+mixin FAccordionItemMixin on Widget;
 
 /// An interactive heading that reveals a section of content.
 ///
 /// See:
-/// * https://forui.dev/docs/data/accordion for working examples.
+/// * https://forui.dev/docs/widgets/data/accordion for working examples.
 class FAccordionItem extends StatefulWidget with FAccordionItemMixin {
-  /// The accordion's style. Defaults to [FThemeData.accordionStyle].
+  /// The default divider builder. Uses [FAccordionStyle.dividerStyle].
+  static Widget defaultDividerBuilder(BuildContext _, FAccordionStyle style) => FDivider(style: style.dividerStyle);
+
+  /// The accordion's style. Defaults to the enclosing [FAccordion]'s style.
+  ///
+  /// To modify the current style:
+  /// ```dart
+  /// style: .delta(...)
+  /// ```
+  ///
+  /// To replace the style:
+  /// ```dart
+  /// style: FAccordionStyle(...)
+  /// ```
   ///
   /// ## CLI
   /// To generate and customize this style:
@@ -21,13 +34,13 @@ class FAccordionItem extends StatefulWidget with FAccordionItemMixin {
   /// ```shell
   /// dart run forui style create accordion
   /// ```
-  final FAccordionStyle? style;
+  final FAccordionStyleDelta style;
 
   /// The title.
   final Widget title;
 
-  /// The icon, wrapped in a [IconTheme]. Defaults to `Icon(FIcons.chevronRight)`.
-  final Widget icon;
+  /// The icon. Defaults to [FIcons.chevronDown].
+  final Widget? icon;
 
   /// True if the parent accordion is managed and the item is initially expanded.
   ///
@@ -47,24 +60,28 @@ class FAccordionItem extends StatefulWidget with FAccordionItemMixin {
   /// {@macro forui.foundation.FTappable.onHoverChange}
   final ValueChanged<bool>? onHoverChange;
 
-  /// {@macro forui.foundation.FTappable.onStateChange}
-  final ValueChanged<FWidgetStatesDelta>? onStateChange;
+  /// {@macro forui.foundation.FTappable.onVariantChange}
+  final FTappableVariantChangeCallback? onVariantChange;
+
+  /// The divider below the item. Defaults to [defaultDividerBuilder].
+  final Widget Function(BuildContext context, FAccordionStyle style) dividerBuilder;
 
   /// The child.
   final Widget child;
 
   /// Creates an [FAccordionItem].
-  const FAccordionItem({
+  const new({
     required this.title,
     required this.child,
-    this.style,
-    this.icon = const Icon(FIcons.chevronDown),
+    this.style = const .context(),
+    this.icon,
     this.initiallyExpanded,
     this.autofocus = false,
     this.focusNode,
     this.onFocusChange,
     this.onHoverChange,
-    this.onStateChange,
+    this.onVariantChange,
+    this.dividerBuilder = defaultDividerBuilder,
     super.key,
   });
 
@@ -81,19 +98,28 @@ class FAccordionItem extends StatefulWidget with FAccordionItemMixin {
       ..add(DiagnosticsProperty('focusNode', focusNode))
       ..add(ObjectFlagProperty.has('onFocusChange', onFocusChange))
       ..add(ObjectFlagProperty.has('onHoverChange', onHoverChange))
-      ..add(ObjectFlagProperty.has('onStateChange', onStateChange));
+      ..add(ObjectFlagProperty.has('onVariantChange', onVariantChange))
+      ..add(ObjectFlagProperty.has('dividerBuilder', dividerBuilder));
   }
 }
 
 class _FAccordionItemState extends State<FAccordionItem> with TickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController(vsync: this);
-  late final CurvedAnimation _curvedReveal = CurvedAnimation(curve: Curves.linear, parent: _controller);
-  late final CurvedAnimation _curvedIconRotation = CurvedAnimation(curve: Curves.linear, parent: _controller);
+  late AnimationController _controller;
+  late CurvedAnimation _curvedReveal;
+  late CurvedAnimation _curvedIconRotation;
   late FAccordionController _accordionController;
   late int _index;
   Animation<double>? _reveal;
   Animation<double>? _iconRotation;
   bool _initialized = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(vsync: this);
+    _curvedReveal = CurvedAnimation(curve: Curves.linear, parent: _controller);
+    _curvedIconRotation = CurvedAnimation(curve: Curves.linear, parent: _controller);
+  }
 
   @override
   void didChangeDependencies() {
@@ -108,9 +134,10 @@ class _FAccordionItemState extends State<FAccordionItem> with TickerProviderStat
     _index = index;
     _accordionController.remove(_index, _controller);
 
+    final reduceMotion = context.accessibility.motion != .all;
     _controller
-      ..duration = style.motion.expandDuration
-      ..reverseDuration = style.motion.collapseDuration;
+      ..duration = reduceMotion ? .zero : style.motion.expandDuration
+      ..reverseDuration = reduceMotion ? .zero : style.motion.collapseDuration;
 
     switch ((_accordionController, _initialized)) {
       case (ProxyAccordionController _, true):
@@ -152,42 +179,52 @@ class _FAccordionItemState extends State<FAccordionItem> with TickerProviderStat
   @override
   Widget build(BuildContext context) {
     final InheritedAccordionData(:index, :controller, style: inheritedStyle) = .of(context);
-    final style = widget.style ?? inheritedStyle;
+    final style = widget.style(inheritedStyle);
 
     return Column(
       crossAxisAlignment: .stretch,
       children: [
-        FTappable(
-          style: style.tappableStyle,
-          autofocus: widget.autofocus,
-          focusNode: widget.focusNode,
-          onFocusChange: widget.onFocusChange,
-          onHoverChange: widget.onHoverChange,
-          onStateChange: widget.onStateChange,
-          onPress: () => controller.toggle(index),
-          builder: (_, states, _) => Padding(
-            padding: style.titlePadding,
-            child: Row(
-              children: [
-                Expanded(
-                  child: DefaultTextStyle.merge(
-                    textHeightBehavior: const TextHeightBehavior(
-                      applyHeightToFirstAscent: false,
-                      applyHeightToLastDescent: false,
+        // Rebuilt on toggle so the expanded semantics track the live controller state; the InheritedAccordionData
+        // snapshot is only recomputed when the accordion itself rebuilds.
+        ListenableBuilder(
+          listenable: controller,
+          builder: (context, _) => FTappable(
+            style: style.tappableStyle,
+            autofocus: widget.autofocus,
+            focusNode: widget.focusNode,
+            onFocusChange: widget.onFocusChange,
+            onHoverChange: widget.onHoverChange,
+            onVariantChange: widget.onVariantChange,
+            semanticsExpanded: controller.expanded.contains(index),
+            onPress: () => controller.toggle(index),
+            builder: (_, variants, _) => Padding(
+              padding: style.titlePadding,
+              child: Row(
+                crossAxisAlignment: style.titleCrossAxisAlignment,
+                children: [
+                  Expanded(
+                    child: DefaultTextStyle.merge(
+                      textHeightBehavior: const TextHeightBehavior(
+                        applyHeightToFirstAscent: false,
+                        applyHeightToLastDescent: false,
+                      ),
+                      style: style.titleTextStyle.resolve(variants),
+                      child: widget.title,
                     ),
-                    style: style.titleTextStyle.resolve(states),
-                    child: widget.title,
                   ),
-                ),
-                FFocusedOutline(
-                  style: style.focusedOutlineStyle,
-                  focused: states.contains(WidgetState.focused),
-                  child: RotationTransition(
-                    turns: _iconRotation!,
-                    child: IconTheme(data: style.iconStyle.resolve(states), child: widget.icon),
+                  FFocusedOutline(
+                    style: style.focusedOutlineStyle,
+                    focused: variants.contains(FTappableVariant.focused),
+                    child: RotationTransition(
+                      turns: _iconRotation!,
+                      child: IconTheme(
+                        data: style.iconStyle.resolve(variants),
+                        child: widget.icon ?? context.theme.icons.chevronDown(context),
+                      ),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -201,7 +238,7 @@ class _FAccordionItemState extends State<FAccordionItem> with TickerProviderStat
             ),
           ),
         ),
-        FDivider(style: style.dividerStyle),
+        widget.dividerBuilder(context, style),
       ],
     );
   }

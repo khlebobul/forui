@@ -1,5 +1,3 @@
-// ignore_for_file: avoid_positional_boolean_parameters
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
@@ -9,7 +7,7 @@ import 'package:forui/forui.dart';
 part 'time_field_controller.control.dart';
 
 /// The time field's controller.
-class FTimeFieldController extends FValueNotifier<FTime?> {
+class FTimeFieldController extends ValueNotifier<FTime?> {
   static String? _defaultValidator(FTime? _) => null;
 
   /// Returns an error string to display if the input is invalid, or null otherwise. It is also used to determine
@@ -22,24 +20,24 @@ class FTimeFieldController extends FValueNotifier<FTime?> {
   bool _mutating = false;
 
   /// Creates a [FTimeFieldController].
-  FTimeFieldController({FTime? time, this.validator = _defaultValidator})
+  new({FTime? time, this.validator = _defaultValidator})
     : _picker = FTimePickerController(time: time ?? const FTime()),
       super(time) {
-    _picker.addValueListener((time) {
+    _picker.addListener(() {
       try {
         _mutating = true;
-        value = time;
+        value = _picker.value;
       } finally {
         _mutating = false;
       }
     });
 
-    addValueListener(_update);
+    addListener(_update);
   }
 
-  void _update(FTime? time) {
-    if (!_mutating && time != null) {
-      _picker.value = time;
+  void _update() {
+    if (!_mutating && value != null) {
+      _picker.value = value!;
     }
   }
 
@@ -62,15 +60,7 @@ class _ProxyController extends FTimeFieldController {
   Curve _curve;
   int _monotonic = 0;
 
-  _ProxyController({
-    required super.time,
-    required ValueChanged<FTime?> onChange,
-    required Duration duration,
-    required Curve curve,
-  }) : _unsynced = time,
-       _onChange = onChange,
-       _duration = duration,
-       _curve = curve;
+  new({required super.time, required this._onChange, required this._duration, required this._curve}) : _unsynced = time;
 
   void update(FTime? newValue, ValueChanged<FTime?> onChange, bool shown, Duration duration, Curve curve) {
     _onChange = onChange;
@@ -118,7 +108,7 @@ class _ProxyController extends FTimeFieldController {
 /// {@macro forui.foundation.doc_templates.control}
 sealed class FTimeFieldControl with Diagnosticable, _$FTimeFieldControlMixin {
   /// Creates a [FTimeFieldControl].
-  const factory FTimeFieldControl.managed({
+  const factory managed({
     FTimeFieldController? controller,
     FTime? initial,
     FormFieldValidator<FTime>? validator,
@@ -131,14 +121,10 @@ sealed class FTimeFieldControl with Diagnosticable, _$FTimeFieldControlMixin {
   /// The [onChange] callback is invoked when the user selects a time.
   /// The [duration] when animating to [time] from an invalid/different time. Defaults to 200 milliseconds.
   /// The [curve] when animating to [time] from an invalid/different time. Defaults to [Curves.easeOutCubic].
-  const factory FTimeFieldControl.lifted({
-    required FTime? time,
-    required ValueChanged<FTime?> onChange,
-    Duration duration,
-    Curve curve,
-  }) = _Lifted;
+  const factory lifted({required FTime? time, required ValueChanged<FTime?> onChange, Duration duration, Curve curve}) =
+      _Lifted;
 
-  const FTimeFieldControl._();
+  const new _();
 
   (FTimeFieldController, bool) _update(
     FTimeFieldControl old,
@@ -176,7 +162,7 @@ class FTimeFieldManagedControl extends FTimeFieldControl with Diagnosticable, _$
   final ValueChanged<FTime?>? onChange;
 
   /// Creates a [FTimeFieldControl].
-  const FTimeFieldManagedControl({this.controller, this.initial, this.validator, this.onChange})
+  const new({this.controller, this.initial, this.validator, this.onChange})
     : assert(
         controller == null || initial == null,
         'Cannot provide both controller and initial time. Pass initial time to the controller instead.',
@@ -202,7 +188,7 @@ class _Lifted extends FTimeFieldControl with _$_LiftedMixin {
   @override
   final Curve curve;
 
-  const _Lifted({
+  const new({
     required this.time,
     required this.onChange,
     this.duration = const Duration(milliseconds: 300),

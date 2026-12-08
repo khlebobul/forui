@@ -6,13 +6,20 @@ final class FTabController extends FChangeNotifier {
   FTabMotion _motion;
 
   /// Creates a [FTabController].
-  FTabController({required int length, required TickerProvider vsync, int index = 0, FTabMotion motion = const .new()})
-    : this._(
-        TabController(initialIndex: index, length: length, animationDuration: motion.duration, vsync: vsync),
-        motion,
-      );
+  factory({
+    required int length,
+    required TickerProvider vsync,
+    int index = 0,
+    FTabMotionDelta motion = const FTabMotion(),
+  }) {
+    final tabMotion = motion(const FTabMotion());
+    return ._(
+      TabController(initialIndex: index, length: length, animationDuration: tabMotion.duration, vsync: vsync),
+      tabMotion,
+    );
+  }
 
-  FTabController._(this._controller, this._motion);
+  new _(this._controller, this._motion);
 
   void _update(int index, TickerProvider vsync, int length, FTabMotion motion, ValueChanged<int> onChange) {
     if (_motion != motion) {
@@ -28,6 +35,32 @@ final class FTabController extends FChangeNotifier {
     } else {
       (_controller as _ProxyController)._update(index, onChange);
     }
+  }
+
+  void _apply(TickerProvider vsync, int length, VoidCallback callback, {required bool reduceMotion}) {
+    final duration = reduceMotion ? Duration.zero : _motion.duration;
+    if (_controller.animationDuration == duration) {
+      return;
+    }
+
+    final controller = switch (_controller) {
+      _ProxyController(:final index, :final length, :final _onChange) => _ProxyController(
+        initialIndex: index,
+        length: length,
+        animationDuration: duration,
+        vsync: vsync,
+        onChange: _onChange,
+      ),
+      TabController(:final index, :final length) => TabController(
+        initialIndex: index,
+        length: length,
+        animationDuration: duration,
+        vsync: vsync,
+      ),
+    };
+
+    _controller.dispose();
+    _controller = controller..addListener(callback);
   }
 
   /// Animates to the given [index].
@@ -67,14 +100,13 @@ class _ProxyController extends TabController {
   int _unsynced;
   ValueChanged<int> _onChange;
 
-  _ProxyController({
+  new({
     required super.length,
     required super.vsync,
-    required ValueChanged<int> onChange,
+    required this._onChange,
     super.initialIndex,
     super.animationDuration,
-  }) : _unsynced = initialIndex,
-       _onChange = onChange;
+  }) : _unsynced = initialIndex;
 
   void _update(int index, ValueChanged<int> onChange) {
     _onChange = onChange;
@@ -104,17 +136,17 @@ class _ProxyController extends TabController {
 }
 
 /// Motion-related properties for [FTabs].
-class FTabMotion with Diagnosticable, _$FTabMotionFunctions {
+///
+/// All motion is automatically disabled when [FAccessibility.motion] is not [FAccessibilityMotion.all].
+class const FTabMotion({
   /// The duration of the tab change animation. Defaults to 300 ms.
-  @override
-  final Duration duration;
+  @override final Duration duration = const Duration(milliseconds: 300),
 
   /// The curve of the tab change animation. Defaults to [Curves.easeOutCubic].
-  @override
-  final Curve curve;
-
+  @override final Curve curve = Curves.easeOutCubic,
+}) with Diagnosticable, _$FTabMotionFunctions {
   /// Creates a [FTabMotion].
-  const FTabMotion({this.duration = const Duration(milliseconds: 300), this.curve = Curves.easeOutCubic});
+  this;
 }
 
 /// A [FTabControl] defines how a [FTabs] is controlled.
@@ -122,12 +154,8 @@ class FTabMotion with Diagnosticable, _$FTabMotionFunctions {
 /// {@macro forui.foundation.doc_templates.control}
 sealed class FTabControl with Diagnosticable, _$FTabControlMixin {
   /// Creates a [FTabControl].
-  const factory FTabControl.managed({
-    FTabController? controller,
-    int? initial,
-    FTabMotion? motion,
-    ValueChanged<int>? onChange,
-  }) = FTabManagedControl;
+  const factory managed({FTabController? controller, int? initial, FTabMotion? motion, ValueChanged<int>? onChange}) =
+      FTabManagedControl;
 
   /// Creates lifted state control.
   ///
@@ -135,10 +163,9 @@ sealed class FTabControl with Diagnosticable, _$FTabControlMixin {
   ///
   /// The [index] parameter contains the current selected tab index.
   /// The [onChange] callback is invoked when the user selects a tab.
-  const factory FTabControl.lifted({required int index, required ValueChanged<int> onChange, FTabMotion motion}) =
-      _Lifted;
+  const factory lifted({required int index, required ValueChanged<int> onChange, FTabMotion motion}) = _Lifted;
 
-  const FTabControl._();
+  const new _();
 
   (FTabController, bool) _update(
     FTabControl old,
@@ -177,7 +204,7 @@ class FTabManagedControl extends FTabControl with _$FTabManagedControlMixin {
   final ValueChanged<int>? onChange;
 
   /// Creates a [FTabControl].
-  const FTabManagedControl({this.controller, this.initial, this.motion, this.onChange})
+  const new({this.controller, this.initial, this.motion, this.onChange})
     : assert(
         controller == null || initial == null,
         'Cannot provide both controller and initial. Pass initial index to controller instead.',
@@ -190,7 +217,7 @@ class FTabManagedControl extends FTabControl with _$FTabManagedControlMixin {
 
   @override
   FTabController createController(TickerProvider vsync, int length) =>
-      controller ?? .new(length: length, vsync: vsync, index: initial ?? 0, motion: motion ?? const .new());
+      controller ?? .new(length: length, vsync: vsync, index: initial ?? 0, motion: motion ?? const FTabMotion());
 }
 
 class _Lifted extends FTabControl with _$_LiftedMixin {
@@ -201,7 +228,7 @@ class _Lifted extends FTabControl with _$_LiftedMixin {
   @override
   final FTabMotion motion;
 
-  const _Lifted({required this.index, required this.onChange, this.motion = const .new()}) : super._();
+  const new({required this.index, required this.onChange, this.motion = const .new()}) : super._();
 
   @override
   FTabController createController(TickerProvider vsync, int length) => FTabController._(

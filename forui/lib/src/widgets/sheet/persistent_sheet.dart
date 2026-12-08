@@ -30,8 +30,10 @@ part 'persistent_sheet.design.dart';
 /// is [FLayout.ttb] or [FLayout.btt]. Consider setting [mainAxisMaxRatio] to null if this sheet has a scrollable child,
 /// i.e. [ListView], along the main axis, to have the sheet be draggable.
 ///
-/// [resizeToAvoidBottomInset] determines whether the sheet should avoid the system's bottom view inset, typically the
-/// keyboard, by shifting the entire sheet upwards. Defaults to true.
+/// [avoidBottomInset] determines whether the sheet should avoid the system's bottom view inset, typically the keyboard,
+/// by exposing it to the [builder] as bottom padding. Like a home indicator, the inset is not covered by [useSafeArea].
+/// Wrap the sheet's content in a [SafeArea] to keep it above the inset. This is only applied if [side] is [FLayout.btt].
+/// Default to true.
 ///
 /// [anchorPoint] is used to pick the closest sub-screen.
 ///
@@ -49,6 +51,16 @@ part 'persistent_sheet.design.dart';
 ///   * the [context] does not contain a [FSheets] or [FScaffold] ancestor.
 ///   * a sheet with the same [key] already exists.
 ///
+/// To modify the current style:
+/// ```dart
+/// style: .delta(...)
+/// ```
+///
+/// To replace the style:
+/// ```dart
+/// style: FPersistentSheetStyle(...)
+/// ```
+///
 /// ## CLI
 /// To generate and customize this widget's style:
 ///
@@ -57,7 +69,7 @@ part 'persistent_sheet.design.dart';
 /// ```
 ///
 /// See:
-/// * https://forui.dev/docs/overlay/persistent-sheet for working examples.
+/// * https://forui.dev/docs/widgets/overlay/persistent-sheet for working examples.
 /// * [showFSheet] for showing a sheet in a modal that prevents the user from interacting with the rest of the app.
 /// * [FSheetStyle] for customizing a switch's appearance.
 /// * [DraggableScrollableSheet], creates a bottom sheet that grows and then becomes scrollable once it reaches its
@@ -67,13 +79,13 @@ FPersistentSheetController showFPersistentSheet({
   required BuildContext context,
   required FLayout side,
   required Widget Function(BuildContext context, FPersistentSheetController controller) builder,
-  FPersistentSheetStyle Function(FPersistentSheetStyle)? style,
+  FPersistentSheetStyleDelta style = const .context(),
   double? mainAxisMaxRatio = 9 / 16,
   BoxConstraints constraints = const BoxConstraints(),
   bool draggable = true,
   Offset? anchorPoint,
   bool useSafeArea = false,
-  bool resizeToAvoidBottomInset = true,
+  bool avoidBottomInset = true,
   bool keepAliveOffstage = false,
   VoidCallback? onClosing,
   Key? key,
@@ -96,7 +108,7 @@ FPersistentSheetController showFPersistentSheet({
   }
 
   key ??= ValueKey(Random().nextInt(2147483647));
-  final sheetStyle = style?.call(context.theme.persistentSheetStyle) ?? context.theme.persistentSheetStyle;
+  final sheetStyle = style(context.theme.persistentSheetStyle);
 
   final controller = FPersistentSheetController._(
     vsync: state,
@@ -125,7 +137,7 @@ FPersistentSheetController showFPersistentSheet({
         draggable: draggable,
         anchorPoint: anchorPoint,
         useSafeArea: useSafeArea,
-        resizeToAvoidBottomInset: resizeToAvoidBottomInset,
+        avoidBottomInset: avoidBottomInset,
         builder: (context) => builder(context, controller),
         onChange: null,
         onClosing: onClosing,
@@ -157,15 +169,14 @@ class FPersistentSheetController {
   final AnimationController _controller;
   final VoidCallback _onDispose;
 
-  FPersistentSheetController._({
+  new _({
     required TickerProvider vsync,
     required FSheetStyle style,
-    required VoidCallback onDispose,
+    required this._onDispose,
     required this.key,
     required this.keepAliveOffstage,
     required this.setState,
-  }) : _controller = Sheet.createAnimationController(vsync, style.motion),
-       _onDispose = onDispose {
+  }) : _controller = Sheet.createAnimationController(vsync, style.motion) {
     if (kFlutterMemoryAllocationsEnabled) {
       FlutterMemoryAllocations.instance.dispatchObjectCreated(
         library: 'package:flutter/forui.dart',
@@ -177,12 +188,18 @@ class FPersistentSheetController {
   }
 
   /// Shows the sheet if it is hidden.
+  ///
+  /// {@macro forui.foundation.doc_templates.tickerFuture}
   TickerFuture show() => _controller.forward();
 
   /// Shows the sheet if it is hidden and hides it if it is shown.
+  ///
+  /// {@macro forui.foundation.doc_templates.tickerFuture}
   TickerFuture toggle() => _controller.toggle();
 
   /// Hides the sheet if it is shown.
+  ///
+  /// {@macro forui.foundation.doc_templates.tickerFuture}
   TickerFuture hide() => _controller.reverse();
 
   /// The current status.
@@ -212,7 +229,7 @@ class FPersistentSheetController {
 /// interacting with the rest of the app.
 ///
 /// See:
-/// * https://forui.dev/docs/overlay/sheet for working examples.
+/// * https://forui.dev/docs/widgets/overlay/sheet for working examples.
 /// * [FSheetStyle] for customizing a switch's appearance.
 /// * [showFPersistentSheet] for for displaying a sheet above the current widget.
 /// * [showFSheet] for displaying a modal sheet.
@@ -223,7 +240,7 @@ class FSheets extends StatefulWidget {
   final Widget child;
 
   /// Creates a [FSheets].
-  const FSheets({required this.child, super.key});
+  const new({required this.child, super.key});
 
   @override
   State<FSheets> createState() => FSheetsState();
@@ -295,21 +312,24 @@ class FSheetsState extends State<FSheets> with TickerProviderStateMixin {
 }
 
 /// A persistent sheet's style.
-class FPersistentSheetStyle extends FSheetStyle with Diagnosticable, _$FPersistentSheetStyleFunctions {
-  /// The motion-related properties for a persistent sheet.
-  @override
-  final FPersistentSheetMotion motion;
-
+class const FPersistentSheetStyle({
+  /// The motion-related properties for a persistent sheet. Defaults to [FPersistentSheetMotion].
+  @override final FPersistentSheetMotion motion = const FPersistentSheetMotion(),
+  super.flingVelocity,
+  super.closeProgressThreshold,
+}) extends FSheetStyle with Diagnosticable, _$FPersistentSheetStyleFunctions {
   /// Creates a [FSheetStyle].
-  const FPersistentSheetStyle({
-    this.motion = const FPersistentSheetMotion(),
-    super.flingVelocity,
-    super.closeProgressThreshold,
-  });
+  this;
+
+  /// Creates a [FPersistentSheetStyle] that inherits its properties from the given arguments.
+  // This is needed because the CLI generator scans all style inherit constructors to generate the style mappings.
+  new inherit() : this();
 }
 
 /// The motion-related properties for a persistent sheet.
-class FPersistentSheetMotion extends FSheetMotion with Diagnosticable, _$FPersistentSheetMotionFunctions {
+class const FPersistentSheetMotion({super.expandDuration, super.collapseDuration, super.curve})
+    extends FSheetMotion
+    with Diagnosticable, _$FPersistentSheetMotionFunctions {
   /// Creates a [FPersistentSheetMotion].
-  const FPersistentSheetMotion({super.expandDuration, super.collapseDuration, super.curve});
+  this;
 }

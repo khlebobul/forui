@@ -2,48 +2,217 @@ import 'dart:collection';
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/widgets.dart';
 
+import 'package:intl/intl.dart';
 import 'package:meta/meta.dart';
 import 'package:sugar/sugar.dart';
 
 import 'package:forui/forui.dart';
-import 'package:forui/src/widgets/calendar/shared/entry.dart';
+import 'package:forui/src/foundation/annotations.dart';
+import 'package:forui/src/foundation/clippers.dart';
+import 'package:forui/src/widgets/calendar/day/day.dart';
+import 'package:forui/src/widgets/calendar/grid.dart';
 
+@SentinelValues(FCalendarDayPickerStyle, {'startDayOfWeek': '-1'})
 part 'day_picker.design.dart';
 
-@internal
-class DayPicker extends StatefulWidget {
-  static const maxRows = 7;
+/// The maximum number of rows: 6 week-rows + 1 weekday header.
+const _rows = 7;
 
+@internal
+extension DateTimes on DateTime {
+  /// The number of week rows, excluding the weekday header.
+  int rows(int firstDayOfWeek) => (((firstDayOfMonth.weekday - firstDayOfWeek) % 7 + daysInMonth) / 7).ceil();
+}
+
+@internal
+class const DayPicker({
+  required final FCalendarDayPickerController controller,
+  required final FCalendarDayPickerStyle style,
+  required final FLocalizations localization,
+  required final DateTime today,
+  required final bool Function(DateTime) selected,
+  required final bool fixedWeeks,
+  required final ScrollPhysics? scrollPhysics,
+  required final ScrollCacheExtent? scrollCacheExtent,
+  required final ScrollBehavior? scrollBehavior,
+  required final ValueChanged<DateTime> onPress,
+  required final ValueChanged<DateTime> onLongPress,
+  required final FCalendarDayBuilder builder,
+  required final EdgeInsets padding,
+  super.key,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final size = style.daySize;
+    final width = DateTime.daysPerWeek * size.width;
+    final firstDayOfWeek = style.firstDayOfWeek ?? localization.firstDayOfWeek;
+    final grid = GridFocusableActionDetector(
+      onFocusMove: controller.move,
+      onFocusPage: (direction, {large = false}) => controller.page(direction * (large ? DateTime.monthsPerYear : 1)),
+      onFocusRowEdge: ({required end}) {
+        if (controller.focused case final focused?) {
+          final offset = (focused.weekday - firstDayOfWeek) % DateTime.daysPerWeek;
+          final first = controller.current;
+          final last = first.lastDayOfMonth;
+
+          // Clamp the week to the visible month so focus stays on the current page; edge clamps to [start, end].
+          controller.edge(
+            max(first, focused.minus(days: offset)),
+            min(last, focused.plus(days: DateTime.daysPerWeek - 1 - offset)),
+            end: end,
+          );
+        }
+      },
+      onFocusChange: (focused) {
+        if (!focused) {
+          controller.focus(null);
+          return;
+        }
+
+        if (controller.focused == null) {
+          final current = controller.current;
+          final preferred = today.year == current.year && today.month == current.month ? today : current;
+          controller.focus(controller.focusable(current, preferred));
+        }
+      },
+      child: ClipRect(
+        clipper: HorizontalClipper(padding),
+        child: PageView.builder(
+          controller: controller.controller,
+          physics: scrollPhysics,
+          scrollCacheExtent: scrollCacheExtent,
+          scrollBehavior: scrollBehavior,
+          clipBehavior: .none,
+          onPageChanged: (page) {
+            controller.onPageChange(page);
+            SemanticsService.sendAnnouncement(
+              View.of(context),
+              DateFormat.yMMMM(localization.localeName).format(controller.to(page)),
+              Directionality.of(context),
+            );
+          },
+          itemCount: controller.pages,
+          itemBuilder: (_, page) => ListenableBuilder(
+            listenable: controller,
+            builder: (_, _) => _Grid(
+              style: style,
+              localization: localization,
+              height: _height(page),
+              month: controller.to(page),
+              today: today,
+              focused: controller.focused,
+              selectable: controller.selectable,
+              selected: selected,
+              fixedWeeks: fixedWeeks,
+              onPress: onPress,
+              onLongPress: onLongPress,
+              builder: builder,
+            ),
+          ),
+        ),
+      ),
+    );
+
+    if (fixedWeeks) {
+      return SizedBox(width: width, height: _rows * size.height + (_rows - 1) * style.daySpacing, child: grid);
+    }
+
+    return AnimatedBuilder(
+      animation: controller.controller,
+      builder: (_, _) {
+        final page = controller.controller.hasClients && controller.controller.page != null
+            ? controller.controller.page!
+            : controller.from(controller.current).toDouble();
+        final floored = page.floor();
+
+        final viewport = switch (controller.animation) {
+          (final start, final end)? when start != end => lerpDouble(
+            _height(start),
+            _height(end),
+            ((page - start) / (end - start)).clamp(0.0, 1.0),
+          )!,
+          _ => lerpDouble(_height(floored), _height(page.ceil()), page - floored)!,
+        };
+
+        return _Viewport(
+          height: viewport,
+          child: SizedBox(width: width, height: viewport, child: grid),
+        );
+      },
+    );
+  }
+
+  double _height(int page) {
+    final month = controller.to(page.clamp(0, controller.pages - 1));
+    final rows = 1 + month.rows(style.firstDayOfWeek ?? localization.firstDayOfWeek);
+    return rows * style.daySize.height + (rows - 1) * style.daySpacing;
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DiagnosticsProperty('controller', controller))
+      ..add(DiagnosticsProperty('style', style))
+      ..add(DiagnosticsProperty('localization', localization))
+      ..add(DiagnosticsProperty('padding', padding))
+      ..add(DiagnosticsProperty('today', today))
+      ..add(ObjectFlagProperty.has('selected', selected))
+      ..add(FlagProperty('fixedWeeks', value: fixedWeeks, ifTrue: 'fixedWeeks'))
+      ..add(DiagnosticsProperty('scrollPhysics', scrollPhysics))
+      ..add(DiagnosticsProperty('scrollCacheExtent', scrollCacheExtent))
+      ..add(DiagnosticsProperty('scrollBehavior', scrollBehavior))
+      ..add(ObjectFlagProperty.has('onPress', onPress))
+      ..add(ObjectFlagProperty.has('onLongPress', onLongPress))
+      ..add(ObjectFlagProperty.has('builder', builder));
+  }
+}
+
+class _Viewport extends InheritedWidget {
+  static double of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<_Viewport>()!._height;
+
+  final double _height;
+
+  const new({required this._height, required super.child});
+
+  @override
+  bool updateShouldNotify(_Viewport old) => _height != old._height;
+}
+
+class _Grid extends StatefulWidget {
   final FCalendarDayPickerStyle style;
   final FLocalizations localization;
-  final ValueWidgetBuilder<FCalendarDayData> dayBuilder;
-  final LocalDate month;
-  final LocalDate today;
-  final LocalDate? focused;
-  final Predicate<LocalDate> selectable;
-  final Predicate<LocalDate> selected;
-  final ValueChanged<LocalDate> onPress;
-  final ValueChanged<LocalDate> onLongPress;
+  final double height;
+  final DateTime month;
+  final DateTime today;
+  final DateTime? focused;
+  final bool Function(DateTime) selectable;
+  final bool Function(DateTime) selected;
+  final bool fixedWeeks;
+  final ValueChanged<DateTime> onPress;
+  final ValueChanged<DateTime> onLongPress;
+  final FCalendarDayBuilder builder;
 
-  const DayPicker({
+  new({
     required this.style,
     required this.localization,
-    required this.dayBuilder,
+    required this.height,
     required this.month,
     required this.today,
     required this.focused,
     required this.selectable,
     required this.selected,
+    required this.fixedWeeks,
     required this.onPress,
     required this.onLongPress,
-    super.key,
-  });
+    required this.builder,
+  }) : super(key: ValueKey(month));
 
   @override
-  State createState() => _DayPickerState();
+  State createState() => _GridState();
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -51,26 +220,35 @@ class DayPicker extends StatefulWidget {
     properties
       ..add(DiagnosticsProperty('style', style))
       ..add(DiagnosticsProperty('localization', localization))
-      ..add(ObjectFlagProperty.has('dayBuilder', dayBuilder))
+      ..add(DoubleProperty('height', height))
       ..add(DiagnosticsProperty('month', month))
       ..add(DiagnosticsProperty('today', today))
       ..add(DiagnosticsProperty('focused', focused))
       ..add(ObjectFlagProperty.has('selectable', selectable))
       ..add(ObjectFlagProperty.has('selected', selected))
+      ..add(FlagProperty('fixedWeeks', value: fixedWeeks, ifTrue: 'fixedWeeks'))
       ..add(ObjectFlagProperty.has('onPress', onPress))
-      ..add(ObjectFlagProperty.has('onLongPress', onLongPress));
+      ..add(ObjectFlagProperty.has('onLongPress', onLongPress))
+      ..add(ObjectFlagProperty.has('builder', builder));
   }
 }
 
-class _DayPickerState extends State<DayPicker> {
-  final SplayTreeMap<LocalDate, FocusNode> _days = SplayTreeMap();
+class _GridState extends State<_Grid> {
+  final SplayTreeMap<DateTime, FocusNode> _days = SplayTreeMap();
 
   @override
   void initState() {
     super.initState();
+    final firstDayOfMonth = widget.month.firstDayOfMonth;
+    final lastDayOfMonth = widget.month.lastDayOfMonth;
 
-    final (first, last) = _range;
-    for (var date = first; date <= last; date = date.tomorrow) {
+    final firstDayOfWeek = widget.style.firstDayOfWeek ?? widget.localization.firstDayOfWeek;
+    final lastDayOfWeek = firstDayOfWeek == DateTime.monday ? DateTime.sunday : firstDayOfWeek - 1;
+
+    final first = firstDayOfMonth.minus(days: (firstDayOfMonth.weekday - firstDayOfWeek) % 7);
+    final last = lastDayOfMonth.plus(days: (lastDayOfWeek - lastDayOfMonth.weekday) % 7);
+
+    for (var date = first; date.isBefore(last) || date.isAtSameMomentAs(last); date = date.plus(days: 1)) {
       _days[date] = FocusNode(skipTraversal: true, debugLabel: '$date');
     }
 
@@ -79,73 +257,9 @@ class _DayPickerState extends State<DayPicker> {
     }
   }
 
-  (LocalDate, LocalDate) get _range {
-    final firstDayOfWeek = widget.style.startDayOfWeek ?? widget.localization.firstDayOfWeek;
-    final firstDayOfMonth = widget.month.firstDayOfMonth;
-    var difference = firstDayOfMonth.weekday - firstDayOfWeek;
-    if (difference < 0) {
-      difference += 7;
-    }
-
-    final first = firstDayOfMonth.minus(days: difference);
-
-    final lastDayOfWeek = firstDayOfWeek == DateTime.monday ? DateTime.sunday : firstDayOfWeek - 1;
-    final lastDayOfMonth = widget.month.lastDayOfMonth;
-    difference = lastDayOfWeek - lastDayOfMonth.weekday;
-    if (difference < 0) {
-      difference += 7;
-    }
-
-    final last = lastDayOfMonth.plus(days: difference);
-
-    return (first, last);
-  }
-
   @override
-  Widget build(BuildContext context) => SizedBox(
-    width: DateTime.daysPerWeek * widget.style.tileSize,
-    child: GridView.custom(
-      padding: .zero,
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      gridDelegate: _GridDelegate(widget.style.tileSize),
-      childrenDelegate: SliverChildListDelegate(addRepaintBoundaries: false, [
-        ..._headers(context),
-        for (final MapEntry(key: date, value: focusNode) in _days.entries)
-          Entry.day(
-            style: widget.style,
-            localizations: widget.localization,
-            dayBuilder: widget.dayBuilder,
-            date: date,
-            focusNode: focusNode,
-            current: date.month == widget.month.month,
-            today: date == widget.today,
-            selectable: widget.selectable,
-            selected: widget.selected,
-            onPress: widget.onPress,
-            onLongPress: widget.onLongPress,
-          ),
-      ]),
-    ),
-  );
-
-  List<Widget> _headers(BuildContext _) {
-    final firstDayOfWeek = widget.style.startDayOfWeek ?? widget.localization.firstDayOfWeek;
-    final narrowWeekdays = widget.localization.narrowWeekDays;
-
-    return [
-      for (int i = firstDayOfWeek, j = 0; j < DateTime.daysPerWeek; i++, j++)
-        ExcludeSemantics(
-          child: Center(child: Text(narrowWeekdays[i % DateTime.daysPerWeek], style: widget.style.headerTextStyle)),
-        ),
-    ];
-  }
-
-  @override
-  void didUpdateWidget(DayPicker old) {
+  void didUpdateWidget(_Grid old) {
     super.didUpdateWidget(old);
-    assert(old.month == widget.month, 'Current month must not change.');
-
     if (_days[widget.focused] case final focusNode? when old.focused != widget.focused) {
       focusNode.requestFocus();
     }
@@ -158,116 +272,167 @@ class _DayPickerState extends State<DayPicker> {
     }
     super.dispose();
   }
+
+  @override
+  Widget build(BuildContext context) {
+    final FCalendarDayPickerStyle(:weekdayTextStyle, :dayStyles, :daySize, :daySpacing) = widget.style;
+    final firstDayOfWeek = widget.style.firstDayOfWeek ?? widget.localization.firstDayOfWeek;
+    final narrowWeekdays = widget.localization.narrowWeekDays;
+
+    // We slide a window to reduce 3n checks to n + 2 checks.
+    final days = <Widget>[];
+    final first = _days.firstKey()!;
+    var before = widget.selected(first.minus(days: 1));
+    var current = widget.selected(first);
+
+    for (final MapEntry(key: date, value: focusNode) in _days.entries) {
+      final after = widget.selected(date.plus(days: 1));
+      final selectable = widget.selectable(date);
+
+      days.add(
+        Day(
+          styles: dayStyles,
+          localizations: widget.localization,
+          focusNode: focusNode,
+          date: date,
+          selected: current,
+          variants: {
+            if (date.month != widget.month.month) .adjacent,
+            if (date == widget.today) .today,
+            ?switch ((before, current, after)) {
+              (false, true, false) => .single,
+              (false, true, true) => .start,
+              (true, true, true) => .middle,
+              (true, true, false) => .end,
+              _ => null,
+            },
+          },
+          onPress: selectable ? () => widget.onPress(date) : null,
+          onLongPress: selectable ? () => widget.onLongPress(date) : null,
+          builder: widget.builder,
+        ),
+      );
+
+      before = current;
+      current = after;
+    }
+
+    final grid = GridView.custom(
+      padding: .zero,
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      gridDelegate: GridDelegate(daySize, DateTime.daysPerWeek, daySpacing),
+      childrenDelegate: SliverChildListDelegate(addRepaintBoundaries: false, [
+        for (int i = 0, j = firstDayOfWeek; i < DateTime.daysPerWeek; i++, j++)
+          ExcludeSemantics(
+            child: Center(child: Text(narrowWeekdays[j % DateTime.daysPerWeek], style: weekdayTextStyle)),
+          ),
+        ...days,
+      ]),
+    );
+
+    if (widget.fixedWeeks) {
+      return grid;
+    }
+
+    return _Fade(height: widget.height, cell: widget.style.daySize.height, child: grid);
+  }
 }
 
-// Based on Material [CalendarDatePicker]'s _DayPickerGridDelegate.
-class _GridDelegate extends SliverGridDelegate {
-  final double tileSize;
-
-  const _GridDelegate(this.tileSize);
-
+class const _Fade({required final double _height, required final double _cell, required final Widget child})
+    extends StatelessWidget {
   @override
-  SliverGridLayout getLayout(SliverConstraints constraints) => SliverGridRegularTileLayout(
-    childCrossAxisExtent: tileSize,
-    childMainAxisExtent: tileSize,
-    crossAxisCount: DateTime.daysPerWeek,
-    crossAxisStride: tileSize,
-    mainAxisStride: tileSize,
-    reverseCrossAxis: axisDirectionIsReversed(constraints.crossAxisDirection),
-  );
+  Widget build(BuildContext context) {
+    final viewport = _Viewport.of(context);
+    if (_height <= viewport || context.accessibility.motion == .disabled) {
+      return child; // fully revealed, including at rest
+    }
 
-  @override
-  bool shouldRelayout(_GridDelegate oldDelegate) => tileSize != oldDelegate.tileSize;
+    return ShaderMask(
+      blendMode: .dstIn,
+      shaderCallback: LinearGradient(
+        begin: .topCenter,
+        end: .bottomCenter,
+        stops: [(viewport - _cell) / viewport, 1],
+        // Fade the bottom edge by how clipped the last row is: transparent when a whole row is hidden, opaque as it is
+        // revealed, so the gradient meets the solid `child` branch continuously at _height == viewport.
+        colors: [const Color(0xFFFFFFFF), .fromRGBO(255, 255, 255, (1 - (_height - viewport) / _cell).clamp(0.0, 1.0))],
+      ).createShader,
+      child: child,
+    );
+  }
+}
+
+/// Controls a calendar's day picker.
+class FCalendarDayPickerController extends GridController {
+  /// Creates a [FCalendarDayPickerController].
+  new({required super.start, required super.end, required super.selectable, required super.initial, super.focused})
+    : super(
+        columns: 7,
+        focusable: (month, date) {
+          final last = month.lastDayOfMonth;
+          if (date.day <= last.day) {
+            final preferred = DateTime.utc(month.year, month.month, date.day);
+            if (selectable(preferred)) {
+              return preferred;
+            }
+          }
+
+          for (var day = month; !day.isAfter(last); day = day.plus(days: 1)) {
+            if (selectable(day)) {
+              return day;
+            }
+          }
+
+          return null;
+        },
+        step: (date, amount) => date.plus(days: amount),
+        from: (date) => (date.year - start.year) * 12 + (date.month - start.month),
+        to: (page) => .utc(start.year, start.month + page),
+      );
 }
 
 /// A day picker's style.
-class FCalendarDayPickerStyle with Diagnosticable, _$FCalendarDayPickerStyleFunctions {
-  /// The text style for the day of th week headers.
-  @override
-  final TextStyle headerTextStyle;
+class const FCalendarDayPickerStyle({
+  /// The text style for the days of the weekday headers.
+  @override required final TextStyle weekdayTextStyle,
 
-  /// The styles of dates in the current month.
-  @override
-  final FCalendarEntryStyle current;
+  /// The styles of the day tiles.
+  @override required final FCalendarDayStyles dayStyles,
 
-  /// The styles of dates in the enclosing months.
-  @override
-  final FCalendarEntryStyle enclosing;
+  /// The size of each day. Defaults to [FSizes.calendar].
+  @override required final Size daySize,
 
-  /// The starting day of the week. Defaults to the current locale's preferred starting day of the week if null.
-  ///
-  /// Specifying [startDayOfWeek] will override the current locale's preferred starting day of the week.
+  /// The spacing between the header and the day picker. Defaults to 0. Does nothing if there is no header.
+  @override final double headerSpacing = 0,
+
+  /// The starting day of the week. Defaults to the current locale's preferred starting day.
   ///
   /// ## Contract
   /// Throws [AssertionError] if:
-  /// * [startDayOfWeek] < [DateTime.monday]
-  /// * [DateTime.sunday] < [startDayOfWeek]
-  @override
-  final int? startDayOfWeek;
+  /// * [firstDayOfWeek] < [DateTime.monday]
+  /// * [DateTime.sunday] < [firstDayOfWeek]
+  @override final int? firstDayOfWeek,
 
-  /// The tile's size. Defaults to 42.
-  ///
-  /// ## Contract
-  /// Throws [AssertionError] if [tileSize] is not positive.
-  @override
-  final double tileSize;
-
+  /// The vertical spacing between days in the day picker. Defaults to 2.
+  @override final double daySpacing = 2,
+}) with Diagnosticable, _$FCalendarDayPickerStyleFunctions {
   /// Creates a [FCalendarDayPickerStyle].
-  const FCalendarDayPickerStyle({
-    required this.headerTextStyle,
-    required this.current,
-    required this.enclosing,
-    this.startDayOfWeek,
-    this.tileSize = 42,
-  }) : assert(
-         startDayOfWeek == null || (DateTime.monday <= startDayOfWeek && startDayOfWeek <= DateTime.sunday),
-         'startDayOfWeek ($startDayOfWeek) must be between DateTime.monday (1) and DateTime.sunday (7)',
-       ),
-       assert(0 < tileSize, 'tileSize ($tileSize) must be positive');
+  this
+    : assert(
+        firstDayOfWeek == null || (DateTime.monday <= firstDayOfWeek && firstDayOfWeek <= DateTime.sunday),
+        'firstDayOfWeek ($firstDayOfWeek) must be between DateTime.monday (1) and DateTime.sunday (7)',
+      );
 
   /// Creates a [FCalendarDayPickerStyle] that inherits its properties.
-  factory FCalendarDayPickerStyle.inherit({required FColors colors, required FTypography typography}) {
-    final mutedTextStyle = typography.base.copyWith(color: colors.disable(colors.mutedForeground), fontWeight: .w500);
-
-    final background = {
-      WidgetState.disabled & WidgetState.selected: colors.primaryForeground,
-      WidgetState.disabled: colors.background,
-    };
-
-    final border = {
-      WidgetState.disabled & WidgetState.selected & WidgetState.focused: colors.primaryForeground,
-      WidgetState.disabled & WidgetState.focused: colors.background,
-      WidgetState.focused: colors.foreground,
-    };
-
-    return .new(
-      headerTextStyle: typography.xs.copyWith(color: colors.mutedForeground),
-      current: FCalendarEntryStyle(
-        backgroundColor: FWidgetStateMap({
-          ...background,
-          WidgetState.selected: colors.foreground,
-          ~WidgetState.selected & (WidgetState.hovered | WidgetState.pressed): colors.secondary,
-          WidgetState.any: colors.background,
-        }),
-        borderColor: FWidgetStateMap(border),
-        textStyle: FWidgetStateMap({
-          WidgetState.disabled: mutedTextStyle,
-          WidgetState.selected: typography.base.copyWith(color: colors.background, fontWeight: .w500),
-          WidgetState.any: typography.base.copyWith(color: colors.foreground, fontWeight: .w500),
-        }),
-        radius: const .circular(4),
-      ),
-      enclosing: FCalendarEntryStyle(
-        backgroundColor: FWidgetStateMap({
-          ...background,
-          WidgetState.selected: colors.primaryForeground,
-          ~WidgetState.selected & (WidgetState.hovered | WidgetState.pressed): colors.secondary,
-          WidgetState.any: colors.background,
-        }),
-        borderColor: FWidgetStateMap(border),
-        textStyle: FWidgetStateMap.all(mutedTextStyle),
-        radius: const .circular(4),
-      ),
-    );
-  }
+  factory inherit({
+    required FColors colors,
+    required FTypography typography,
+    required FStyle style,
+    required bool touch,
+  }) => FCalendarDayPickerStyle(
+    weekdayTextStyle: (touch ? typography.body.xs2 : typography.body.xs).copyWith(color: colors.mutedForeground),
+    dayStyles: .inherit(colors: colors, typography: typography, style: style),
+    daySize: .square(style.sizes.calendar),
+  );
 }

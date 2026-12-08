@@ -13,54 +13,6 @@ class FLocalizationsHr extends FLocalizations {
   FLocalizationsHr([String locale = 'hr']) : super(locale);
 
   @override
-  String fullDate(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMMd(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String year(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.y(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String yearMonth(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMM(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String abbreviatedMonth(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.MMM(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String day(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.d(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String shortDate(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.yMd(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
   String get barrierLabel => 'Rubno';
 
   @override
@@ -70,6 +22,60 @@ class FLocalizationsHr extends FLocalizations {
 
   @override
   String get autocompleteNoResults => 'Nisu pronađena poklapanja.';
+
+  @override
+  String autocompleteResults(int count) {
+    return '$count dostupnih rezultata';
+  }
+
+  @override
+  String autocompleteSuggestion(String suggestion) {
+    return 'Prijedlog: $suggestion';
+  }
+
+  @override
+  String bottomNavigationBarTabSemanticsLabel(int tabIndex, int tabCount) {
+    return 'Kartica $tabIndex od $tabCount';
+  }
+
+  @override
+  String get breadcrumbCollapsedSemanticsLabel => 'Više';
+
+  @override
+  String get calendarNextMonthSemanticsLabel => 'Sljedeći mjesec';
+
+  @override
+  String get calendarNextYearSemanticsLabel => 'Sljedeća godina';
+
+  @override
+  String get calendarNextYearsSemanticsLabel => 'Sljedeće godine';
+
+  @override
+  String get calendarPreviousMonthSemanticsLabel => 'Prethodni mjesec';
+
+  @override
+  String get calendarPreviousYearSemanticsLabel => 'Prethodna godina';
+
+  @override
+  String get calendarPreviousYearsSemanticsLabel => 'Prethodne godine';
+
+  @override
+  String get calendarShowDaysSemanticsHint => 'Prikaži dane';
+
+  @override
+  String get calendarShowMonthPickerSemanticsHint => 'Prikaži birač mjeseca';
+
+  @override
+  String get calendarShowMonthYearPickerSemanticsHint => 'Prikaži birač mjeseca i godine';
+
+  @override
+  String get calendarShowYearPickerSemanticsHint => 'Prikaži birač godine';
+
+  @override
+  String get calendarTodaySemanticsLabel => 'Danas';
+
+  @override
+  String get contextMenuSemanticsLabel => 'Kontekstni izbornik';
 
   @override
   String get dateFieldHint => 'Odaberite datum';
@@ -84,7 +90,21 @@ class FLocalizationsHr extends FLocalizations {
   String get shortDateSuffix => '.';
 
   @override
+  String get dateTimePickerToday => 'Danas';
+
+  @override
   String get dialogSemanticsLabel => 'Dijalog';
+
+  @override
+  String get headerBackSemanticsLabel => 'Natrag';
+
+  @override
+  String get headerCloseSemanticsLabel => 'Zatvori';
+
+  @override
+  String paginationPageSemanticsLabel(int page) {
+    return 'Stranica $page';
+  }
 
   @override
   String get paginationPreviousSemanticsLabel => 'Prethodno';
@@ -102,6 +122,9 @@ class FLocalizationsHr extends FLocalizations {
   String get multiSelectHint => 'Odaberite stavke';
 
   @override
+  String get multiSelectTagSemanticsLabel => 'Ukloni';
+
+  @override
   String get selectHint => 'Odaberite stavku';
 
   @override
@@ -111,6 +134,11 @@ class FLocalizationsHr extends FLocalizations {
   String get selectNoResults => 'Nema podudarajućih rezultata.';
 
   @override
+  String selectResults(int count) {
+    return '$count dostupnih rezultata';
+  }
+
+  @override
   String get selectScrollUpSemanticsLabel => 'Pomakni prema gore';
 
   @override
@@ -118,6 +146,25 @@ class FLocalizationsHr extends FLocalizations {
 
   @override
   String get sheetSemanticsLabel => 'tablica';
+
+  @override
+  String get sliderSwitchThumbsSemanticsHint => 'Dvaput dodirnite za promjenu klizača';
+
+  @override
+  String get sliderSelectMinThumbSemanticsLabel => 'Odaberite minimalni klizač';
+
+  @override
+  String get sliderSelectMaxThumbSemanticsLabel => 'Odaberite maksimalni klizač';
+
+  @override
+  String sliderMinSemanticsValue(String value) {
+    return 'Minimum, $value';
+  }
+
+  @override
+  String sliderMaxSemanticsValue(String value) {
+    return 'Maksimum, $value';
+  }
 
   @override
   String get textFieldEmailLabel => 'E-pošta';
@@ -148,4 +195,10 @@ class FLocalizationsHr extends FLocalizations {
 
   @override
   String get timeFieldInvalidDateError => 'Nevažeće vrijeme.';
+
+  @override
+  String get timePickerHourSemanticsLabel => 'Sat';
+
+  @override
+  String get timePickerMinuteSemanticsLabel => 'Minuta';
 }

@@ -1,8 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
+import 'package:material_ui/material_ui.dart';
 import 'package:meta/meta.dart';
 
 import 'package:forui/forui.dart';
@@ -17,11 +18,21 @@ part 'breadcrumb.design.dart';
 /// allowing navigation up to any of its ancestors.
 ///
 /// See:
-/// * https://forui.dev/docs/navigation/breadcrumb for working examples.
+/// * https://forui.dev/docs/widgets/navigation/breadcrumb for working examples.
 /// * [FBreadcrumbStyle] for customizing a breadcrumb's appearance.
 /// * [FBreadcrumbItem] for adding items to a breadcrumb.
 class FBreadcrumb extends StatelessWidget {
   /// The breadcrumb's style. Defaults to the appropriate style in [FThemeData.breadcrumbStyle].
+  ///
+  /// To modify the current style:
+  /// ```dart
+  /// style: .delta(...)
+  /// ```
+  ///
+  /// To replace the style:
+  /// ```dart
+  /// style: FBreadcrumbStyle(...)
+  /// ```
   ///
   /// ## CLI
   /// To generate and customize this style:
@@ -29,7 +40,7 @@ class FBreadcrumb extends StatelessWidget {
   /// ```shell
   /// dart run forui style create breadcrumb
   /// ```
-  final FBreadcrumbStyle Function(FBreadcrumbStyle style)? style;
+  final FBreadcrumbStyleDelta style;
 
   /// A list of breadcrumb items representing the navigation path.
   ///
@@ -43,12 +54,12 @@ class FBreadcrumb extends StatelessWidget {
   final Widget? divider;
 
   /// Creates an [FBreadcrumb].
-  const FBreadcrumb({required this.children, this.style, this.divider, super.key});
+  const new({required this.children, this.style = const .context(), this.divider, super.key});
 
   @override
   Widget build(BuildContext context) {
-    final style = this.style?.call(context.theme.breadcrumbStyle) ?? context.theme.breadcrumbStyle;
-    final divider = IconTheme(data: style.iconStyle, child: this.divider ?? const Icon(FIcons.chevronRight));
+    final style = this.style(context.theme.breadcrumbStyle);
+    final divider = IconTheme(data: style.iconStyle, child: this.divider ?? context.theme.icons.chevronRight(context));
 
     return Row(
       children: [
@@ -80,7 +91,7 @@ class FBreadcrumbItemData extends InheritedWidget {
   final FBreadcrumbStyle style;
 
   /// Creates a [FBreadcrumbItemData].
-  const FBreadcrumbItemData({required this.style, required super.child, super.key});
+  const new({required this.style, required super.child, super.key});
 
   @override
   bool updateShouldNotify(FBreadcrumbItemData old) => style != old.style;
@@ -95,14 +106,14 @@ class FBreadcrumbItemData extends InheritedWidget {
 /// A breadcrumb item.
 abstract interface class FBreadcrumbItem extends Widget {
   /// Creates a crumb that typically represents a single item in the navigation path.
-  const factory FBreadcrumbItem({
+  const factory({
     required Widget child,
     bool current,
     bool autofocus,
     FocusNode? focusNode,
     ValueChanged<bool>? onFocusChange,
     ValueChanged<bool>? onHoverChange,
-    ValueChanged<Set<WidgetState>>? onStateChange,
+    FTappableVariantChangeCallback? onVariantChange,
     VoidCallback? onPress,
     Key? key,
   }) = _Crumb;
@@ -113,29 +124,35 @@ abstract interface class FBreadcrumbItem extends Widget {
   ///
   /// It is typically used to keep the breadcrumb compact and reduce the number of items displayed. When tapped, it
   /// displays a popover menu with the collapsed items.
-  const factory FBreadcrumbItem.collapsed({
+  const factory collapsed({
     required List<FItemGroup> menu,
-    FPopoverMenuStyle Function(FPopoverMenuStyle style)? popoverMenuStyle,
+    Widget? icon,
+    FPopoverMenuStyleDelta popoverMenuStyle,
     FPopoverControl popoverControl,
     ScrollController? scrollController,
-    double? cacheExtent,
+    ScrollCacheExtent? scrollCacheExtent,
     double maxHeight,
+    bool intrinsicWidth,
     DragStartBehavior dragStartBehavior,
     FItemDivider divider,
     AlignmentGeometry menuAnchor,
     AlignmentGeometry childAnchor,
     FPortalSpacing spacing,
     FPortalOverflow overflow,
+    FPortalArrowAlignment? arrow,
     Offset offset,
     FPopoverHideRegion hideRegion,
+    bool cutout,
+    void Function(Path path, Rect bounds) cutoutBuilder,
     VoidCallback? onTapHide,
     bool autofocus,
     FocusScopeNode? focusNode,
     ValueChanged<bool>? onFocusChange,
     ValueChanged<bool>? onHoverChange,
-    ValueChanged<Set<WidgetState>>? onStateChange,
+    FTappableVariantChangeCallback? onVariantChange,
     TraversalEdgeBehavior traversalEdgeBehavior,
     String? semanticsLabel,
+    String? menuSemanticsLabel,
     Key? key,
   }) = _CollapsedCrumb;
 
@@ -145,66 +162,78 @@ abstract interface class FBreadcrumbItem extends Widget {
   ///
   /// It is typically used to keep the breadcrumb compact and reduce the number of items displayed. When tapped, it
   /// displays a popover menu with the collapsed items.
-  const factory FBreadcrumbItem.collapsedTiles({
+  const factory collapsedTiles({
     required List<FTileGroup> menu,
-    FPopoverMenuStyle Function(FPopoverMenuStyle style)? popoverMenuStyle,
+    Widget? icon,
+    FPopoverMenuStyleDelta popoverMenuStyle,
     FPopoverControl popoverControl,
     ScrollController? scrollController,
-    double? cacheExtent,
+    ScrollCacheExtent? scrollCacheExtent,
     double maxHeight,
+    bool intrinsicWidth,
     DragStartBehavior dragStartBehavior,
     FItemDivider divider,
     AlignmentGeometry menuAnchor,
     AlignmentGeometry childAnchor,
     FPortalSpacing spacing,
     FPortalOverflow overflow,
+    FPortalArrowAlignment? arrow,
     Offset offset,
     FPopoverHideRegion hideRegion,
+    bool cutout,
+    void Function(Path path, Rect bounds) cutoutBuilder,
+    VoidCallback? onTapHide,
     bool autofocus,
     FocusScopeNode? focusNode,
     ValueChanged<bool>? onFocusChange,
     ValueChanged<bool>? onHoverChange,
-    ValueChanged<Set<WidgetState>>? onStateChange,
+    FTappableVariantChangeCallback? onVariantChange,
     TraversalEdgeBehavior traversalEdgeBehavior,
     String? semanticsLabel,
+    String? menuSemanticsLabel,
     Key? key,
   }) = _CollapsedCrumb.tiles;
 }
 
-// ignore: avoid_implementing_value_types
-class _Crumb extends StatelessWidget implements FBreadcrumbItem {
-  final bool current;
-  final bool autofocus;
-  final FocusNode? focusNode;
-  final ValueChanged<bool>? onFocusChange;
-  final ValueChanged<bool>? onHoverChange;
-  final ValueChanged<Set<WidgetState>>? onStateChange;
-  final VoidCallback? onPress;
-  final Widget child;
-
-  const _Crumb({
-    required this.child,
-    this.onPress,
-    this.current = false,
-    this.autofocus = false,
-    this.focusNode,
-    this.onFocusChange,
-    this.onHoverChange,
-    this.onStateChange,
-    super.key,
-  });
-
+class const _Crumb({
+  required final Widget child,
+  final VoidCallback? onPress,
+  final bool current = false,
+  final bool autofocus = false,
+  final FocusNode? focusNode,
+  final ValueChanged<bool>? onFocusChange,
+  final ValueChanged<bool>? onHoverChange,
+  final FTappableVariantChangeCallback? onVariantChange,
+  super.key,
+}) extends StatelessWidget
+    implements
+        // ignore: avoid_implementing_value_types
+        FBreadcrumbItem {
   @override
   Widget build(BuildContext context) {
     final style = FBreadcrumbItemData.of(context).style;
-    final focusedOutlineStyle = context.theme.style.focusedOutlineStyle;
+
+    if (onPress == null) {
+      return Semantics(
+        selected: current ? true : null,
+        child: DefaultTextStyle(
+          style: style.textStyle.resolve(<FVariant>{if (current) FTappableVariant.selected, context.platformVariant}),
+          child: Padding(padding: style.padding, child: child),
+        ),
+      );
+    }
 
     return FTappable(
       style: style.tappableStyle,
-      focusedOutlineStyle: focusedOutlineStyle,
+      focusedOutlineStyle: style.focusedOutlineStyle,
       selected: current,
+      autofocus: autofocus,
+      focusNode: focusNode,
+      onFocusChange: onFocusChange,
+      onHoverChange: onHoverChange,
+      onVariantChange: onVariantChange,
       onPress: onPress,
-      builder: (_, states, child) => DefaultTextStyle(style: style.textStyle.resolve(states), child: child!),
+      builder: (_, variants, child) => DefaultTextStyle(style: style.textStyle.resolve(variants), child: child!),
       child: Padding(padding: style.padding, child: child),
     );
   }
@@ -218,7 +247,7 @@ class _Crumb extends StatelessWidget implements FBreadcrumbItem {
       ..add(DiagnosticsProperty('focusNode', focusNode))
       ..add(ObjectFlagProperty.has('onFocusChange', onFocusChange))
       ..add(ObjectFlagProperty.has('onHoverChange', onHoverChange))
-      ..add(ObjectFlagProperty.has('onStateChange', onStateChange))
+      ..add(ObjectFlagProperty.has('onVariantChange', onVariantChange))
       ..add(ObjectFlagProperty.has('onPress', onPress));
   }
 }
@@ -227,77 +256,95 @@ class _Crumb extends StatelessWidget implements FBreadcrumbItem {
 class _CollapsedCrumb extends StatefulWidget implements FBreadcrumbItem {
   final List<FTileGroup>? tileMenu;
   final List<FItemGroup>? itemMenu;
-  final FPopoverMenuStyle Function(FPopoverMenuStyle style)? popoverMenuStyle;
+  final Widget? icon;
+  final FPopoverMenuStyleDelta popoverMenuStyle;
   final FPopoverControl popoverControl;
   final ScrollController? scrollController;
-  final double? cacheExtent;
+  final ScrollCacheExtent? scrollCacheExtent;
   final double maxHeight;
+  final bool intrinsicWidth;
   final DragStartBehavior dragStartBehavior;
   final FItemDivider divider;
   final AlignmentGeometry menuAnchor;
   final AlignmentGeometry childAnchor;
   final FPortalSpacing spacing;
   final FPortalOverflow overflow;
+  final FPortalArrowAlignment? arrow;
   final Offset offset;
   final FPopoverHideRegion hideRegion;
   final VoidCallback? onTapHide;
+  final bool cutout;
+  final void Function(Path path, Rect bounds) cutoutBuilder;
   final bool autofocus;
   final FocusScopeNode? focusNode;
   final ValueChanged<bool>? onFocusChange;
   final ValueChanged<bool>? onHoverChange;
-  final ValueChanged<Set<WidgetState>>? onStateChange;
+  final FTappableVariantChangeCallback? onVariantChange;
   final TraversalEdgeBehavior? traversalEdgeBehavior;
   final String? semanticsLabel;
+  final String? menuSemanticsLabel;
 
-  const _CollapsedCrumb({
+  const new({
     required List<FItemGroup> menu,
-    this.popoverMenuStyle,
+    this.icon,
+    this.popoverMenuStyle = const .context(),
     this.popoverControl = const .managed(),
     this.scrollController,
-    this.cacheExtent,
+    this.scrollCacheExtent,
     this.maxHeight = .infinity,
+    this.intrinsicWidth = true,
     this.dragStartBehavior = .start,
     this.divider = .full,
     this.menuAnchor = .topLeft,
     this.childAnchor = .bottomLeft,
     this.spacing = const .spacing(4),
     this.overflow = .flip,
+    this.arrow,
     this.offset = .zero,
     this.hideRegion = .excludeChild,
     this.onTapHide,
+    this.cutout = true,
+    this.cutoutBuilder = FModalBarrier.defaultCutoutBuilder,
     this.semanticsLabel,
+    this.menuSemanticsLabel,
     this.autofocus = false,
     this.focusNode,
     this.onFocusChange,
     this.onHoverChange,
-    this.onStateChange,
+    this.onVariantChange,
     this.traversalEdgeBehavior,
     super.key,
   }) : itemMenu = menu,
        tileMenu = null;
 
-  const _CollapsedCrumb.tiles({
+  const new tiles({
     required List<FTileGroup> menu,
-    this.popoverMenuStyle,
+    this.icon,
+    this.popoverMenuStyle = const .context(),
     this.popoverControl = const .managed(),
     this.scrollController,
-    this.cacheExtent,
+    this.scrollCacheExtent,
     this.maxHeight = .infinity,
+    this.intrinsicWidth = true,
     this.dragStartBehavior = .start,
     this.divider = .full,
     this.menuAnchor = .topLeft,
     this.childAnchor = .bottomLeft,
     this.spacing = const .spacing(4),
     this.overflow = .flip,
+    this.arrow,
     this.offset = .zero,
     this.hideRegion = .excludeChild,
     this.onTapHide,
+    this.cutout = true,
+    this.cutoutBuilder = FModalBarrier.defaultCutoutBuilder,
     this.semanticsLabel,
+    this.menuSemanticsLabel,
     this.autofocus = false,
     this.focusNode,
     this.onFocusChange,
     this.onHoverChange,
-    this.onStateChange,
+    this.onVariantChange,
     this.traversalEdgeBehavior = .closedLoop,
     super.key,
   }) : itemMenu = null,
@@ -313,24 +360,29 @@ class _CollapsedCrumb extends StatefulWidget implements FBreadcrumbItem {
       ..add(DiagnosticsProperty('popoverMenuStyle', popoverMenuStyle))
       ..add(DiagnosticsProperty('popoverControl', popoverControl))
       ..add(DiagnosticsProperty('scrollController', scrollController))
-      ..add(DoubleProperty('cacheExtent', cacheExtent))
+      ..add(DiagnosticsProperty('scrollCacheExtent', scrollCacheExtent))
       ..add(DoubleProperty('maxHeight', maxHeight))
+      ..add(FlagProperty('intrinsicWidth', value: intrinsicWidth, ifTrue: 'intrinsicWidth'))
       ..add(EnumProperty('dragStartBehavior', dragStartBehavior))
       ..add(EnumProperty('divider', divider))
       ..add(DiagnosticsProperty('menuAnchor', menuAnchor))
       ..add(DiagnosticsProperty('childAnchor', childAnchor))
       ..add(DiagnosticsProperty('spacing', spacing))
       ..add(ObjectFlagProperty.has('overflow', overflow))
+      ..add(DiagnosticsProperty('arrow', arrow))
       ..add(DiagnosticsProperty('offset', offset))
       ..add(EnumProperty('hideRegion', hideRegion))
       ..add(ObjectFlagProperty.has('onTapHide', onTapHide))
+      ..add(FlagProperty('cutout', value: cutout, ifTrue: 'cutout'))
+      ..add(ObjectFlagProperty.has('cutoutBuilder', cutoutBuilder))
       ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
       ..add(DiagnosticsProperty('focusNode', focusNode))
       ..add(ObjectFlagProperty.has('onFocusChange', onFocusChange))
       ..add(ObjectFlagProperty.has('onHoverChange', onHoverChange))
-      ..add(ObjectFlagProperty.has('onStateChange', onStateChange))
+      ..add(ObjectFlagProperty.has('onVariantChange', onVariantChange))
       ..add(EnumProperty('traversalEdgeBehavior', traversalEdgeBehavior))
-      ..add(StringProperty('semanticsLabel', semanticsLabel));
+      ..add(StringProperty('semanticsLabel', semanticsLabel))
+      ..add(StringProperty('menuSemanticsLabel', menuSemanticsLabel));
   }
 }
 
@@ -364,124 +416,138 @@ class _CollapsedCrumbState extends State<_CollapsedCrumb> with SingleTickerProvi
   @override
   Widget build(BuildContext context) {
     final style = FBreadcrumbItemData.of(context).style;
+    final localizations = FLocalizations.of(context) ?? FDefaultLocalizations();
+    final child = ListenableBuilder(
+      listenable: _controller,
+      builder: (context, child) => FTappable(
+        focusedOutlineStyle: style.focusedOutlineStyle,
+        semanticsLabel: widget.semanticsLabel ?? localizations.breadcrumbCollapsedSemanticsLabel,
+        semanticsExpanded: _controller.status.isForwardOrCompleted,
+        onHoverChange: widget.onHoverChange,
+        onVariantChange: widget.onVariantChange,
+        onPress: _controller.toggle,
+        child: child,
+      ),
+      child: Padding(
+        padding: style.collapsedPadding,
+        child: IconTheme(data: style.iconStyle, child: widget.icon ?? context.theme.icons.ellipsis(context)),
+      ),
+    );
+
     if (widget.itemMenu case final menu?) {
       return FPopoverMenu(
         control: .managed(controller: _controller),
-        style: widget.popoverMenuStyle?.call(context.theme.popoverMenuStyle) ?? context.theme.popoverMenuStyle,
+        style: widget.popoverMenuStyle,
         menuAnchor: widget.menuAnchor,
         childAnchor: widget.childAnchor,
         spacing: widget.spacing,
         overflow: widget.overflow,
+        arrow: widget.arrow,
         offset: widget.offset,
         hideRegion: widget.hideRegion,
         onTapHide: widget.onTapHide,
+        cutout: widget.cutout,
+        cutoutBuilder: widget.cutoutBuilder,
         autofocus: widget.autofocus,
         focusNode: widget.focusNode,
         onFocusChange: widget.onFocusChange,
         traversalEdgeBehavior: widget.traversalEdgeBehavior,
         scrollController: widget.scrollController,
-        cacheExtent: widget.cacheExtent,
+        scrollCacheExtent: widget.scrollCacheExtent,
         maxHeight: widget.maxHeight,
+        intrinsicWidth: widget.intrinsicWidth,
         dragStartBehavior: widget.dragStartBehavior,
-        semanticsLabel: widget.semanticsLabel,
+        semanticsLabel: widget.menuSemanticsLabel,
         divider: widget.divider,
         menu: menu,
-        child: FTappable(
-          focusedOutlineStyle: style.focusedOutlineStyle,
-          onPress: _controller.toggle,
-          child: Padding(
-            padding: style.padding,
-            child: IconTheme(data: style.iconStyle, child: const Icon(FIcons.ellipsis)),
-          ),
-        ),
+        child: child,
       );
     } else {
       return FPopoverMenu.tiles(
         control: .managed(controller: _controller),
-        style: widget.popoverMenuStyle?.call(context.theme.popoverMenuStyle) ?? context.theme.popoverMenuStyle,
+        style: widget.popoverMenuStyle,
         menuAnchor: widget.menuAnchor,
         childAnchor: widget.childAnchor,
         spacing: widget.spacing,
         overflow: widget.overflow,
+        arrow: widget.arrow,
         offset: widget.offset,
         hideRegion: widget.hideRegion,
+        cutout: widget.cutout,
+        cutoutBuilder: widget.cutoutBuilder,
         autofocus: widget.autofocus,
         focusNode: widget.focusNode,
         onFocusChange: widget.onFocusChange,
         traversalEdgeBehavior: widget.traversalEdgeBehavior,
         scrollController: widget.scrollController,
-        cacheExtent: widget.cacheExtent,
+        scrollCacheExtent: widget.scrollCacheExtent,
         maxHeight: widget.maxHeight,
+        intrinsicWidth: widget.intrinsicWidth,
         dragStartBehavior: widget.dragStartBehavior,
-        semanticsLabel: widget.semanticsLabel,
+        semanticsLabel: widget.menuSemanticsLabel,
         divider: widget.divider,
-        menu: widget.tileMenu!,
-        child: FTappable(
-          focusedOutlineStyle: style.focusedOutlineStyle,
-          onPress: _controller.toggle,
-          child: Padding(
-            padding: style.padding,
-            child: IconTheme(data: style.iconStyle, child: const Icon(FIcons.ellipsis)),
-          ),
-        ),
+        menu: widget.tileMenu,
+        child: child,
       );
     }
   }
 }
 
 /// The [FBreadcrumb] styles.
-class FBreadcrumbStyle with Diagnosticable, _$FBreadcrumbStyleFunctions {
+class FBreadcrumbStyle({
   /// The text style.
-  @override
-  final FWidgetStateMap<TextStyle> textStyle;
+  @override required final FVariants<FTappableVariantConstraint, FTappableVariant, TextStyle, TextStyleDelta> textStyle,
 
   /// The divider icon style.
-  @override
-  final IconThemeData iconStyle;
-
-  /// The padding. Defaults to `EdgeInsets.symmetric(horizontal: 5)`.
-  @override
-  final EdgeInsetsGeometry padding;
+  @override required final IconThemeData iconStyle,
 
   /// The tappable's style.
-  @override
-  final FTappableStyle tappableStyle;
+  @override required final FTappableStyle tappableStyle,
 
   /// The focused outline style.
-  @override
-  final FFocusedOutlineStyle focusedOutlineStyle;
+  @override required final FFocusedOutlineStyle focusedOutlineStyle,
 
+  /// The padding for breadcrumb items.
+  @override required final EdgeInsetsGeometry padding,
+
+  /// The padding for collapsed breadcrumb items.
+  @override required final EdgeInsetsGeometry collapsedPadding,
+}) with Diagnosticable, _$FBreadcrumbStyleFunctions {
   /// Creates a [FBreadcrumbStyle].
-  FBreadcrumbStyle({
-    required this.textStyle,
-    required this.iconStyle,
-    required this.tappableStyle,
-    required this.focusedOutlineStyle,
-    this.padding = const .symmetric(horizontal: 5),
-  });
+  this;
 
   /// Creates a [FBreadcrumbStyle] that inherits its properties.
-  FBreadcrumbStyle.inherit({required FColors colors, required FTypography typography, required FStyle style})
-    : this(
-        textStyle: FWidgetStateMap({
-          // Selected
-          WidgetState.selected & (WidgetState.hovered | WidgetState.pressed): typography.sm.copyWith(
-            fontWeight: .w400,
-            color: colors.foreground,
-            decoration: .underline,
-          ),
-          WidgetState.selected: typography.sm.copyWith(fontWeight: .w400, color: colors.foreground),
+  factory inherit({
+    required FColors colors,
+    required FTypography typography,
+    required FStyle style,
+    required bool touch,
+  }) {
+    EdgeInsetsGeometry padding;
+    EdgeInsetsGeometry collapsedPadding;
+    if (touch) {
+      padding = const .symmetric(horizontal: 6, vertical: 10);
+      collapsedPadding = const .symmetric(horizontal: 6, vertical: 13);
+    } else {
+      padding = const .symmetric(horizontal: 6);
+      collapsedPadding = const .symmetric(horizontal: 6);
+    }
 
-          // Unselected
-          WidgetState.hovered | WidgetState.pressed: typography.sm.copyWith(
-            fontWeight: .w400,
-            color: colors.primary,
-            decoration: .underline,
-          ),
-          WidgetState.any: typography.sm.copyWith(fontWeight: .w400, color: colors.mutedForeground),
-        }),
-        iconStyle: IconThemeData(color: colors.mutedForeground, size: 16),
-        tappableStyle: style.tappableStyle.copyWith(motion: FTappableMotion.none),
-        focusedOutlineStyle: style.focusedOutlineStyle,
-      );
+    return FBreadcrumbStyle(
+      textStyle: FVariants.from(
+        typography.body.sm.copyWith(color: colors.mutedForeground),
+        variants: {
+          [.hovered, .pressed]: .delta(color: colors.foreground),
+          //
+          [.selected]: .delta(color: colors.foreground),
+          [.selected.and(.hovered), .selected.and(.pressed)]: .delta(color: colors.hover(colors.foreground)),
+        },
+      ),
+      iconStyle: IconThemeData(color: colors.mutedForeground, size: typography.body.md.fontSize),
+      tappableStyle: style.tappableStyle.copyWith(motion: FTappableMotion.none),
+      focusedOutlineStyle: style.focusedOutlineStyle,
+      padding: padding,
+      collapsedPadding: collapsedPadding,
+    );
+  }
 }

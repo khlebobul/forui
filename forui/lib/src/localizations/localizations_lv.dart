@@ -13,54 +13,6 @@ class FLocalizationsLv extends FLocalizations {
   FLocalizationsLv([String locale = 'lv']) : super(locale);
 
   @override
-  String fullDate(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMMd(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String year(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.y(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String yearMonth(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMM(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String abbreviatedMonth(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.MMM(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String day(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.d(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String shortDate(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.yMd(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
   String get barrierLabel => 'Pārklājums';
 
   @override
@@ -70,6 +22,60 @@ class FLocalizationsLv extends FLocalizations {
 
   @override
   String get autocompleteNoResults => 'Nav atrasts neviens atbilstošs rezultāts.';
+
+  @override
+  String autocompleteResults(int count) {
+    return 'Pieejami $count rezultāti';
+  }
+
+  @override
+  String autocompleteSuggestion(String suggestion) {
+    return 'Ieteikums: $suggestion';
+  }
+
+  @override
+  String bottomNavigationBarTabSemanticsLabel(int tabIndex, int tabCount) {
+    return '$tabIndex. cilne no $tabCount';
+  }
+
+  @override
+  String get breadcrumbCollapsedSemanticsLabel => 'Vairāk';
+
+  @override
+  String get calendarNextMonthSemanticsLabel => 'Nākamais mēnesis';
+
+  @override
+  String get calendarNextYearSemanticsLabel => 'Nākamais gads';
+
+  @override
+  String get calendarNextYearsSemanticsLabel => 'Nākamie gadi';
+
+  @override
+  String get calendarPreviousMonthSemanticsLabel => 'Iepriekšējais mēnesis';
+
+  @override
+  String get calendarPreviousYearSemanticsLabel => 'Iepriekšējais gads';
+
+  @override
+  String get calendarPreviousYearsSemanticsLabel => 'Iepriekšējie gadi';
+
+  @override
+  String get calendarShowDaysSemanticsHint => 'Rādīt dienas';
+
+  @override
+  String get calendarShowMonthPickerSemanticsHint => 'Rādīt mēneša atlasītāju';
+
+  @override
+  String get calendarShowMonthYearPickerSemanticsHint => 'Rādīt mēneša un gada atlasītāju';
+
+  @override
+  String get calendarShowYearPickerSemanticsHint => 'Rādīt gada atlasītāju';
+
+  @override
+  String get calendarTodaySemanticsLabel => 'Šodien';
+
+  @override
+  String get contextMenuSemanticsLabel => 'Konteksta izvēlne';
 
   @override
   String get dateFieldHint => 'Atlasīt datumu';
@@ -84,7 +90,21 @@ class FLocalizationsLv extends FLocalizations {
   String get shortDateSuffix => '.';
 
   @override
+  String get dateTimePickerToday => 'Šodien';
+
+  @override
   String get dialogSemanticsLabel => 'Dialoglodziņš';
+
+  @override
+  String get headerBackSemanticsLabel => 'Atpakaļ';
+
+  @override
+  String get headerCloseSemanticsLabel => 'Aizvērt';
+
+  @override
+  String paginationPageSemanticsLabel(int page) {
+    return '$page. lapa';
+  }
 
   @override
   String get paginationPreviousSemanticsLabel => 'Iepriekšējais';
@@ -102,6 +122,9 @@ class FLocalizationsLv extends FLocalizations {
   String get multiSelectHint => 'Atlasiet vienumus';
 
   @override
+  String get multiSelectTagSemanticsLabel => 'Noņemt';
+
+  @override
   String get selectHint => 'Atlasiet vienumu';
 
   @override
@@ -111,6 +134,11 @@ class FLocalizationsLv extends FLocalizations {
   String get selectNoResults => 'Nav atbilstošu rezultātu.';
 
   @override
+  String selectResults(int count) {
+    return 'Pieejami $count rezultāti';
+  }
+
+  @override
   String get selectScrollUpSemanticsLabel => 'Ritināt uz augšu';
 
   @override
@@ -118,6 +146,25 @@ class FLocalizationsLv extends FLocalizations {
 
   @override
   String get sheetSemanticsLabel => 'lapa';
+
+  @override
+  String get sliderSwitchThumbsSemanticsHint => 'Divreiz pieskarieties, lai pārslēgtu slīdņus';
+
+  @override
+  String get sliderSelectMinThumbSemanticsLabel => 'Atlasīt minimuma slīdni';
+
+  @override
+  String get sliderSelectMaxThumbSemanticsLabel => 'Atlasīt maksimuma slīdni';
+
+  @override
+  String sliderMinSemanticsValue(String value) {
+    return 'Minimums, $value';
+  }
+
+  @override
+  String sliderMaxSemanticsValue(String value) {
+    return 'Maksimums, $value';
+  }
 
   @override
   String get textFieldEmailLabel => 'E-pasts';
@@ -148,4 +195,10 @@ class FLocalizationsLv extends FLocalizations {
 
   @override
   String get timeFieldInvalidDateError => 'Nederīgs laiks.';
+
+  @override
+  String get timePickerHourSemanticsLabel => 'Stunda';
+
+  @override
+  String get timePickerMinuteSemanticsLabel => 'Minūte';
 }

@@ -1,20 +1,21 @@
-import 'package:flutter/material.dart' hide Thumb;
+@Tags(['golden'])
+library;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' hide Thumb;
 
 import 'package:forui/forui.dart';
 import 'package:forui/src/widgets/slider/thumb.dart';
 import 'package:forui/src/widgets/slider/track.dart';
+
 import '../../test_scaffold.dart';
 
 void main() {
-  tearDown(() => FTouch.primary = null);
-
   testWidgets('blue screen', (tester) async {
     await tester.pumpWidget(
       TestScaffold.blue(
         child: FSlider(
-          style: TestScaffold.blueScreen.sliderStyles.horizontalStyle,
+          style: TestScaffold.blueScreen.sliderStyles.base,
           control: .managedContinuous(initial: FSliderValue(min: 0.30, max: 0.60)),
           marks: const [
             .mark(value: 0.0, label: Text('0')),
@@ -92,7 +93,7 @@ void main() {
     }
 
     testWidgets('transition between subclasses', (tester) async {
-      FSliderValue value = FSliderValue(max: 0.25);
+      var value = FSliderValue(max: 0.25);
 
       await tester.pumpWidget(
         TestScaffold.app(
@@ -125,112 +126,25 @@ void main() {
     });
   });
 
-  for (final theme in TestScaffold.themes) {
+  for (final theme in [
+    (name: 'neutral-light-touch', data: FTheme.neutral.light.touch, platform: FPlatformVariant.iOS),
+    (name: 'neutral-light-desktop', data: FTheme.neutral.light.desktop, platform: FPlatformVariant.macOS),
+    (name: 'neutral-dark-touch', data: FTheme.neutral.dark.touch, platform: FPlatformVariant.iOS),
+    (name: 'neutral-dark-desktop', data: FTheme.neutral.dark.desktop, platform: FPlatformVariant.macOS),
+  ]) {
     for (final layout in FLayout.values) {
-      for (final touch in [true, false]) {
-        for (final enabled in [true, false]) {
-          testWidgets('${theme.name} - $layout - ${enabled ? 'enabled' : 'disabled'}', (tester) async {
-            FTouch.primary = touch;
-            final styles = FSliderStyles.inherit(
-              colors: theme.data.colors,
-              typography: theme.data.typography,
-              style: theme.data.style,
-            );
-
-            await tester.pumpWidget(
-              TestScaffold.app(
-                theme: theme.data,
-                child: FSlider(
-                  style: layout.vertical ? styles.verticalStyle : styles.horizontalStyle,
-                  label: const Text('Label'),
-                  description: const Text('Description'),
-                  control: .managedContinuousRange(initial: FSliderValue(min: 0.30, max: 0.60)),
-                  layout: layout,
-                  enabled: enabled,
-                  trackMainAxisExtent: 300,
-                  marks: const [
-                    .mark(value: 0.0, label: Text('0')),
-                    .mark(value: 0.25, label: Text('25'), tick: false),
-                    .mark(value: 0.5, label: Text('50')),
-                    .mark(value: 0.75, label: Text('75'), tick: false),
-                    .mark(value: 1.0, label: Text('100')),
-                  ],
-                ),
-              ),
-            );
-
-            final gesture = await tester.createPointerGesture();
-            await tester.pump();
-
-            await gesture.moveTo(tester.getCenter(find.byType(Thumb).first));
-            await tester.pumpAndSettle(const Duration(seconds: 1));
-
-            await expectLater(
-              find.byType(TestScaffold),
-              matchesGoldenFile(
-                'slider/range-slider/${theme.name}/$layout-${touch ? 'touch' : 'desktop'}-${enabled ? 'enabled' : 'disabled'}.png',
-              ),
-            );
-          });
-        }
-
-        testWidgets('${theme.name} - $layout - focused', (tester) async {
-          FTouch.primary = touch;
-          final styles = FSliderStyles.inherit(
-            colors: theme.data.colors,
-            typography: theme.data.typography,
-            style: theme.data.style,
-          );
-
+      for (final enabled in [true, false]) {
+        testWidgets('${theme.name} - $layout - ${enabled ? 'enabled' : 'disabled'}', (tester) async {
           await tester.pumpWidget(
             TestScaffold.app(
               theme: theme.data,
+              platform: theme.platform,
               child: FSlider(
-                style: layout.vertical ? styles.verticalStyle : styles.horizontalStyle,
                 label: const Text('Label'),
                 description: const Text('Description'),
-                forceErrorText: 'Error',
                 control: .managedContinuousRange(initial: FSliderValue(min: 0.30, max: 0.60)),
                 layout: layout,
-                trackMainAxisExtent: 300,
-                marks: const [
-                  .mark(value: 0.0, label: Text('0')),
-                  .mark(value: 0.25, label: Text('25'), tick: false),
-                  .mark(value: 0.5, label: Text('50')),
-                  .mark(value: 0.75, label: Text('75'), tick: false),
-                  .mark(value: 1.0, label: Text('100')),
-                ],
-              ),
-            ),
-          );
-
-          Focus.of(tester.element(find.byType(FFocusedOutline).first)).requestFocus();
-          await tester.pumpAndSettle();
-
-          await expectLater(
-            find.byType(TestScaffold),
-            matchesGoldenFile('slider/range-slider/${theme.name}/$layout-${touch ? 'touch' : 'desktop'}-focused.png'),
-          );
-        });
-
-        testWidgets('${theme.name} - $layout - error', (tester) async {
-          FTouch.primary = touch;
-          final styles = FSliderStyles.inherit(
-            colors: theme.data.colors,
-            typography: theme.data.typography,
-            style: theme.data.style,
-          );
-
-          await tester.pumpWidget(
-            TestScaffold.app(
-              theme: theme.data,
-              child: FSlider(
-                style: layout.vertical ? styles.verticalStyle : styles.horizontalStyle,
-                label: const Text('Label'),
-                description: const Text('Description'),
-                forceErrorText: 'Error',
-                control: .managedContinuousRange(initial: FSliderValue(min: 0.30, max: 0.60)),
-                layout: layout,
+                enabled: enabled,
                 trackMainAxisExtent: 300,
                 marks: const [
                   .mark(value: 0.0, label: Text('0')),
@@ -251,10 +165,80 @@ void main() {
 
           await expectLater(
             find.byType(TestScaffold),
-            matchesGoldenFile('slider/range-slider/${theme.name}/$layout-${touch ? 'touch' : 'desktop'}-error.png'),
+            matchesGoldenFile('slider/range-slider/${theme.name}/$layout-${enabled ? 'enabled' : 'disabled'}.png'),
           );
         });
       }
+
+      testWidgets('${theme.name} - $layout - focused', (tester) async {
+        FocusManager.instance.highlightStrategy = .alwaysTraditional;
+        addTearDown(() => FocusManager.instance.highlightStrategy = .automatic);
+
+        await tester.pumpWidget(
+          TestScaffold.app(
+            theme: theme.data,
+            platform: theme.platform,
+            child: FSlider(
+              label: const Text('Label'),
+              description: const Text('Description'),
+              forceErrorText: 'Error',
+              control: .managedContinuousRange(initial: FSliderValue(min: 0.30, max: 0.60)),
+              layout: layout,
+              trackMainAxisExtent: 300,
+              marks: const [
+                .mark(value: 0.0, label: Text('0')),
+                .mark(value: 0.25, label: Text('25'), tick: false),
+                .mark(value: 0.5, label: Text('50')),
+                .mark(value: 0.75, label: Text('75'), tick: false),
+                .mark(value: 1.0, label: Text('100')),
+              ],
+            ),
+          ),
+        );
+
+        Focus.of(tester.element(find.byType(FFocusedOutline).first)).requestFocus();
+        await tester.pumpAndSettle();
+
+        await expectLater(
+          find.byType(TestScaffold),
+          matchesGoldenFile('slider/range-slider/${theme.name}/$layout-focused.png'),
+        );
+      });
+
+      testWidgets('${theme.name} - $layout - error', (tester) async {
+        await tester.pumpWidget(
+          TestScaffold.app(
+            theme: theme.data,
+            platform: theme.platform,
+            child: FSlider(
+              label: const Text('Label'),
+              description: const Text('Description'),
+              forceErrorText: 'Error',
+              control: .managedContinuousRange(initial: FSliderValue(min: 0.30, max: 0.60)),
+              layout: layout,
+              trackMainAxisExtent: 300,
+              marks: const [
+                .mark(value: 0.0, label: Text('0')),
+                .mark(value: 0.25, label: Text('25'), tick: false),
+                .mark(value: 0.5, label: Text('50')),
+                .mark(value: 0.75, label: Text('75'), tick: false),
+                .mark(value: 1.0, label: Text('100')),
+              ],
+            ),
+          ),
+        );
+
+        final gesture = await tester.createPointerGesture();
+        await tester.pump();
+
+        await gesture.moveTo(tester.getCenter(find.byType(Thumb).first));
+        await tester.pumpAndSettle(const Duration(seconds: 1));
+
+        await expectLater(
+          find.byType(TestScaffold),
+          matchesGoldenFile('slider/range-slider/${theme.name}/$layout-error.png'),
+        );
+      });
     }
   }
 
@@ -299,8 +283,8 @@ void main() {
       late List<FSliderMark> marks;
 
       setUp(() {
-        final sliderStyles = FThemes.zinc.light.sliderStyles;
-        sliderStyle = layout.vertical ? sliderStyles.verticalStyle : sliderStyles.horizontalStyle;
+        final sliderStyles = FTheme.neutral.light.touch.sliderStyles;
+        sliderStyle = sliderStyles.resolve({if (layout.vertical) FSliderAxisVariant.vertical});
 
         positive = layout.vertical ? .centerLeft : .topCenter;
         negative = layout.vertical ? .centerRight : .bottomCenter;
@@ -346,7 +330,7 @@ void main() {
         await tester.pumpWidget(
           TestScaffold.app(
             child: FSlider(
-              style: sliderStyle.copyWith(childPadding: const .only(left: 20, top: 40, right: 10, bottom: 30)),
+              style: const .delta(childPadding: .value(.only(left: 20, top: 40, right: 10, bottom: 30))),
               control: .managedContinuous(initial: FSliderValue(min: 0.30, max: 0.60)),
               layout: layout,
               marks: marks,

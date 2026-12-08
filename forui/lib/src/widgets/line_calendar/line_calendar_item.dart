@@ -1,58 +1,67 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
+import 'package:intl/intl.dart';
+
 import 'package:forui/forui.dart';
 
 /// The state of a line calendar item used to build a line calendar item.
-typedef FLineCalendarItemData = ({FLineCalendarStyle style, DateTime date, bool today, Set<WidgetState> states});
+typedef FLineCalendarItemData = ({FLineCalendarStyle style, DateTime date, Set<FLineCalendarItemVariant> variants});
 
 @internal
-class Item extends StatelessWidget {
-  final FCalendarController<DateTime?> controller;
-  final FLineCalendarStyle style;
-  final DateTime date;
-  final bool today;
-  final ValueWidgetBuilder<FLineCalendarItemData> builder;
-
-  const Item({
-    required this.controller,
-    required this.style,
-    required this.date,
-    required this.today,
-    required this.builder,
-    super.key,
-  });
-
+class const Item({
+  required final FDateSelectionController<DateTime?> controller,
+  required final FLineCalendarStyle style,
+  required final DateTime date,
+  required final bool today,
+  required final bool Function(DateTime) selectable,
+  required final ValueWidgetBuilder<FLineCalendarItemData> builder,
+  super.key,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ValueListenableBuilder(
     valueListenable: controller,
-    builder: (context, selected, _) => FTappable(
-      style: style.tappableStyle,
-      semanticsLabel: (FLocalizations.of(context) ?? FDefaultLocalizations()).fullDate(date),
-      selected: selected == date,
-      onPress: controller.selectable(date) ? () => controller.select(date) : null,
-      builder: (context, states, _) => builder(
-        context,
-        (style: style, date: date, today: today, states: states),
-        Stack(
-          children: [
-            Positioned.fill(
-              child: ItemContent(style: style, date: date, states: states),
-            ),
-            if (today)
-              Positioned(
-                top: 6,
-                right: 6,
-                child: Container(
-                  height: 4,
-                  width: 4,
-                  decoration: BoxDecoration(color: style.todayIndicatorColor.resolve(states), shape: .circle),
+    builder: (context, selected, _) {
+      final localizations = FLocalizations.of(context) ?? FDefaultLocalizations();
+      final label = DateFormat.yMMMMd(localizations.localeName).format(date);
+
+      return FTappable(
+        style: style.tappableStyle,
+        semanticsLabel: today ? '$label, ${localizations.calendarTodaySemanticsLabel}' : label,
+        selected: selected == date,
+        semanticsInMutuallyExclusiveGroup: true,
+        excludeSemantics: true,
+        onPress: selectable(date) ? () => controller.select(date) : null,
+        builder: (context, v, _) {
+          final variants = {
+            for (final variant in v) variant as FLineCalendarItemVariant,
+            if (today) FLineCalendarItemVariant.today,
+          };
+
+          return builder(
+            context,
+            (style: style, date: date, variants: variants),
+            Stack(
+              children: [
+                Positioned.fill(
+                  child: ItemContent(style: style, date: date, variants: variants),
                 ),
-              ),
-          ],
-        ),
-      ),
-    ),
+                if (today)
+                  Positioned(
+                    top: 6,
+                    right: 6,
+                    child: Container(
+                      height: 4,
+                      width: 4,
+                      decoration: BoxDecoration(color: style.todayIndicatorColor.resolve(variants), shape: .circle),
+                    ),
+                  ),
+              ],
+            ),
+          );
+        },
+      );
+    },
   );
 
   @override
@@ -63,23 +72,23 @@ class Item extends StatelessWidget {
       ..add(DiagnosticsProperty('style', style))
       ..add(DiagnosticsProperty('date', date))
       ..add(FlagProperty('today', value: today, ifTrue: 'today'))
+      ..add(ObjectFlagProperty.has('selectable', selectable))
       ..add(ObjectFlagProperty.has('builder', builder));
   }
 }
 
 @internal
-class ItemContent extends StatelessWidget {
-  final FLineCalendarStyle style;
-  final DateTime date;
-  final Set<WidgetState> states;
-
-  const ItemContent({required this.style, required this.date, required this.states, super.key});
-
+class const ItemContent({
+  required final FLineCalendarStyle style,
+  required final DateTime date,
+  required final Set<FLineCalendarItemVariant> variants,
+  super.key,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final localizations = FLocalizations.of(context) ?? FDefaultLocalizations();
     return DecoratedBox(
-      decoration: style.decoration.resolve(states),
+      decoration: style.decoration.resolve(variants),
       child: Padding(
         padding: .symmetric(vertical: style.contentEdgeSpacing),
         child: Column(
@@ -88,20 +97,12 @@ class ItemContent extends StatelessWidget {
           spacing: style.contentSpacing,
           children: [
             DefaultTextStyle.merge(
-              textHeightBehavior: const TextHeightBehavior(
-                applyHeightToFirstAscent: false,
-                applyHeightToLastDescent: false,
-              ),
-              style: style.dateTextStyle.resolve(states),
-              child: Text(localizations.day(date)),
+              style: style.weekdayTextStyle.resolve(variants),
+              child: Text(localizations.shortWeekDays[date.weekday % 7]),
             ),
             DefaultTextStyle.merge(
-              textHeightBehavior: const TextHeightBehavior(
-                applyHeightToFirstAscent: false,
-                applyHeightToLastDescent: false,
-              ),
-              style: style.weekdayTextStyle.resolve(states),
-              child: Text(localizations.shortWeekDays[date.weekday % 7]),
+              style: style.dateTextStyle.resolve(variants),
+              child: Text(DateFormat.d(localizations.localeName).format(date)),
             ),
           ],
         ),
@@ -115,6 +116,6 @@ class ItemContent extends StatelessWidget {
     properties
       ..add(DiagnosticsProperty('style', style))
       ..add(DiagnosticsProperty('date', date))
-      ..add(IterableProperty('states', states));
+      ..add(IterableProperty('variants', variants));
   }
 }

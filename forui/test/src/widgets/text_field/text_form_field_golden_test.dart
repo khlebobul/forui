@@ -1,9 +1,13 @@
+@Tags(['golden'])
+library;
+
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:forui/forui.dart';
+
 import '../../test_scaffold.dart';
 
 const _longText =
@@ -17,7 +21,7 @@ void main() {
     await tester.pumpWidget(
       TestScaffold.blue(
         child: FTextFormField(
-          style: TestScaffold.blueScreen.textFieldStyle,
+          style: TestScaffold.blueScreen.textFieldStyles.md,
           label: const Text('My Label'),
           hint: 'hint',
           description: const Text('Some help text.'),
@@ -227,7 +231,10 @@ void main() {
         await tester.pumpWidget(
           TestScaffold.app(
             theme: theme.data,
-            child: FTextFormField(suffixBuilder: (_, _, _) => const Icon(FIcons.alarmClock), clearable: (_) => true),
+            child: FTextFormField(
+              suffixBuilder: (_, _, _) => const Icon(FLucideIcons.alarmClock),
+              clearable: (_) => true,
+            ),
           ),
         );
 
@@ -249,7 +256,7 @@ void main() {
             theme: theme.data,
             child: FTextFormField(
               clearable: (_) => true,
-              clearIconBuilder: (_, _, clear) => FButton.icon(onPress: clear, child: const Icon(FIcons.trash)),
+              clearIconBuilder: (_, _, clear) => FButton.icon(onPress: clear, child: const Icon(FLucideIcons.trash)),
             ),
           ),
         );
@@ -266,5 +273,53 @@ void main() {
         );
       });
     });
+
+    for (final (name, fromError, toError) in [
+      ('enabled-to-error', null, 'An error has occurred.'),
+      ('error-to-enabled', 'An error has occurred.', null),
+    ]) {
+      testWidgets('${theme.name} $name transition', (tester) async {
+        final sheet = autoDispose(AnimationSheetBuilder(frameSize: const Size(300, 200)));
+
+        await tester.pumpWidget(
+          sheet.record(
+            TestScaffold.app(
+              theme: theme.data,
+              child: SizedBox(
+                width: 300,
+                child: FTextFormField(
+                  label: const Text('My Label'),
+                  hint: 'hint',
+                  description: const Text('Some help text.'),
+                  forceErrorText: fromError,
+                ),
+              ),
+            ),
+            recording: false,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.pumpFrames(
+          sheet.record(
+            TestScaffold.app(
+              theme: theme.data,
+              child: SizedBox(
+                width: 300,
+                child: FTextFormField(
+                  label: const Text('My Label'),
+                  hint: 'hint',
+                  description: const Text('Some help text.'),
+                  forceErrorText: toError,
+                ),
+              ),
+            ),
+          ),
+          const Duration(milliseconds: 120),
+        );
+
+        await expectLater(sheet.collate(5), matchesGoldenFile('text-form-field/${theme.name}/$name.png'));
+      });
+    }
   }
 }

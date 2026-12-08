@@ -1,0 +1,306 @@
+import 'dart:io';
+
+import 'package:analyzer/dart/analysis/analysis_context_collection.dart';
+import 'package:analyzer/dart/analysis/results.dart';
+import 'package:analyzer/dart/ast/ast.dart';
+import 'package:analyzer/dart/ast/visitor.dart';
+import 'package:collection/collection.dart';
+import 'package:sugar/sugar.dart';
+
+import 'main.dart';
+
+/// A constructor's code fragment.
+class ConstructorFragment {
+  /// Maps a matching constructor to a code fragment.
+  static Map<String, ConstructorFragment> inline(RegExp pattern, Map<String, ConstructorMatch> matches) => {
+    for (final MapEntry(:key, value: match) in matches.entries)
+      key: ConstructorFragment(
+        root: match.root,
+        type: key,
+        wrapped: match.wrapped,
+        closure: _closure(key, matches),
+        source: fragmentFormatter.format(switch (match.constructor) {
+          final constructor when constructor.factoryKeyword != null => _factory(key, pattern, match),
+          final constructor
+              when constructor.initializers.singleOrNull is RedirectingConstructorInvocation && match.wrapped == null =>
+            _redirectingClass(key, pattern, match),
+          final constructor when constructor.initializers.singleOrNull is RedirectingConstructorInvocation =>
+            _redirectingExtensionType(key, pattern, match),
+          final constructor => _initializers(key, pattern, constructor),
+        }),
+      ),
+  };
+
+  static List<String> _closure(String key, Map<String, ConstructorMatch> matches) {
+    final elements = <String>[];
+
+    void dfs(String element) {
+      elements.add(element);
+      matches[element]?.nested.forEach(dfs);
+    }
+
+    dfs(key);
+
+    final seen = <String>{};
+    final result = <String>[];
+    for (final element in elements.reversed) {
+      if (seen.add(element)) {
+        result.add(element);
+      }
+    }
+
+    return result.reversed.toList();
+  }
+
+  static String _factory(String type, RegExp pattern, ConstructorMatch match) {
+    var source = match.constructor
+        .toSource()
+        .replaceAll('factory inherit', '$type ${type.substring(1).toCamelCase()}')
+        .replaceAllMapped(pattern, (m) => '_${m.group(1)!.toCamelCase()}');
+
+    final visitor = _ConstructorInvocationVisitor(type);
+    match.constructor.body.accept(visitor);
+
+    for (final invocation in visitor.constructorInvocations) {
+      // Finds all optional named parameters that are not given in the invocation.
+      final constructor = invocation.constructorName.element!;
+      final given = invocation.argumentList.arguments.whereType<NamedArgument>().map((p) => p.name.lexeme).toSet();
+      final additional = [
+        for (final p in constructor.formalParameters.where((p) => p.isOptionalNamed && !given.contains(p.name)))
+          if (p.defaultValueCode case final defaultValue? when defaultValue.isNotEmpty) '${p.name}: $defaultValue',
+      ];
+
+      final creationSource = invocation.toSource();
+      final index = source.indexOf(creationSource);
+      if (additional.isNotEmpty && index >= 0) {
+        final closingParenthesis = index + creationSource.lastIndexOf(')');
+        if (index < closingParenthesis) {
+          source =
+              source.substring(0, closingParenthesis) +
+              (given.isEmpty ? '' : ',') +
+              additional.join(', ') +
+              source.substring(closingParenthesis);
+        }
+      }
+    }
+
+    return source;
+  }
+
+  static String _redirectingClass(String type, RegExp pattern, ConstructorMatch match) {
+    final constructor = match.constructor;
+    var source = constructor.toSource();
+
+    source = source
+        .replaceAll('new inherit', '$type ${type.substring(1).toCamelCase()}')
+        .replaceAll(' : this', ' => $type');
+
+    // Finds all optional named parameters that are not given in the constructor.
+    final to = constructor.initializers.whereType<RedirectingConstructorInvocation>().single;
+    final given = to.argumentList.arguments.whereType<NamedArgument>().map((p) => p.name.lexeme).toSet();
+    final additional = [
+      for (final p in to.element!.formalParameters.where((p) => p.isOptionalNamed && !given.contains(p.name)))
+        if (p.defaultValueCode case final defaultValue? when defaultValue.isNotEmpty) '${p.name}: $defaultValue',
+    ];
+
+    final closingParenthesis = source.lastIndexOf(')');
+    if (additional.isNotEmpty && closingParenthesis > 0) {
+      source =
+          source.substring(0, closingParenthesis) +
+          (given.isEmpty ? '' : ',') +
+          additional.join(', ') +
+          source.substring(closingParenthesis);
+    }
+
+    return source.replaceAllMapped(pattern, (m) => '_${m.group(1)!.toCamelCase()}');
+  }
+
+  static String _redirectingExtensionType(String type, RegExp pattern, ConstructorMatch match) {
+    final constructor = match.constructor;
+
+    var source = constructor.toSource();
+
+    // Extension type: keep the extension type wrapper with its public constructor.
+    // "new inherit({...}) : this(FVariants.delta(...))"
+    // becomes: "FBadgeStyles badgeStyles({...}) => FBadgeStyles(FVariants.delta(...))"
+    source = source
+        .replaceAll('new inherit', '$type ${type.substring(1).toCamelCase()}')
+        .replaceFirst(RegExp(r' : this\('), ' => $type(');
+
+    return source.replaceAllMapped(pattern, (m) => '_${m.group(1)!.toCamelCase()}');
+  }
+
+  static String _initializers(String type, RegExp pattern, ConstructorDeclaration constructor) {
+    if (constructor.body.toSource() != ';') {
+      throw UnsupportedError('Constructor bodies are not supported: ${constructor.toSource()}');
+    }
+
+    // Unlike factory & redirecting constructors, creating a type using an initializer list implies that there are no
+    // optional parameters that need to be added to the constructor.
+    final parameters = <String>[];
+
+    var abort = false;
+    var constructorParameters = constructor.parameters.toSource();
+
+    for (final parameter in constructor.parameters.parameters) {
+      parameters.add('${parameter.name!.lexeme}: ${parameter.name!.lexeme},');
+
+      if (!parameter.isRequiredPositional) {
+        final name = parameter.name!.lexeme;
+        final type = constructor.declaredFragment!.formalParameters.firstWhere((p) => p.name == name).element.type;
+
+        if (parameter is SuperFormalParameter) {
+          abort = true;
+          constructorParameters = constructorParameters.replaceAll('super.$name', '$type $name');
+        } else if (parameter is FieldFormalParameter) {
+          constructorParameters = constructorParameters.replaceAll('this.$name', '$type $name');
+        }
+      }
+    }
+
+    for (final initializer in constructor.initializers) {
+      if (initializer case final SuperConstructorInvocation _) {
+        abort = true;
+      }
+    }
+
+    if (abort) {
+      // We give up inlining the inherit constructor if it calls super.inherit(...). Shit's hard.
+      return '$type ${type.substring(1).toCamelCase()}$constructorParameters => $type.inherit(${parameters.join()});';
+    }
+
+    final arguments = constructor.initializers
+        .whereType<ConstructorFieldInitializer>()
+        .map((initializer) => '${initializer.fieldName}: ${initializer.expression.toSource()},')
+        .toList()
+        .join()
+        .replaceAllMapped(pattern, (m) => '_${m.group(1)!.toCamelCase()}');
+
+    return '$type ${type.substring(1).toCamelCase()}$constructorParameters => $type($arguments);';
+  }
+
+  final bool root;
+  final String type;
+  final String? wrapped;
+  final List<String> closure;
+  final String source;
+
+  new({required this.root, required this.type, required this.wrapped, required this.closure, required this.source});
+}
+
+/// Visitor that all constructor invocations of a given type.
+class _ConstructorInvocationVisitor extends RecursiveAstVisitor<void> {
+  final String type;
+  final List<InstanceCreationExpression> constructorInvocations = [];
+
+  new(this.type);
+
+  @override
+  void visitInstanceCreationExpression(InstanceCreationExpression node) {
+    if (node.constructorName.type.name.lexeme == type) {
+      constructorInvocations.add(node);
+    }
+    super.visitInstanceCreationExpression(node);
+  }
+}
+
+class ConstructorMatch {
+  /// Traverses the library and finds all matching constructors.
+  static Future<Map<String, ConstructorMatch>> traverse(
+    AnalysisContextCollection collection,
+    RegExp type,
+    RegExp constructor,
+    Set<String> roots,
+  ) async {
+    final files = Directory(library)
+        .listSync(recursive: true)
+        .whereType<File>()
+        .where((f) => f.path.endsWith('.dart'))
+        .map((f) => f.path)
+        .toList();
+
+    final visitor = _Visitor(type, constructor, roots);
+    for (final file in files) {
+      if (await collection.contextFor(file).currentSession.getResolvedUnit(file) case final ResolvedUnitResult result) {
+        result.unit.accept(visitor);
+      }
+    }
+
+    return visitor.matches;
+  }
+
+  /// True if this is is part of a root class used in `FThemeData`.
+  final bool root;
+
+  /// The matching constructor.
+  final ConstructorDeclaration constructor;
+
+  /// The wrapped type for extension types (e.g., "FVariants<...>"), null for regular classes.
+  final String? wrapped;
+
+  /// The names of classes that are [ConstructorMatch]es and are created inside this [constructor].
+  final Set<String> nested = {};
+
+  new({required this.root, required this.constructor, this.wrapped});
+}
+
+class _Visitor extends RecursiveAstVisitor<void> {
+  final Map<String, ConstructorMatch> matches = {};
+  final RegExp _type;
+  final RegExp _constructor;
+  final Set<String> _roots;
+  String? _name;
+  String? _wrapped;
+
+  new(this._type, this._constructor, this._roots);
+
+  @override
+  void visitClassDeclaration(ClassDeclaration declaration) {
+    final name = declaration.namePart.typeName.lexeme;
+    if (_type.hasMatch(name)) {
+      _name = name;
+      super.visitClassDeclaration(declaration);
+      _name = null;
+    }
+  }
+
+  @override
+  void visitExtensionTypeDeclaration(ExtensionTypeDeclaration declaration) {
+    if (declaration.namePart case PrimaryConstructorDeclaration(:final typeName, :final formalParameters)
+        when _type.hasMatch(typeName.lexeme)) {
+      _name = typeName.lexeme;
+      _wrapped = (formalParameters.parameters.single as RegularFormalParameter).type!.toSource();
+      super.visitExtensionTypeDeclaration(declaration);
+      _name = null;
+      _wrapped = null;
+    }
+  }
+
+  @override
+  void visitConstructorDeclaration(ConstructorDeclaration constructor) {
+    if (_name == null || constructor.name?.lexeme != 'inherit') {
+      return;
+    }
+
+    matches[_name!] = ConstructorMatch(root: _roots.contains(_name), constructor: constructor, wrapped: _wrapped);
+
+    // Constructors typically consist of:
+    // * Factory constructors
+    // * Field initializers
+    // * Redirecting constructors
+    final nested = matches[_name!]!.nested..addAll(_match(constructor.body.toSource()));
+    for (final initializer in constructor.initializers) {
+      nested.addAll(_match(initializer.toSource()));
+    }
+
+    super.visitConstructorDeclaration(constructor);
+  }
+
+  @override
+  void visitRedirectingConstructorInvocation(RedirectingConstructorInvocation invocation) {
+    // TODO: It will be nice to check for, and fail if there are external/private method invocations.
+    matches[_name!]!.nested.addAll(_match(invocation.argumentList.toSource()));
+  }
+
+  Set<String> _match(String source) => _constructor.allMatches(source).map((m) => m.group(1)!).toSet();
+}

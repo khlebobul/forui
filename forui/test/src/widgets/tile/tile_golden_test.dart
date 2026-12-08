@@ -1,9 +1,14 @@
+@Tags(['golden'])
+library;
+
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:forui/forui.dart';
+
 import '../../test_scaffold.dart';
 
 void main() {
@@ -12,12 +17,12 @@ void main() {
       await tester.pumpWidget(
         TestScaffold.blue(
           child: FTile(
-            style: TestScaffold.blueScreen.tileStyle,
-            prefix: const Icon(FIcons.bluetooth),
+            style: TestScaffold.blueScreen.tileStyles.base,
+            prefix: const Icon(FLucideIcons.bluetooth),
             title: const Text('Bluetooth'),
             subtitle: const Text('Fee, Fo, Fum'),
             details: const Text('Duobase (5G)'),
-            suffix: const Icon(FIcons.chevronRight),
+            suffix: const Icon(FLucideIcons.chevronRight),
             onPress: () {},
           ),
         ),
@@ -30,12 +35,12 @@ void main() {
       await tester.pumpWidget(
         TestScaffold.blue(
           child: FTile(
-            style: TestScaffold.blueScreen.tileStyle,
-            prefix: const Icon(FIcons.bluetooth),
+            style: TestScaffold.blueScreen.tileStyles.base,
+            prefix: const Icon(FLucideIcons.bluetooth),
             title: const Text('Bluetooth'),
             subtitle: const Text('Fee, Fo, Fum'),
             details: const Text('Duobase (5G)'),
-            suffix: const Icon(FIcons.chevronRight),
+            suffix: const Icon(FLucideIcons.chevronRight),
             onPress: () {},
           ),
         ),
@@ -54,13 +59,13 @@ void main() {
       await tester.pumpWidget(
         TestScaffold.blue(
           child: FTile(
-            style: TestScaffold.blueScreen.tileStyle,
+            style: TestScaffold.blueScreen.tileStyles.base,
             enabled: false,
-            prefix: const Icon(FIcons.bluetooth),
+            prefix: const Icon(FLucideIcons.bluetooth),
             title: const Text('Bluetooth'),
             subtitle: const Text('Fee, Fo, Fum'),
             details: const Text('Duobase (5G)'),
-            suffix: const Icon(FIcons.chevronRight),
+            suffix: const Icon(FLucideIcons.chevronRight),
             onPress: () {},
           ),
         ),
@@ -71,34 +76,43 @@ void main() {
   });
 
   for (final theme in TestScaffold.themes) {
-    testWidgets('enabled - ${theme.name}', (tester) async {
-      await tester.pumpWidget(
-        TestScaffold(
-          theme: theme.data,
-          child: FTile(
-            prefix: const Icon(FIcons.bluetooth),
-            title: const Text('Lorem'),
-            subtitle: const Text('Fee, Fo'),
-            details: const Text('FL (5G)'),
-            suffix: const Icon(FIcons.chevronRight),
-            onPress: () {},
+    for (final (name, FItemVariant variant, bool enabled) in [
+      ('enabled', .primary, true),
+      ('disabled', .primary, false),
+      ('destructive', .destructive, true),
+      ('destructive-disabled', .destructive, false),
+    ]) {
+      testWidgets('$name - ${theme.name}', (tester) async {
+        await tester.pumpWidget(
+          TestScaffold(
+            theme: theme.data,
+            child: FTile(
+              variant: variant,
+              enabled: enabled,
+              prefix: const Icon(FLucideIcons.bluetooth),
+              title: const Text('Lorem'),
+              subtitle: const Text('Fee, Fo'),
+              details: const Text('FL (5G)'),
+              suffix: const Icon(FLucideIcons.chevronRight),
+              onPress: () {},
+            ),
           ),
-        ),
-      );
+        );
 
-      await expectLater(find.byType(TestScaffold), matchesGoldenFile('tile/tile/enabled-${theme.name}.png'));
-    });
+        await expectLater(find.byType(TestScaffold), matchesGoldenFile('tile/tile/$name-${theme.name}.png'));
+      });
+    }
 
     testWidgets('hovered', (tester) async {
       await tester.pumpWidget(
         TestScaffold(
           theme: theme.data,
           child: FTile(
-            prefix: const Icon(FIcons.bluetooth),
+            prefix: const Icon(FLucideIcons.bluetooth),
             title: const Text('Lorem'),
             subtitle: const Text('Fee, Fo'),
             details: const Text('FL (5G)'),
-            suffix: const Icon(FIcons.chevronRight),
+            suffix: const Icon(FLucideIcons.chevronRight),
             onPress: () {},
           ),
         ),
@@ -120,11 +134,11 @@ void main() {
         TestScaffold(
           theme: theme.data,
           child: FTile(
-            prefix: const Icon(FIcons.bluetooth),
+            prefix: const Icon(FLucideIcons.bluetooth),
             title: const Text('Lorem'),
             subtitle: const Text('Fee, Fo'),
             details: const Text('FL (5G)'),
-            suffix: const Icon(FIcons.chevronRight),
+            suffix: const Icon(FLucideIcons.chevronRight),
             onPress: () {},
           ),
         ),
@@ -139,17 +153,20 @@ void main() {
     });
 
     testWidgets('RTL', (tester) async {
+      FocusManager.instance.highlightStrategy = .alwaysTraditional;
+      addTearDown(() => FocusManager.instance.highlightStrategy = .automatic);
+
       await tester.pumpWidget(
         TestScaffold(
           theme: theme.data,
           textDirection: .rtl,
           child: FTile(
             autofocus: true,
-            prefix: const Icon(FIcons.bluetooth),
+            prefix: const Icon(FLucideIcons.bluetooth),
             title: const Text('Lorem'),
             subtitle: const Text('Fee, Fo'),
             details: const Text('FL (5G)'),
-            suffix: const Icon(FIcons.chevronRight),
+            suffix: const Icon(FLucideIcons.chevronRight),
             onPress: () {},
           ),
         ),
@@ -159,16 +176,19 @@ void main() {
     });
 
     testWidgets('focused', (tester) async {
+      FocusManager.instance.highlightStrategy = .alwaysTraditional;
+      addTearDown(() => FocusManager.instance.highlightStrategy = .automatic);
+
       await tester.pumpWidget(
         TestScaffold(
           theme: theme.data,
           child: FTile(
             autofocus: true,
-            prefix: const Icon(FIcons.bluetooth),
+            prefix: const Icon(FLucideIcons.bluetooth),
             title: const Text('Lorem'),
             subtitle: const Text('Fee, Fo'),
             details: const Text('FL (5G)'),
-            suffix: const Icon(FIcons.chevronRight),
+            suffix: const Icon(FLucideIcons.chevronRight),
             onPress: () {},
           ),
         ),
@@ -176,35 +196,16 @@ void main() {
 
       await expectLater(find.byType(TestScaffold), matchesGoldenFile('tile/tile/focused-${theme.name}.png'));
     });
-
-    testWidgets('disabled - ${theme.name}', (tester) async {
-      await tester.pumpWidget(
-        TestScaffold(
-          theme: theme.data,
-          child: FTile(
-            enabled: false,
-            prefix: const Icon(FIcons.bluetooth),
-            title: const Text('Lorem'),
-            subtitle: const Text('Fee, Fo'),
-            details: const Text('FL (5G)'),
-            suffix: const Icon(FIcons.chevronRight),
-            onPress: () {},
-          ),
-        ),
-      );
-
-      await expectLater(find.byType(TestScaffold), matchesGoldenFile('tile/tile/disabled-${theme.name}.png'));
-    });
   }
 
   testWidgets('does not hover', (tester) async {
     await tester.pumpWidget(
       TestScaffold(
         child: FTile(
-          prefix: const Icon(FIcons.bluetooth),
+          prefix: const Icon(FLucideIcons.bluetooth),
           title: const Text('Bluetooth'),
           details: const Text('FL (5G)'),
-          suffix: const Icon(FIcons.chevronRight),
+          suffix: const Icon(FLucideIcons.chevronRight),
         ),
       ),
     );
@@ -225,10 +226,10 @@ void main() {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 225),
             child: FTile(
-              prefix: const Icon(FIcons.bluetooth),
+              prefix: const Icon(FLucideIcons.bluetooth),
               title: const Text('Bluetooth'),
               details: const Text('FL (5G)'),
-              suffix: const Icon(FIcons.chevronRight),
+              suffix: const Icon(FLucideIcons.chevronRight),
               onPress: () {},
             ),
           ),
@@ -252,10 +253,10 @@ void main() {
       await tester.pumpWidget(
         TestScaffold(
           child: FTile(
-            prefix: const Icon(FIcons.bluetooth),
+            prefix: const Icon(FLucideIcons.bluetooth),
             title: const Text('Bluetooth'),
             details: const Text('FL (5G)'),
-            suffix: const Icon(FIcons.chevronRight),
+            suffix: const Icon(FLucideIcons.chevronRight),
             onPress: () {},
           ),
         ),
@@ -269,7 +270,7 @@ void main() {
       await tester.pumpWidget(
         TestScaffold(
           child: FTile(
-            prefix: const Icon(FIcons.bluetooth),
+            prefix: const Icon(FLucideIcons.bluetooth),
             title: const Text('Bluetooth'),
             details: const Text('FL (5G)'),
             onPress: () {},
@@ -288,10 +289,10 @@ void main() {
             child: Padding(
               padding: const .all(8.0),
               child: FTile(
-                prefix: const Icon(FIcons.bluetooth),
+                prefix: const Icon(FLucideIcons.bluetooth),
                 title: const Text('L                               ong'),
                 details: const Text('FL (5G)'),
-                suffix: const Icon(FIcons.chevronRight),
+                suffix: const Icon(FLucideIcons.chevronRight),
                 onPress: () {},
               ),
             ),
@@ -310,11 +311,11 @@ void main() {
             child: Padding(
               padding: const .all(8.0),
               child: FTile(
-                prefix: const Icon(FIcons.bluetooth),
+                prefix: const Icon(FLucideIcons.bluetooth),
                 title: const Text('Title'),
                 subtitle: const Text('L                                     ong'),
                 details: const Text('FL (5G)'),
-                suffix: const Icon(FIcons.chevronRight),
+                suffix: const Icon(FLucideIcons.chevronRight),
                 onPress: () {},
               ),
             ),
@@ -333,11 +334,11 @@ void main() {
             child: Padding(
               padding: const .all(8.0),
               child: FTile(
-                prefix: const Icon(FIcons.bluetooth),
+                prefix: const Icon(FLucideIcons.bluetooth),
                 title: const Text('Title'),
                 subtitle: const Text('L                                     ong'),
                 details: const FSwitch(),
-                suffix: const Icon(FIcons.chevronRight),
+                suffix: const Icon(FLucideIcons.chevronRight),
                 onPress: () {},
               ),
             ),
@@ -346,6 +347,54 @@ void main() {
       );
 
       await expectLater(find.byType(TestScaffold), matchesGoldenFile('tile/tile/prioritize-details.png'));
+    });
+
+    group('intrinsic width', () {
+      setUp(() => debugCheckIntrinsicSizes = true);
+      tearDown(() => debugCheckIntrinsicSizes = false);
+
+      testWidgets('all children', (tester) async {
+        await tester.pumpWidget(
+          TestScaffold(
+            child: IntrinsicWidth(
+              child: FTile(
+                prefix: const Icon(FLucideIcons.bluetooth),
+                title: const Text('Bluetooth'),
+                subtitle: const Text('Fee, Fo, Fum'),
+                details: const Text('FL (5G)'),
+                suffix: const Icon(FLucideIcons.chevronRight),
+                onPress: () {},
+              ),
+            ),
+          ),
+        );
+
+        await expectLater(find.byType(TestScaffold), matchesGoldenFile('tile/tile/intrinsic-width-all.png'));
+      });
+
+      testWidgets('prefixed', (tester) async {
+        await tester.pumpWidget(
+          TestScaffold(
+            child: IntrinsicWidth(
+              child: FTile(prefix: const Icon(FLucideIcons.bluetooth), title: const Text('Bluetooth'), onPress: () {}),
+            ),
+          ),
+        );
+
+        await expectLater(find.byType(TestScaffold), matchesGoldenFile('tile/tile/intrinsic-width-prefixed.png'));
+      });
+
+      testWidgets('minimal', (tester) async {
+        await tester.pumpWidget(
+          TestScaffold(
+            child: IntrinsicWidth(
+              child: FTile(title: const Text('Bluetooth'), onPress: () {}),
+            ),
+          ),
+        );
+
+        await expectLater(find.byType(TestScaffold), matchesGoldenFile('tile/tile/intrinsic-width-minimal.png'));
+      });
     });
   });
 
@@ -363,7 +412,7 @@ void main() {
     testWidgets('all', (tester) async {
       await tester.pumpWidget(
         TestScaffold(
-          child: FTile.raw(prefix: const Icon(FIcons.bluetooth), child: const Text('Bluetooth'), onPress: () {}),
+          child: FTile.raw(prefix: const Icon(FLucideIcons.bluetooth), child: const Text('Bluetooth'), onPress: () {}),
         ),
       );
 
@@ -373,7 +422,7 @@ void main() {
     testWidgets('expanded child', (tester) async {
       await tester.pumpWidget(
         TestScaffold(
-          child: FTile.raw(prefix: const Icon(FIcons.bluetooth), child: const FTextField()),
+          child: FTile.raw(prefix: const Icon(FLucideIcons.bluetooth), child: const FTextField()),
         ),
       );
 

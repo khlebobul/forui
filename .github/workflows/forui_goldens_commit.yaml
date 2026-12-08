@@ -1,47 +1,29 @@
 name: Forui Goldens Commit
 
 on:
-  workflow_run:
-    workflows: ["Forui Goldens Generate"]
-    types: [completed]
+  # Auto-triggers disabled while goldens are paused in CI (see flutter/flutter#184182).
+  # Re-enable by uncommenting the workflow_run block.
+  workflow_dispatch: {}
+  # workflow_run:
+  #   workflows: ["Forui Goldens Generate"]
+  #   types: [completed]
+
+permissions:
+  contents: read
+  actions: read
 
 jobs:
   commit:
     name: Commit Changes
     runs-on: ubuntu-latest
-    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    if: >-
+      ${{ github.event.workflow_run.conclusion == 'success'
+      && github.event.workflow_run.head_repository.full_name == github.repository }}
     steps:
-      # Try to download PR metadata from either OS
-      - id: download-metadata-macos
-        continue-on-error: true
-        uses: actions/download-artifact@v7
-        with:
-          name: pr-metadata-macos-latest
-          path: ./pr-metadata
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          run-id: ${{ github.event.workflow_run.id }}
-
-      - id: download-metadata-windows
-        continue-on-error: true
-        if: steps.download-metadata-macos.outcome == 'failure'
-        uses: actions/download-artifact@v7
-        with:
-          name: pr-metadata-windows-latest
-          path: ./pr-metadata
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          run-id: ${{ github.event.workflow_run.id }}
-
-      - id: pr-metadata
-        run: |
-          echo "pr_number=$(cat ./pr-metadata/pr-number.txt)" >> $GITHUB_OUTPUT
-          echo "pr_head_ref=$(cat ./pr-metadata/pr-head-ref.txt)" >> $GITHUB_OUTPUT
-          echo "pr_head_sha=$(cat ./pr-metadata/pr-head-sha.txt)" >> $GITHUB_OUTPUT
-          echo "pr_head_repo=$(cat ./pr-metadata/pr-head-repo.txt)" >> $GITHUB_OUTPUT
-
       # Download patches from both OS
       - id: download-patch-macos
         continue-on-error: true
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           name: golden-changes-macos-latest
           path: ./
@@ -50,7 +32,7 @@ jobs:
 
       - id: download-patch-windows
         continue-on-error: true
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           name: golden-changes-windows-latest
           path: ./
@@ -71,18 +53,17 @@ jobs:
           echo "changes=$changes" >> $GITHUB_OUTPUT
 
       - if: steps.check-changes.outputs.changes == 'true'
-        uses: actions/create-github-app-token@v2
+        uses: actions/create-github-app-token@v3
         id: generate-token
         with:
           app-id: ${{ secrets.AUTO_MAID_APP_ID }}
           private-key: ${{ secrets.AUTO_MAID_PRIVATE_KEY }}
 
       - if: steps.check-changes.outputs.changes == 'true'
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           token: ${{ steps.generate-token.outputs.token }}
-          repository: ${{ steps.pr-metadata.outputs.pr_head_repo }}
-          ref: ${{ steps.pr-metadata.outputs.pr_head_ref }}
+          ref: ${{ github.event.workflow_run.head_branch }}
 
       - if: steps.check-changes.outputs.changes == 'true'
         run: |
@@ -98,7 +79,7 @@ jobs:
           fi
 
       - if: steps.check-changes.outputs.changes == 'true'
-        uses: EndBug/add-and-commit@v9
+        uses: EndBug/add-and-commit@v11
         with:
           pull: '--rebase --autostash'
           message: 'Update goldens'

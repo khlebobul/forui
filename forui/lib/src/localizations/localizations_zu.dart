@@ -13,54 +13,6 @@ class FLocalizationsZu extends FLocalizations {
   FLocalizationsZu([String locale = 'zu']) : super(locale);
 
   @override
-  String fullDate(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMMd(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String year(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.y(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String yearMonth(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMM(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String abbreviatedMonth(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.MMM(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String day(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.d(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String shortDate(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.yMd(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
   String get barrierLabel => 'I-Scrim';
 
   @override
@@ -70,6 +22,60 @@ class FLocalizationsZu extends FLocalizations {
 
   @override
   String get autocompleteNoResults => 'Akukho ukufana okutholiwe.';
+
+  @override
+  String autocompleteResults(int count) {
+    return 'Imiphumela engu-$count iyatholakala';
+  }
+
+  @override
+  String autocompleteSuggestion(String suggestion) {
+    return 'Isiphakamiso: $suggestion';
+  }
+
+  @override
+  String bottomNavigationBarTabSemanticsLabel(int tabIndex, int tabCount) {
+    return 'Ithebhu $tabIndex kwangu-$tabCount';
+  }
+
+  @override
+  String get breadcrumbCollapsedSemanticsLabel => 'Okuningi';
+
+  @override
+  String get calendarNextMonthSemanticsLabel => 'Inyanga elandelayo';
+
+  @override
+  String get calendarNextYearSemanticsLabel => 'Unyaka olandelayo';
+
+  @override
+  String get calendarNextYearsSemanticsLabel => 'Iminyaka elandelayo';
+
+  @override
+  String get calendarPreviousMonthSemanticsLabel => 'Inyanga edlule';
+
+  @override
+  String get calendarPreviousYearSemanticsLabel => 'Unyaka odlule';
+
+  @override
+  String get calendarPreviousYearsSemanticsLabel => 'Iminyaka edlule';
+
+  @override
+  String get calendarShowDaysSemanticsHint => 'Bonisa izinsuku';
+
+  @override
+  String get calendarShowMonthPickerSemanticsHint => 'Bonisa isikhethi senyanga';
+
+  @override
+  String get calendarShowMonthYearPickerSemanticsHint => 'Bonisa isikhethi senyanga nonyaka';
+
+  @override
+  String get calendarShowYearPickerSemanticsHint => 'Bonisa isikhethi sonyaka';
+
+  @override
+  String get calendarTodaySemanticsLabel => 'Namuhla';
+
+  @override
+  String get contextMenuSemanticsLabel => 'Imenyu yesimo';
 
   @override
   String get dateFieldHint => 'Khetha usuku';
@@ -84,7 +90,21 @@ class FLocalizationsZu extends FLocalizations {
   String get shortDateSuffix => '';
 
   @override
+  String get dateTimePickerToday => 'Namuhla';
+
+  @override
   String get dialogSemanticsLabel => 'Ingxoxo';
+
+  @override
+  String get headerBackSemanticsLabel => 'Emuva';
+
+  @override
+  String get headerCloseSemanticsLabel => 'Vala';
+
+  @override
+  String paginationPageSemanticsLabel(int page) {
+    return 'Ikhasi $page';
+  }
 
   @override
   String get paginationPreviousSemanticsLabel => 'Okwedlule';
@@ -102,6 +122,9 @@ class FLocalizationsZu extends FLocalizations {
   String get multiSelectHint => 'Khetha izinto';
 
   @override
+  String get multiSelectTagSemanticsLabel => 'Susa';
+
+  @override
   String get selectHint => 'Khetha into';
 
   @override
@@ -111,6 +134,11 @@ class FLocalizationsZu extends FLocalizations {
   String get selectNoResults => 'Ayikho imiphumela efanayo.';
 
   @override
+  String selectResults(int count) {
+    return 'Imiphumela engu-$count iyatholakala';
+  }
+
+  @override
   String get selectScrollUpSemanticsLabel => 'Skrola phezulu';
 
   @override
@@ -118,6 +146,25 @@ class FLocalizationsZu extends FLocalizations {
 
   @override
   String get sheetSemanticsLabel => 'Ishidi';
+
+  @override
+  String get sliderSwitchThumbsSemanticsHint => 'Thepha kabili ukuze ushintshe izibambo';
+
+  @override
+  String get sliderSelectMinThumbSemanticsLabel => 'Khetha isibambo esincane';
+
+  @override
+  String get sliderSelectMaxThumbSemanticsLabel => 'Khetha isibambo esikhulu';
+
+  @override
+  String sliderMinSemanticsValue(String value) {
+    return 'Okuncane, $value';
+  }
+
+  @override
+  String sliderMaxSemanticsValue(String value) {
+    return 'Okukhulu, $value';
+  }
 
   @override
   String get textFieldEmailLabel => 'I-imeyili';
@@ -148,4 +195,10 @@ class FLocalizationsZu extends FLocalizations {
 
   @override
   String get timeFieldInvalidDateError => 'Isikhathi esingalungile.';
+
+  @override
+  String get timePickerHourSemanticsLabel => 'Ihora';
+
+  @override
+  String get timePickerMinuteSemanticsLabel => 'Iminithi';
 }

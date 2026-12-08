@@ -10,6 +10,9 @@ on:
     paths:
       - forui/**
 
+permissions:
+  contents: read
+
 jobs:
   test:
     name: Build & test
@@ -22,11 +25,11 @@ jobs:
         os: [ubuntu-latest, windows-latest]
         flutter-version: [ 3.x ]
     steps:
-      - uses: actions/checkout@v6
-      - uses: subosito/flutter-action@v2.21.0
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2.23.0
         with:
           flutter-version: ${{ matrix.flutter-version }}
       - run: dart pub get
-      - run: dart run build_runner build --delete-conflicting-outputs
+      - run: dart run build_runner build
       - run: dart analyze
       - run: dart test

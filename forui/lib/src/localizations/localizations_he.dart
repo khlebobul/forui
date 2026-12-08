@@ -13,54 +13,6 @@ class FLocalizationsHe extends FLocalizations {
   FLocalizationsHe([String locale = 'he']) : super(locale);
 
   @override
-  String fullDate(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMMd(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String year(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.y(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String yearMonth(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMM(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String abbreviatedMonth(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.MMM(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String day(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.d(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String shortDate(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.yMd(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
   String get barrierLabel => 'מיסוך';
 
   @override
@@ -70,6 +22,60 @@ class FLocalizationsHe extends FLocalizations {
 
   @override
   String get autocompleteNoResults => 'לא נמצאו התאמות.';
+
+  @override
+  String autocompleteResults(int count) {
+    return '$count תוצאות זמינות';
+  }
+
+  @override
+  String autocompleteSuggestion(String suggestion) {
+    return 'הצעה: $suggestion';
+  }
+
+  @override
+  String bottomNavigationBarTabSemanticsLabel(int tabIndex, int tabCount) {
+    return 'כרטיסייה $tabIndex מתוך $tabCount';
+  }
+
+  @override
+  String get breadcrumbCollapsedSemanticsLabel => 'עוד';
+
+  @override
+  String get calendarNextMonthSemanticsLabel => 'החודש הבא';
+
+  @override
+  String get calendarNextYearSemanticsLabel => 'השנה הבאה';
+
+  @override
+  String get calendarNextYearsSemanticsLabel => 'השנים הבאות';
+
+  @override
+  String get calendarPreviousMonthSemanticsLabel => 'החודש הקודם';
+
+  @override
+  String get calendarPreviousYearSemanticsLabel => 'השנה הקודמת';
+
+  @override
+  String get calendarPreviousYearsSemanticsLabel => 'השנים הקודמות';
+
+  @override
+  String get calendarShowDaysSemanticsHint => 'הצגת הימים';
+
+  @override
+  String get calendarShowMonthPickerSemanticsHint => 'הצגת בורר החודש';
+
+  @override
+  String get calendarShowMonthYearPickerSemanticsHint => 'הצגת בורר החודש והשנה';
+
+  @override
+  String get calendarShowYearPickerSemanticsHint => 'הצגת בורר השנה';
+
+  @override
+  String get calendarTodaySemanticsLabel => 'היום';
+
+  @override
+  String get contextMenuSemanticsLabel => 'תפריט הקשר';
 
   @override
   String get dateFieldHint => 'בחירת תאריך';
@@ -84,7 +90,21 @@ class FLocalizationsHe extends FLocalizations {
   String get shortDateSuffix => '';
 
   @override
+  String get dateTimePickerToday => 'היום';
+
+  @override
   String get dialogSemanticsLabel => 'תיבת דו-שיח';
+
+  @override
+  String get headerBackSemanticsLabel => 'חזרה';
+
+  @override
+  String get headerCloseSemanticsLabel => 'סגירה';
+
+  @override
+  String paginationPageSemanticsLabel(int page) {
+    return 'דף $page';
+  }
 
   @override
   String get paginationPreviousSemanticsLabel => 'Previous';
@@ -102,6 +122,9 @@ class FLocalizationsHe extends FLocalizations {
   String get multiSelectHint => 'בחר פריטים';
 
   @override
+  String get multiSelectTagSemanticsLabel => 'הסרה';
+
+  @override
   String get selectHint => 'בחר פריט';
 
   @override
@@ -111,6 +134,11 @@ class FLocalizationsHe extends FLocalizations {
   String get selectNoResults => 'No matches found.';
 
   @override
+  String selectResults(int count) {
+    return '$count תוצאות זמינות';
+  }
+
+  @override
   String get selectScrollUpSemanticsLabel => 'גלול למעלה';
 
   @override
@@ -118,6 +146,25 @@ class FLocalizationsHe extends FLocalizations {
 
   @override
   String get sheetSemanticsLabel => 'גיליו ';
+
+  @override
+  String get sliderSwitchThumbsSemanticsHint => 'הקש הקשה כפולה כדי להחליף בין הידיות';
+
+  @override
+  String get sliderSelectMinThumbSemanticsLabel => 'בחירת ידית המינימום';
+
+  @override
+  String get sliderSelectMaxThumbSemanticsLabel => 'בחירת ידית המקסימום';
+
+  @override
+  String sliderMinSemanticsValue(String value) {
+    return 'מינימום, $value';
+  }
+
+  @override
+  String sliderMaxSemanticsValue(String value) {
+    return 'מקסימום, $value';
+  }
 
   @override
   String get textFieldEmailLabel => 'דוא״ל';
@@ -148,4 +195,10 @@ class FLocalizationsHe extends FLocalizations {
 
   @override
   String get timeFieldInvalidDateError => 'שעה לא חוקית.';
+
+  @override
+  String get timePickerHourSemanticsLabel => 'שעה';
+
+  @override
+  String get timePickerMinuteSemanticsLabel => 'דקה';
 }

@@ -6,74 +6,65 @@ on:
       - 'docs_preview_build.yaml'
       - 'docs_preview_deploy.yaml'
       - 'docs/**'
-      - 'samples/**'
+      - 'docs_snippets/**'
+
+permissions:
+  contents: read
 
 jobs:
   build:
-    name: Build Docs & Samples
+    name: Build Docs & Snippets
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-      - uses: subosito/flutter-action@v2.21.0
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2.23.0
 
-      # Build samples
+      # Build docs_snippets
       - working-directory: forui
         run: |
           flutter pub get
-          dart run build_runner build --delete-conflicting-outputs
-      - working-directory: ./samples
+          dart run build_runner build
+      - working-directory: ./docs_snippets
         run: |
           flutter pub get
-          dart run build_runner build --delete-conflicting-outputs
+          dart run build_runner build
           flutter build web
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         with:
-          name: samples-build
-          path: ./samples/build/web
+          name: docs-snippets-build
+          path: ./docs_snippets/build/web
           retention-days: 1
 
-      # Prepare branch & sha info
-      - id: escape-branch
+      # Generate JSON snippets for docs
+      - name: Generate snippets
+        working-directory: ./docs_snippets
+        run: dart run tool/snippet_generator/main.dart
+
+      - id: snippets-slug
         run: |
-          BRANCH="${{ github.event.pull_request.head.ref }}"
-          ESCAPED="${BRANCH//\//-}"
-          echo "branch=$ESCAPED" >> $GITHUB_OUTPUT
-      - id: short-sha
-        run: |
-          echo "sha=$(echo ${{ github.event.pull_request.head.sha }} | cut -c1-7)" >> $GITHUB_OUTPUT
+          SHA="${{ github.event.pull_request.head.sha }}"
+          echo "slug=pr-${{ github.event.pull_request.number }}-${SHA:0:7}" >> $GITHUB_OUTPUT
 
       # Build docs
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         with:
-          node-version: 24
-      - uses: pnpm/action-setup@v4
+          node-version: 26
+      - uses: pnpm/action-setup@v6
         with:
-          version: 10
+          version: 12
       - working-directory: ./docs
+        run: pnpm install
+      - working-directory: ./docs
+        run: pnpm exec opennextjs-cloudflare build
         env:
-          # We don't use the CLOUDFLARE_DEMO_PROJECT_NAME environment variable since it requires us to set the
+          # We don't use the CLOUDFLARE_SNIPPETS_PROJECT_NAME environment variable since it requires us to set the
           # environment for this workflow, unintentionally leaking environment secrets.
-          NEXT_PUBLIC_DEMO_URL: https://${{ steps.escape-branch.outputs.branch }}-${{ steps.short-sha.outputs.sha }}.forui-demo-dev.pages.dev
-        run: |
-          pnpm install
-          pnpm run build
-      - uses: actions/upload-artifact@v6
+          NEXT_PUBLIC_SNIPPETS_URL: https://${{ steps.snippets-slug.outputs.slug }}.forui-docs-snippets-dev.pages.dev
+      - name: Archive docs build
+        working-directory: ./docs
+        run: tar -cf docs-build.tar .open-next
+      - uses: actions/upload-artifact@v7
         with:
           name: docs-build
-          path: ./docs/out
-          retention-days: 1
-
-      # Upload PR metadata
-      - run: |
-          echo "${{ github.event.number }}" > pr-number.txt
-          echo "${{ github.event.pull_request.head.ref }}" > pr-head-ref.txt
-          echo "${{ github.event.pull_request.head.sha }}" > pr-head-sha.txt
-
-      - uses: actions/upload-artifact@v6
-        with:
-          name: pr-metadata
-          path: |
-            pr-number.txt
-            pr-head-ref.txt
-            pr-head-sha.txt
+          path: ./docs/docs-build.tar
           retention-days: 1

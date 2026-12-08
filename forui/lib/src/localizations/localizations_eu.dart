@@ -13,54 +13,6 @@ class FLocalizationsEu extends FLocalizations {
   FLocalizationsEu([String locale = 'eu']) : super(locale);
 
   @override
-  String fullDate(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMMd(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String year(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.y(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String yearMonth(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMM(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String abbreviatedMonth(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.MMM(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String day(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.d(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String shortDate(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.yMd(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
   String get barrierLabel => 'Barrera';
 
   @override
@@ -70,6 +22,60 @@ class FLocalizationsEu extends FLocalizations {
 
   @override
   String get autocompleteNoResults => 'Ez da bat-etortzerik aurkitu.';
+
+  @override
+  String autocompleteResults(int count) {
+    return '$count emaitza erabilgarri';
+  }
+
+  @override
+  String autocompleteSuggestion(String suggestion) {
+    return 'Iradokizuna: $suggestion';
+  }
+
+  @override
+  String bottomNavigationBarTabSemanticsLabel(int tabIndex, int tabCount) {
+    return '$tabCount/$tabIndex fitxa';
+  }
+
+  @override
+  String get breadcrumbCollapsedSemanticsLabel => 'Gehiago';
+
+  @override
+  String get calendarNextMonthSemanticsLabel => 'Hurrengo hilabetea';
+
+  @override
+  String get calendarNextYearSemanticsLabel => 'Hurrengo urtea';
+
+  @override
+  String get calendarNextYearsSemanticsLabel => 'Hurrengo urteak';
+
+  @override
+  String get calendarPreviousMonthSemanticsLabel => 'Aurreko hilabetea';
+
+  @override
+  String get calendarPreviousYearSemanticsLabel => 'Aurreko urtea';
+
+  @override
+  String get calendarPreviousYearsSemanticsLabel => 'Aurreko urteak';
+
+  @override
+  String get calendarShowDaysSemanticsHint => 'Erakutsi egunak';
+
+  @override
+  String get calendarShowMonthPickerSemanticsHint => 'Erakutsi hilabete-hautatzailea';
+
+  @override
+  String get calendarShowMonthYearPickerSemanticsHint => 'Erakutsi hilabete- eta urte-hautatzailea';
+
+  @override
+  String get calendarShowYearPickerSemanticsHint => 'Erakutsi urte-hautatzailea';
+
+  @override
+  String get calendarTodaySemanticsLabel => 'Gaur';
+
+  @override
+  String get contextMenuSemanticsLabel => 'Testuinguru-menua';
 
   @override
   String get dateFieldHint => 'Hautatu data';
@@ -84,7 +90,21 @@ class FLocalizationsEu extends FLocalizations {
   String get shortDateSuffix => '';
 
   @override
+  String get dateTimePickerToday => 'Gaur';
+
+  @override
   String get dialogSemanticsLabel => 'Leihoa';
+
+  @override
+  String get headerBackSemanticsLabel => 'Atzera';
+
+  @override
+  String get headerCloseSemanticsLabel => 'Itxi';
+
+  @override
+  String paginationPageSemanticsLabel(int page) {
+    return '$page. orria';
+  }
 
   @override
   String get paginationPreviousSemanticsLabel => 'Aurrekoa';
@@ -102,6 +122,9 @@ class FLocalizationsEu extends FLocalizations {
   String get multiSelectHint => 'Hautatu elementuak';
 
   @override
+  String get multiSelectTagSemanticsLabel => 'Kendu';
+
+  @override
   String get selectHint => 'Hautatu elementu bat';
 
   @override
@@ -111,6 +134,11 @@ class FLocalizationsEu extends FLocalizations {
   String get selectNoResults => 'Ez dago bat datorren emaitzarik.';
 
   @override
+  String selectResults(int count) {
+    return '$count emaitza erabilgarri';
+  }
+
+  @override
   String get selectScrollUpSemanticsLabel => 'Egin gora';
 
   @override
@@ -118,6 +146,25 @@ class FLocalizationsEu extends FLocalizations {
 
   @override
   String get sheetSemanticsLabel => 'orria';
+
+  @override
+  String get sliderSwitchThumbsSemanticsHint => 'Sakatu birritan heldulekuz aldatzeko';
+
+  @override
+  String get sliderSelectMinThumbSemanticsLabel => 'Hautatu gutxieneko heldulekua';
+
+  @override
+  String get sliderSelectMaxThumbSemanticsLabel => 'Hautatu gehienezko heldulekua';
+
+  @override
+  String sliderMinSemanticsValue(String value) {
+    return 'Gutxienekoa, $value';
+  }
+
+  @override
+  String sliderMaxSemanticsValue(String value) {
+    return 'Gehienezkoa, $value';
+  }
 
   @override
   String get textFieldEmailLabel => 'Posta elektronikoa';
@@ -148,4 +195,10 @@ class FLocalizationsEu extends FLocalizations {
 
   @override
   String get timeFieldInvalidDateError => 'Ordu baliogabea.';
+
+  @override
+  String get timePickerHourSemanticsLabel => 'Ordua';
+
+  @override
+  String get timePickerMinuteSemanticsLabel => 'Minutua';
 }

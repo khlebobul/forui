@@ -1,8 +1,11 @@
-import 'package:flutter/material.dart';
+@Tags(['golden'])
+library;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:forui/forui.dart';
+
 import '../../test_scaffold.dart';
 
 void main() {
@@ -13,7 +16,7 @@ void main() {
     controller = null;
   });
 
-  group('resizeToAvoidBottomInset', () {
+  group('avoidBottomInset', () {
     testWidgets('shifts up', (tester) async {
       await tester.pumpWidget(
         MediaQuery(
@@ -23,7 +26,7 @@ void main() {
               child: Builder(
                 builder: (context) => Center(
                   child: FButton.icon(
-                    child: const Icon(FIcons.chevronRight),
+                    child: const Icon(FLucideIcons.chevronRight),
                     onPress: () {
                       controller = showFPersistentSheet(
                         context: context,
@@ -35,7 +38,7 @@ void main() {
                             border: .all(color: context.theme.colors.primary),
                             color: context.theme.colors.background,
                           ),
-                          child: const Center(child: Text('Sheet')),
+                          child: const SafeArea(top: false, child: Center(child: Text('Sheet'))),
                         ),
                       );
                     },
@@ -56,13 +59,13 @@ void main() {
     testWidgets('does not overflow', (tester) async {
       await tester.pumpWidget(
         MediaQuery(
-          data: const MediaQueryData(viewInsets: .only(bottom: 1000)),
+          data: const MediaQueryData(viewInsets: .only(bottom: 400)),
           child: TestScaffold.app(
             child: FSheets(
               child: Builder(
                 builder: (context) => Center(
                   child: FButton.icon(
-                    child: const Icon(FIcons.chevronRight),
+                    child: const Icon(FLucideIcons.chevronRight),
                     onPress: () {
                       controller = showFPersistentSheet(
                         context: context,
@@ -74,7 +77,7 @@ void main() {
                             border: .all(color: context.theme.colors.primary),
                             color: context.theme.colors.background,
                           ),
-                          child: const Center(child: Text('Sheet')),
+                          child: const SafeArea(top: false, child: Center(child: Text('Sheet'))),
                         ),
                       );
                     },
@@ -101,7 +104,7 @@ void main() {
             child: Builder(
               builder: (context) => Center(
                 child: FButton.icon(
-                  child: const Icon(FIcons.chevronRight),
+                  child: const Icon(FLucideIcons.chevronRight),
                   onPress: () {
                     controller = showFPersistentSheet(
                       context: context,
@@ -137,7 +140,7 @@ void main() {
             child: Builder(
               builder: (context) => Center(
                 child: FButton.icon(
-                  child: const Icon(FIcons.chevronRight),
+                  child: const Icon(FLucideIcons.chevronRight),
                   onPress: () {
                     controller = showFPersistentSheet(
                       context: context,
@@ -174,7 +177,7 @@ void main() {
             child: Builder(
               builder: (context) => Center(
                 child: FButton.icon(
-                  child: const Icon(FIcons.chevronRight),
+                  child: const Icon(FLucideIcons.chevronRight),
                   onPress: () {
                     controller = showFPersistentSheet(
                       context: context,

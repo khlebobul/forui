@@ -12,19 +12,36 @@ part 'progress.design.dart';
 /// Am indeterminate linear progress indicator.
 ///
 /// See:
-/// * https://forui.dev/docs/feedback/progress for working examples.
+/// * https://forui.dev/docs/widgets/feedback/progress for working examples.
 /// * [FProgressStyle] for customizing a progress's appearance.
 /// * [FDeterminateProgress] for a determinate progress indicator.
 /// * [FCircularProgress] for for a circular progress indicator.
 class FProgress extends StatefulWidget {
   /// The style.
-  final FProgressStyle Function(FProgressStyle style)? style;
+  ///
+  /// To modify the current style:
+  /// ```dart
+  /// style: .delta(...)
+  /// ```
+  ///
+  /// To replace the style:
+  /// ```dart
+  /// style: FProgressStyle(...)
+  /// ```
+  ///
+  /// ## CLI
+  /// To generate and customize this style:
+  ///
+  /// ```shell
+  /// dart run forui style create progress
+  /// ```
+  final FProgressStyleDelta style;
 
   /// The semantics label. Defaults to [FLocalizations.progressSemanticsLabel].
   final String? semanticsLabel;
 
   /// Creates a determinate [FProgress].
-  const FProgress({this.style, this.semanticsLabel, super.key});
+  const new({this.style = const .context(), this.semanticsLabel, super.key});
 
   @override
   State<FProgress> createState() => _ProgressState();
@@ -40,9 +57,17 @@ class FProgress extends StatefulWidget {
 
 class _ProgressState extends State<FProgress> with SingleTickerProviderStateMixin {
   FProgressStyle? _style;
-  late final AnimationController _controller = AnimationController(vsync: this);
-  late final CurvedAnimation _curved = CurvedAnimation(parent: _controller, curve: Curves.linear);
+  FAccessibilityMotion? _motion;
+  late AnimationController _controller;
+  late CurvedAnimation _curved;
   late Animation<double> _animation;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(vsync: this);
+    _curved = CurvedAnimation(parent: _controller, curve: Curves.linear);
+  }
 
   @override
   void didChangeDependencies() {
@@ -57,18 +82,20 @@ class _ProgressState extends State<FProgress> with SingleTickerProviderStateMixi
   }
 
   void _setup() {
-    final style = widget.style?.call(context.theme.progressStyle) ?? context.theme.progressStyle;
-    if (_style != style) {
+    final style = widget.style(context.theme.progressStyle);
+    final motion = context.accessibility.motion;
+    if (_style != style || _motion != motion) {
       _style = style;
+      _motion = motion;
 
       final total = style.motion.period + style.motion.interval;
       final curve = Interval(0, style.motion.period.inMilliseconds / total.inMilliseconds, curve: style.motion.curve);
 
-      _controller
-        ..duration = total
-        ..repeat();
+      _controller.duration = total;
       _curved.curve = curve;
       _animation = Tween<double>(begin: -style.motion.value, end: 1).animate(_curved);
+
+      motion == .disabled ? _controller.stop() : _controller.repeat();
     }
   }
 
@@ -87,88 +114,85 @@ class _ProgressState extends State<FProgress> with SingleTickerProviderStateMixi
       child: Container(
         clipBehavior: .antiAlias,
         decoration: _style!.trackDecoration,
-        child: LayoutBuilder(
-          builder: (context, constraints) => AnimatedBuilder(
-            animation: _animation,
-            builder: (_, child) => Stack(
-              children: [
-                PositionedDirectional(
-                  start: constraints.maxWidth * (_animation.value),
-                  width: constraints.maxWidth * _style!.motion.value,
-                  top: 0,
-                  bottom: 0,
-                  child: child!,
+        // An indeterminate bar has no meaningful value: a full fill reads as "complete", so a disabled bar shows a
+        // partial segment.
+        child: _motion == .disabled
+            ? FractionallySizedBox(
+                widthFactor: _style!.motion.value,
+                child: DecoratedBox(decoration: _style!.fillDecoration),
+              )
+            : LayoutBuilder(
+                builder: (context, constraints) => AnimatedBuilder(
+                  animation: _animation,
+                  builder: (_, child) => Stack(
+                    children: [
+                      PositionedDirectional(
+                        start: constraints.maxWidth * _animation.value,
+                        width: constraints.maxWidth * _style!.motion.value,
+                        top: 0,
+                        bottom: 0,
+                        child: child!,
+                      ),
+                    ],
+                  ),
+                  child: DecoratedBox(decoration: _style!.fillDecoration),
                 ),
-              ],
-            ),
-            child: DecoratedBox(decoration: _style!.fillDecoration),
-          ),
-        ),
+              ),
       ),
     ),
   );
 }
 
 /// A [FProgress]'s style.
-class FProgressStyle with Diagnosticable, _$FProgressStyleFunctions {
-  /// The linear progress's constraints. Defaults to a height of 10.0 and no horizontal constraint.
-  @override
-  final BoxConstraints constraints;
-
+class const FProgressStyle({
   /// The track's decoration.
-  @override
-  final BoxDecoration trackDecoration;
+  @override required final Decoration trackDecoration,
 
   /// The fill's decoration.
-  @override
-  final BoxDecoration fillDecoration;
+  @override required final Decoration fillDecoration,
 
-  /// The motion-related properties for an indeterminate [FProgress].
-  @override
-  final FProgressMotion motion;
+  /// The linear progress's constraints. Defaults to a height of 6.0 and no horizontal constraint.
+  @override final BoxConstraints constraints = const .tightFor(height: 6.0),
 
+  /// The motion-related properties for an indeterminate [FProgress]. Defaults to [FProgressMotion].
+  @override final FProgressMotion motion = const FProgressMotion(),
+}) with Diagnosticable, _$FProgressStyleFunctions {
   /// Creates a [FProgressStyle].
-  const FProgressStyle({
-    required this.trackDecoration,
-    required this.fillDecoration,
-    this.constraints = const .tightFor(height: 10.0),
-    this.motion = const FProgressMotion(),
-  });
+  this;
 
   /// Creates a [FProgressStyle] that inherits its properties.
-  FProgressStyle.inherit({required FColors colors, required FStyle style})
+  new inherit({required FColors colors, required FStyle style})
     : this(
-        trackDecoration: BoxDecoration(borderRadius: style.borderRadius, color: colors.secondary),
-        fillDecoration: BoxDecoration(borderRadius: style.borderRadius, color: colors.primary),
+        trackDecoration: ShapeDecoration(
+          shape: RoundedSuperellipseBorder(borderRadius: style.borderRadius.pill),
+          color: colors.muted,
+        ),
+        fillDecoration: ShapeDecoration(
+          shape: RoundedSuperellipseBorder(borderRadius: style.borderRadius.pill),
+          color: colors.primary,
+        ),
       );
 }
 
 /// Motion-related properties for an indeterminate [FProgress].
-class FProgressMotion with Diagnosticable, _$FProgressMotionFunctions {
+///
+/// All motion is automatically disabled when [FAccessibility.motion] is [FAccessibilityMotion.disabled].
+class const FProgressMotion({
   /// The animation's period. Defaults to 1s.
-  @override
-  final Duration period;
+  @override final Duration period = const Duration(milliseconds: 1000),
 
   /// The interval between animations. Defaults to 500ms.
-  @override
-  final Duration interval;
+  @override final Duration interval = const Duration(milliseconds: 500),
 
   /// The animation curve. Defaults to [Curves.ease].
-  @override
-  final Curve curve;
+  @override final Curve curve = Curves.ease,
 
   /// The percentage of the filled progress. Defaults to 0.4.
   ///
   /// ## Contract
   /// Throws [AssertionError] if outside the range of 0.0 to 1.0.
-  @override
-  final double value;
-
+  @override final double value = 0.4,
+}) with Diagnosticable, _$FProgressMotionFunctions {
   /// Creates a [FProgressMotion].
-  const FProgressMotion({
-    this.period = const Duration(milliseconds: 1000),
-    this.interval = const Duration(milliseconds: 500),
-    this.curve = Curves.ease,
-    this.value = 0.4,
-  }) : assert(value >= 0.0 && value <= 1.0, 'value ($value) must be between 0.0 and 1.0');
+  this : assert(value >= 0.0 && value <= 1.0, 'value ($value) must be between 0.0 and 1.0');
 }

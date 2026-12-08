@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:forui/forui.dart';
+
 import '../../test_scaffold.dart';
 
 void main() {
@@ -82,7 +83,7 @@ void main() {
         TestScaffold.app(
           child: FSidebar(
             focusNode: first,
-            children: [FSidebarItem(icon: const Icon(FIcons.box), label: const Text('Item 1'), onPress: () {})],
+            children: [FSidebarItem(icon: const Icon(FLucideIcons.box), label: const Text('Item 1'), onPress: () {})],
           ),
         ),
       );
@@ -94,7 +95,7 @@ void main() {
         TestScaffold.app(
           child: FSidebar(
             focusNode: second,
-            children: [FSidebarItem(icon: const Icon(FIcons.box), label: const Text('Item 1'), onPress: () {})],
+            children: [FSidebarItem(icon: const Icon(FLucideIcons.box), label: const Text('Item 1'), onPress: () {})],
           ),
         ),
       );
@@ -109,7 +110,7 @@ void main() {
         TestScaffold.app(
           child: FSidebar(
             focusNode: node,
-            children: [FSidebarItem(icon: const Icon(FIcons.box), label: const Text('Item 1'), onPress: () {})],
+            children: [FSidebarItem(icon: const Icon(FLucideIcons.box), label: const Text('Item 1'), onPress: () {})],
           ),
         ),
       );

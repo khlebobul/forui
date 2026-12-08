@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 import 'package:meta/meta.dart';
@@ -20,8 +21,10 @@ Widget defaultSelectMenuTileBuilder<T>(BuildContext _, Set<dynamic>? _, Widget? 
 ///
 /// For desktop, an [FSelectGroup] is generally recommended over this.
 ///
+/// {@macro forui.widgets.label.error_transition}
+///
 /// See:
-/// * https://forui.dev/docs/tile/select-menu-tile for working examples.
+/// * https://forui.dev/docs/widgets/tile/select-menu-tile for working examples.
 /// * [FSelectTile] for a single select tile.
 /// * [FSelectMenuTileStyle] for customizing a select menu tile's appearance.
 class FSelectMenuTile<T> extends StatefulWidget with FTileMixin, FFormFieldProperties<Set<T>> {
@@ -40,17 +43,19 @@ class FSelectMenuTile<T> extends StatefulWidget with FTileMixin, FFormFieldPrope
   /// Scrolling past the end of the group using the controller will result in undefined behavior.
   final ScrollController? scrollController;
 
-  /// The menu's cache extent in logical pixels.
-  ///
-  /// Items that fall in this cache area are laid out even though they are not (yet) visible on screen. It describes
-  /// how many pixels the cache area extends before the leading edge and after the trailing edge of the viewport.
-  final double? cacheExtent;
+  /// {@macro forui.foundation.doc_templates.scrollCacheExtent}
+  final ScrollCacheExtent? scrollCacheExtent;
 
   /// The menu's max height, in logical pixels. Defaults to infinity.
   ///
   /// ## Contract
   /// Throws [AssertionError] if [maxHeight] is not positive.
   final double maxHeight;
+
+  /// {@macro forui.widgets.FItemGroup.intrinsicWidth}
+  ///
+  /// Defaults to false.
+  final bool menuIntrinsicWidth;
 
   /// Determines the way that the menu's drag start behavior is handled. Defaults to [DragStartBehavior.start].
   final DragStartBehavior dragStartBehavior;
@@ -60,13 +65,23 @@ class FSelectMenuTile<T> extends StatefulWidget with FTileMixin, FFormFieldPrope
 
   /// The style.
   ///
+  /// To modify the current style:
+  /// ```dart
+  /// style: .delta(...)
+  /// ```
+  ///
+  /// To replace the style:
+  /// ```dart
+  /// style: FSelectMenuTileStyle(...)
+  /// ```
+  ///
   /// ## CLI
   /// To generate and customize this style:
   ///
   /// ```shell
   /// dart run forui style create select-menu-tile
   /// ```
-  final FSelectMenuTileStyle Function(FSelectMenuTileStyle style)? style;
+  final FSelectMenuTileStyleDelta style;
 
   /// The divider between select tiles. Defaults to [FItemDivider.indented].
   final FItemDivider divider;
@@ -93,8 +108,26 @@ class FSelectMenuTile<T> extends StatefulWidget with FTileMixin, FFormFieldPrope
   /// {@macro forui.widgets.FPopover.overflow}
   final FPortalOverflow menuOverflow;
 
+  /// {@macro forui.widgets.FPopover.arrow}
+  final FPortalArrowAlignment? menuArrow;
+
   /// {@macro forui.widgets.FPopover.offset}
   final Offset menuOffset;
+
+  /// {@macro forui.foundation.FPortal.useViewPadding}
+  ///
+  /// Defaults to true.
+  final bool menuUseViewPadding;
+
+  /// {@macro forui.foundation.FPortal.useViewInsets}
+  ///
+  /// Defaults to true.
+  final bool menuUseViewInsets;
+
+  /// {@macro forui.foundation.FPortal.overlayLocation}
+  ///
+  /// Defaults to [OverlayChildLocation.nearestOverlay].
+  final OverlayChildLocation menuOverlayLocation;
 
   /// {@macro forui.widgets.FPopover.hideRegion}
   final FPopoverHideRegion menuHideRegion;
@@ -104,6 +137,12 @@ class FSelectMenuTile<T> extends StatefulWidget with FTileMixin, FFormFieldPrope
 
   /// {@macro forui.widgets.FPopover.groupId}
   final Object? menuGroupId;
+
+  /// {@macro forui.widgets.FPopover.cutout}
+  final bool menuCutout;
+
+  /// {@macro forui.widgets.FPopover.cutoutBuilder}
+  final void Function(Path path, Rect bounds) menuCutoutBuilder;
 
   /// True if the menu should be automatically hidden after a menu option is selected. Defaults to true.
   final bool autoHide;
@@ -154,7 +193,7 @@ class FSelectMenuTile<T> extends StatefulWidget with FTileMixin, FFormFieldPrope
   /// The details.
   final Widget? details;
 
-  /// The suffix. Defaults to `Icon(FIcons.chevronsUpDown)`.
+  /// The suffix. Defaults to [FIcons.chevronsUpDown].
   final Widget? suffix;
 
   /// The shortcuts. Defaults to calling [ActivateIntent].
@@ -190,6 +229,9 @@ class FSelectMenuTile<T> extends StatefulWidget with FTileMixin, FFormFieldPrope
   @override
   final AutovalidateMode autovalidateMode;
 
+  /// {@macro forui.foundation.doc_templates.formFieldKey}
+  final Key? formFieldKey;
+
   final List<FSelectTile<T>>? _menu;
   final FSelectTile<T>? Function(BuildContext context, int index)? _menuBuilder;
   final int? _count;
@@ -197,15 +239,16 @@ class FSelectMenuTile<T> extends StatefulWidget with FTileMixin, FFormFieldPrope
   /// {@template forui.widgets.FSelectMenuTile.new}
   /// Creates a [FSelectMenuTile] that eagerly builds the menu.
   /// {@endtemplate}
-  FSelectMenuTile({
+  new({
     required this.title,
-    required List<FSelectTile<T>> menu,
+    required List<FSelectTile<T>> this._menu,
     this.selectControl,
     this.popoverControl = const .managed(),
     this.scrollController,
-    this.style,
-    this.cacheExtent,
+    this.style = const .context(),
+    this.scrollCacheExtent,
     this.maxHeight = .infinity,
+    this.menuIntrinsicWidth = false,
     this.dragStartBehavior = .start,
     this.physics = const ClampingScrollPhysics(),
     this.divider = .full,
@@ -213,10 +256,16 @@ class FSelectMenuTile<T> extends StatefulWidget with FTileMixin, FFormFieldPrope
     this.tileAnchor = .bottomRight,
     this.menuSpacing = const .spacing(4),
     this.menuOverflow = .flip,
+    this.menuArrow,
+    this.menuUseViewPadding = true,
+    this.menuUseViewInsets = true,
+    this.menuOverlayLocation = .nearestOverlay,
     this.menuOffset = .zero,
     this.menuHideRegion = .excludeChild,
     this.menuOnTapHide,
     this.menuGroupId,
+    this.menuCutout = true,
+    this.menuCutoutBuilder = FModalBarrier.defaultCutoutBuilder,
     this.autoHide = true,
     this.label,
     this.description,
@@ -241,9 +290,9 @@ class FSelectMenuTile<T> extends StatefulWidget with FTileMixin, FFormFieldPrope
     this.forceErrorText,
     this.enabled = true,
     this.autovalidateMode = .disabled,
+    this.formFieldKey,
     super.key,
-  }) : _menu = menu,
-       _menuBuilder = null,
+  }) : _menuBuilder = null,
        _count = null;
 
   /// {@template forui.widgets.FSelectMenuTile.fromMap}
@@ -253,15 +302,16 @@ class FSelectMenuTile<T> extends StatefulWidget with FTileMixin, FFormFieldPrope
   /// Each key in [menu] must map to a unique value. Having multiple keys map to the same value will result in
   /// undefined behavior.
   /// {@endtemplate}
-  factory FSelectMenuTile.fromMap(
+  factory fromMap(
     Map<String, T> menu, {
     required Text title,
     FMultiValueControl<T>? selectControl,
     FPopoverControl popoverControl = const .managed(),
     ScrollController? scrollController,
-    FSelectMenuTileStyle Function(FSelectMenuTileStyle style)? style,
-    double? cacheExtent,
+    FSelectMenuTileStyleDelta style = const .context(),
+    ScrollCacheExtent? scrollCacheExtent,
     double maxHeight = .infinity,
+    bool menuIntrinsicWidth = false,
     DragStartBehavior dragStartBehavior = .start,
     ScrollPhysics physics = const ClampingScrollPhysics(),
     FItemDivider divider = .full,
@@ -269,10 +319,16 @@ class FSelectMenuTile<T> extends StatefulWidget with FTileMixin, FFormFieldPrope
     AlignmentGeometry tileAnchor = .bottomRight,
     FPortalSpacing menuSpacing = const .spacing(4),
     FPortalOverflow menuOverflow = .flip,
+    FPortalArrowAlignment? menuArrow,
+    bool menuUseViewPadding = true,
+    bool menuUseViewInsets = true,
+    OverlayChildLocation menuOverlayLocation = .nearestOverlay,
     Offset menuOffset = .zero,
     FPopoverHideRegion menuHideRegion = .excludeChild,
     VoidCallback? menuOnTapHide,
     Object? menuGroupId,
+    bool menuCutout = true,
+    void Function(Path path, Rect bounds) menuCutoutBuilder = FModalBarrier.defaultCutoutBuilder,
     bool autoHide = true,
     Widget? label,
     Widget? description,
@@ -297,6 +353,7 @@ class FSelectMenuTile<T> extends StatefulWidget with FTileMixin, FFormFieldPrope
     String? forceErrorText,
     bool enabled = true,
     AutovalidateMode autovalidateMode = .disabled,
+    Key? formFieldKey,
     Key? key,
   }) => .new(
     title: title,
@@ -305,8 +362,9 @@ class FSelectMenuTile<T> extends StatefulWidget with FTileMixin, FFormFieldPrope
     popoverControl: popoverControl,
     scrollController: scrollController,
     style: style,
-    cacheExtent: cacheExtent,
+    scrollCacheExtent: scrollCacheExtent,
     maxHeight: maxHeight,
+    menuIntrinsicWidth: menuIntrinsicWidth,
     dragStartBehavior: dragStartBehavior,
     physics: physics,
     divider: divider,
@@ -314,10 +372,16 @@ class FSelectMenuTile<T> extends StatefulWidget with FTileMixin, FFormFieldPrope
     tileAnchor: tileAnchor,
     menuSpacing: menuSpacing,
     menuOverflow: menuOverflow,
+    menuArrow: menuArrow,
+    menuUseViewPadding: menuUseViewPadding,
+    menuUseViewInsets: menuUseViewInsets,
+    menuOverlayLocation: menuOverlayLocation,
     menuOffset: menuOffset,
     menuHideRegion: menuHideRegion,
     menuOnTapHide: menuOnTapHide,
     menuGroupId: menuGroupId,
+    menuCutout: menuCutout,
+    menuCutoutBuilder: menuCutoutBuilder,
     autoHide: autoHide,
     label: label,
     description: description,
@@ -342,36 +406,38 @@ class FSelectMenuTile<T> extends StatefulWidget with FTileMixin, FFormFieldPrope
     forceErrorText: forceErrorText,
     enabled: enabled,
     autovalidateMode: autovalidateMode,
+    formFieldKey: formFieldKey,
     key: key,
   );
 
   /// {@template forui.widgets.FSelectMenuTile.builder}
   /// Creates a [FSelectMenuTile] that lazily builds the menu.
   ///
-  /// The [menuBuilder] is called for each tile that should be built. The current level's [FInheritedItemData] is **not**
-  /// visible to `menuBuilder`.
+  /// The `menuBuilder` is called for each tile that should be built. The current level's [FInheritedItemData] is
+  /// **not** visible to `menuBuilder`.
   /// * It may return null to signify the end of the group.
   /// * It may be called more than once for the same index.
-  /// * It will be called only for indices <= [count] if [count] is given.
+  /// * It will be called only for indices <= `count` if `count` is given.
   ///
-  /// The [count] is the number of tiles to build. If null, [menuBuilder] will be called until it returns null.
+  /// The `count` is the number of tiles to build. If null, `menuBuilder` will be called until it returns null.
   ///
   /// ## Warning
   /// May result in an infinite loop or run out of memory if:
   /// * Placed in a parent widget that does not constrain its size, i.e., [Column].
-  /// * [count] is null and [menuBuilder] always provides a zero-size widget, i.e., SizedBox(). If possible, provide
-  ///   tiles with non-zero size, return null from the builder, or set [count] to non-null.
+  /// * `count` is null and `menuBuilder` always provides a zero-size widget, i.e., SizedBox(). If possible, provide
+  ///   tiles with non-zero size, return null from the builder, or set `count` to non-null.
   /// {@endtemplate}
-  FSelectMenuTile.builder({
+  new builder({
     required this.title,
-    required FSelectTile<T>? Function(BuildContext context, int index) menuBuilder,
-    int? count,
+    required FSelectTile<T>? Function(BuildContext context, int index) this._menuBuilder,
+    this._count,
     this.selectControl,
     this.popoverControl = const .managed(),
     this.scrollController,
-    this.style,
-    this.cacheExtent,
+    this.style = const .context(),
+    this.scrollCacheExtent,
     this.maxHeight = .infinity,
+    this.menuIntrinsicWidth = false,
     this.dragStartBehavior = .start,
     this.physics = const ClampingScrollPhysics(),
     this.divider = .full,
@@ -379,10 +445,16 @@ class FSelectMenuTile<T> extends StatefulWidget with FTileMixin, FFormFieldPrope
     this.tileAnchor = .bottomRight,
     this.menuSpacing = const .spacing(4),
     this.menuOverflow = .flip,
+    this.menuArrow,
+    this.menuUseViewPadding = true,
+    this.menuUseViewInsets = true,
+    this.menuOverlayLocation = .nearestOverlay,
     this.menuOffset = .zero,
     this.menuHideRegion = .excludeChild,
     this.menuOnTapHide,
     this.menuGroupId,
+    this.menuCutout = true,
+    this.menuCutoutBuilder = FModalBarrier.defaultCutoutBuilder,
     this.autoHide = true,
     this.label,
     this.description,
@@ -407,10 +479,9 @@ class FSelectMenuTile<T> extends StatefulWidget with FTileMixin, FFormFieldPrope
     this.forceErrorText,
     this.enabled = true,
     this.autovalidateMode = .disabled,
+    this.formFieldKey,
     super.key,
-  }) : _menu = null,
-       _menuBuilder = menuBuilder,
-       _count = count;
+  }) : _menu = null;
 
   @override
   State<FSelectMenuTile<T>> createState() => _FSelectMenuTileState<T>();
@@ -423,8 +494,9 @@ class FSelectMenuTile<T> extends StatefulWidget with FTileMixin, FFormFieldPrope
       ..add(DiagnosticsProperty('popoverControl', popoverControl))
       ..add(DiagnosticsProperty('scrollController', scrollController))
       ..add(DiagnosticsProperty('style', style))
-      ..add(DoubleProperty('cacheExtent', cacheExtent))
+      ..add(DiagnosticsProperty('scrollCacheExtent', scrollCacheExtent))
       ..add(DoubleProperty('maxHeight', maxHeight))
+      ..add(FlagProperty('menuIntrinsicWidth', value: menuIntrinsicWidth, ifTrue: 'menuIntrinsicWidth'))
       ..add(EnumProperty('dragStartBehavior', dragStartBehavior))
       ..add(DiagnosticsProperty('physics', physics))
       ..add(EnumProperty('divider', divider))
@@ -432,10 +504,16 @@ class FSelectMenuTile<T> extends StatefulWidget with FTileMixin, FFormFieldPrope
       ..add(DiagnosticsProperty('tileAnchor', tileAnchor))
       ..add(DiagnosticsProperty('menuSpacing', menuSpacing))
       ..add(ObjectFlagProperty.has('menuOverflow', menuOverflow))
+      ..add(DiagnosticsProperty('menuArrow', menuArrow))
+      ..add(FlagProperty('menuUseViewPadding', value: menuUseViewPadding, ifTrue: 'using view padding'))
+      ..add(FlagProperty('menuUseViewInsets', value: menuUseViewInsets, ifTrue: 'using view insets'))
+      ..add(EnumProperty('menuOverlayLocation', menuOverlayLocation))
       ..add(DiagnosticsProperty('menuOffset', menuOffset))
       ..add(EnumProperty('menuHideRegion', menuHideRegion))
       ..add(ObjectFlagProperty.has('menuOnTapHide', menuOnTapHide))
       ..add(DiagnosticsProperty('menuGroupId', menuGroupId))
+      ..add(FlagProperty('menuCutout', value: menuCutout, ifTrue: 'cutout'))
+      ..add(ObjectFlagProperty.has('menuCutoutBuilder', menuCutoutBuilder))
       ..add(FlagProperty('autoHide', value: autoHide, ifTrue: 'autoHide'))
       ..add(ObjectFlagProperty.has('errorBuilder', errorBuilder))
       ..add(StringProperty('menuBarrierSemanticsLabel', menuBarrierSemanticsLabel))
@@ -459,12 +537,14 @@ class FSelectMenuTile<T> extends StatefulWidget with FTileMixin, FFormFieldPrope
       ..add(ObjectFlagProperty.has('validator', validator))
       ..add(StringProperty('forceErrorText', forceErrorText))
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'disabled'))
-      ..add(EnumProperty('autovalidateMode', autovalidateMode));
+      ..add(EnumProperty('autovalidateMode', autovalidateMode))
+      ..add(DiagnosticsProperty('formFieldKey', formFieldKey));
   }
 }
 
 class _FSelectMenuTileState<T> extends State<FSelectMenuTile<T>> with TickerProviderStateMixin {
   late _Notifier<T> _controller;
+  bool _focused = false;
 
   @override
   void initState() {
@@ -513,12 +593,14 @@ class _FSelectMenuTileState<T> extends State<FSelectMenuTile<T>> with TickerProv
     final inheritedStyle = FTileGroupStyleData.maybeOf(context);
 
     final global = context.theme.selectMenuTileStyle;
-    final selectMenuTileStyle = widget.style?.call(global);
+    final base = inheritedStyle == null ? global : global.copyWith(tileStyle: inheritedStyle.tileStyles.primary);
+    final selectMenuTileStyle = widget.style(base);
 
-    final menuStyle = selectMenuTileStyle?.menuStyle ?? global.menuStyle;
-    final tileStyle = selectMenuTileStyle?.tileStyle ?? inheritedStyle?.tileStyle ?? global.tileStyle;
+    final menuStyle = selectMenuTileStyle.menuStyle;
+    final tileStyle = selectMenuTileStyle.tileStyle;
 
     return MultiValueFormField<T>(
+      key: widget.formFieldKey,
       controller: _controller,
       enabled: widget.enabled,
       onSaved: widget.onSaved,
@@ -543,6 +625,10 @@ class _FSelectMenuTileState<T> extends State<FSelectMenuTile<T>> with TickerProv
           childAnchor: widget.tileAnchor,
           spacing: widget.menuSpacing,
           overflow: widget.menuOverflow,
+          arrow: widget.menuArrow,
+          useViewPadding: widget.menuUseViewPadding,
+          useViewInsets: widget.menuUseViewInsets,
+          overlayLocation: widget.menuOverlayLocation,
           offset: widget.menuOffset,
           hideRegion: widget.menuHideRegion,
           onTapHide: widget.menuOnTapHide,
@@ -553,14 +639,18 @@ class _FSelectMenuTileState<T> extends State<FSelectMenuTile<T>> with TickerProv
           traversalEdgeBehavior: widget.menuTraversalEdgeBehavior,
           barrierSemanticsLabel: widget.menuBarrierSemanticsLabel,
           barrierSemanticsDismissible: widget.menuBarrierSemanticsDismissible,
+          cutout: widget.menuCutout,
+          cutoutBuilder: widget.menuCutoutBuilder,
+          popoverClipBehavior: .antiAlias,
           popoverBuilder: (_, _) {
             if (widget._menu case final menu?) {
               return FInheritedItemData(
                 child: FSelectTileGroup<T>(
                   control: .managed(controller: _controller),
                   scrollController: widget.scrollController,
-                  cacheExtent: widget.cacheExtent,
+                  scrollCacheExtent: widget.scrollCacheExtent,
                   maxHeight: widget.maxHeight,
+                  intrinsicWidth: widget.menuIntrinsicWidth,
                   dragStartBehavior: widget.dragStartBehavior,
                   physics: widget.physics,
                   style: menuStyle.tileGroupStyle,
@@ -574,7 +664,7 @@ class _FSelectMenuTileState<T> extends State<FSelectMenuTile<T>> with TickerProv
             return FSelectTileGroup<T>.builder(
               control: .managed(controller: _controller),
               scrollController: widget.scrollController,
-              cacheExtent: widget.cacheExtent,
+              scrollCacheExtent: widget.scrollCacheExtent,
               maxHeight: widget.maxHeight,
               dragStartBehavior: widget.dragStartBehavior,
               physics: widget.physics,
@@ -585,32 +675,45 @@ class _FSelectMenuTileState<T> extends State<FSelectMenuTile<T>> with TickerProv
               count: widget._count,
             );
           },
-          child: FTile(
-            style: tileStyle,
-            prefix: widget.prefix,
-            enabled: widget.enabled,
-            title: widget.title,
-            subtitle: widget.subtitle,
-            details: ValueListenableBuilder(
-              valueListenable: _controller.delegate,
-              builder: widget.detailsBuilder,
-              child: widget.details,
+          child: ListenableBuilder(
+            listenable: _controller._popover,
+            builder: (context, _) => FTile(
+              style: tileStyle,
+              semanticsExpanded: _controller._popover.status.isForwardOrCompleted,
+              onFocusChange: (focused) {
+                if (_focused != focused && mounted) {
+                  setState(() => _focused = focused);
+                }
+              },
+              prefix: widget.prefix,
+              enabled: widget.enabled,
+              title: widget.title,
+              subtitle: widget.subtitle,
+              details: ValueListenableBuilder(
+                valueListenable: _controller.delegate,
+                builder: widget.detailsBuilder,
+                child: widget.details,
+              ),
+              suffix: widget.suffix ?? context.theme.icons.chevronsUpDown(context),
+              shortcuts: widget.shortcuts,
+              actions: widget.actions,
+              onPress: _controller._popover.toggle,
             ),
-            suffix: widget.suffix ?? const Icon(FIcons.chevronsUpDown),
-            shortcuts: widget.shortcuts,
-            actions: widget.actions,
-            onPress: _controller._popover.toggle,
           ),
         );
 
         if (data == null && (widget.label != null || widget.description != null || state.errorText != null)) {
-          final states = {if (!widget.enabled) WidgetState.disabled, if (state.errorText != null) WidgetState.error};
+          final variants = <FFormFieldVariant>{
+            if (!widget.enabled) .disabled,
+            if (state.errorText != null) .error,
+            if (_focused && context.accessibility.focusHighlight) .focused,
+          };
           final error = state.errorText == null ? null : widget.errorBuilder(context, state.errorText!);
 
           tile = FLabel(
-            axis: .vertical,
-            style: selectMenuTileStyle ?? global,
-            states: states,
+            layout: .vertical,
+            style: selectMenuTileStyle,
+            variants: variants,
             label: widget.label,
             description: widget.description,
             error: error,
@@ -618,7 +721,7 @@ class _FSelectMenuTileState<T> extends State<FSelectMenuTile<T>> with TickerProv
           );
         }
 
-        return tile;
+        return Semantics(validationResult: state.hasError ? .invalid : .valid, child: tile);
       },
     );
   }
@@ -629,7 +732,7 @@ class _Notifier<T> implements FMultiValueNotifier<T> {
   FPopoverController _popover;
   bool autoHide;
 
-  _Notifier(this.delegate, this._popover, {required this.autoHide});
+  new(this.delegate, this._popover, {required this.autoHide});
 
   @override
   bool contains(T value) => delegate.contains(value);
@@ -650,25 +753,10 @@ class _Notifier<T> implements FMultiValueNotifier<T> {
   void addListener(VoidCallback listener) => delegate.addListener(listener);
 
   @override
-  void addValueListener(ValueChanged<Set<T>>? listener) => delegate.addValueListener(listener);
-
-  @override
-  void addUpdateListener(ValueChanged<(T, bool)>? listener) => delegate.addUpdateListener(listener);
-
-  @override
   void removeListener(VoidCallback listener) => delegate.removeListener(listener);
 
   @override
-  void removeValueListener(ValueChanged<Set<T>>? listener) => delegate.removeValueListener(listener);
-
-  @override
-  void removeUpdateListener(ValueChanged<(T, bool)>? listener) => delegate.removeUpdateListener(listener);
-
-  @override
   void notifyListeners() => delegate.notifyListeners();
-
-  @override
-  void notifyUpdateListeners(T value, {required bool add}) => delegate.notifyUpdateListeners(value, add: add);
 
   @override
   Set<T> get value => delegate.value;
@@ -684,37 +772,46 @@ class _Notifier<T> implements FMultiValueNotifier<T> {
 }
 
 /// A select menu tile's style.
-class FSelectMenuTileStyle extends FLabelStyle with _$FSelectMenuTileStyleFunctions {
+class FSelectMenuTileStyle({
   /// The menu's style.
-  @override
-  final FPopoverMenuStyle menuStyle;
+  @override required final FPopoverMenuStyle menuStyle,
 
   /// The tile's style.
-  @override
-  final FTileStyle tileStyle;
-
+  @override required final FTileStyle tileStyle,
+  required super.labelTextStyle,
+  required super.descriptionTextStyle,
+  required super.errorTextStyle,
+  super.labelPadding,
+  super.descriptionPadding,
+  super.errorPadding,
+  super.childPadding,
+  super.labelMotion,
+}) extends FLabelStyle with _$FSelectMenuTileStyleFunctions {
   /// Creates a [FSelectMenuTileStyle].
-  FSelectMenuTileStyle({
-    required this.menuStyle,
-    required this.tileStyle,
-    required super.labelTextStyle,
-    required super.descriptionTextStyle,
-    required super.errorTextStyle,
-    super.labelPadding,
-    super.descriptionPadding,
-    super.errorPadding,
-    super.childPadding,
-  });
+  this;
 
   /// Creates a [FSelectMenuTileStyle] that inherits its properties.
-  factory FSelectMenuTileStyle.inherit({
+  factory inherit({
     required FColors colors,
     required FTypography typography,
     required FStyle style,
+    required FHapticFeedback hapticFeedback,
+    required bool touch,
   }) {
-    final groupStyle = FTileGroupStyle.inherit(colors: colors, style: style, typography: typography);
+    final groupStyle = FTileGroupStyle.inherit(
+      colors: colors,
+      style: style,
+      typography: typography,
+      hapticFeedback: hapticFeedback,
+    );
     return .new(
-      menuStyle: .inherit(colors: colors, style: style, typography: typography),
+      menuStyle: .inherit(
+        colors: colors,
+        style: style,
+        typography: typography,
+        hapticFeedback: hapticFeedback,
+        touch: touch,
+      ),
       tileStyle: .inherit(colors: colors, typography: typography, style: style),
       labelTextStyle: groupStyle.labelTextStyle,
       descriptionTextStyle: groupStyle.descriptionTextStyle,

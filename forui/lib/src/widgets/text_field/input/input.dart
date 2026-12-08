@@ -1,162 +1,80 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:forui/forui.dart';
+import 'package:forui/src/theme/variant.dart';
 
 @internal
-class Input extends StatefulWidget {
-  static bool defaultClearable(TextEditingValue _) => false;
-
-  static Widget defaultContextMenuBuilder(BuildContext _, EditableTextState state) =>
-      AdaptiveTextSelectionToolbar.editableText(editableTextState: state);
-
-  static Widget defaultBuilder(BuildContext _, FTextFieldStyle _, Set<WidgetState> _, Widget child) => child;
-
-  static Widget defaultClearIconBuilder(BuildContext context, FTextFieldStyle style, VoidCallback clear) {
-    final localizations = FLocalizations.of(context) ?? FDefaultLocalizations();
-    return Padding(
-      padding: style.clearButtonPadding,
-      child: FButton.icon(
-        style: style.clearButtonStyle,
-        onPress: clear,
-        child: Icon(FIcons.x, semanticLabel: localizations.textFieldClearButtonSemanticsLabel),
-      ),
-    );
-  }
-
-  final TextEditingController controller;
-  final FTextFieldStyle Function(FTextFieldStyle)? style;
-  final FFieldBuilder<FTextFieldStyle> builder;
-  final Widget? label;
-  final String? hint;
-  final Widget? description;
-  final Widget? error;
-  final TextMagnifierConfiguration? magnifierConfiguration;
-  final Object groupId;
-  final FocusNode? focusNode;
-  final TextInputType? keyboardType;
-  final TextInputAction? textInputAction;
-  final TextCapitalization textCapitalization;
-  final TextAlign textAlign;
-  final TextAlignVertical? textAlignVertical;
-  final TextDirection? textDirection;
-  final bool autofocus;
-  final WidgetStatesController? statesController;
-  final String obscuringCharacter;
-  final bool obscureText;
-  final bool autocorrect;
-  final SmartDashesType? smartDashesType;
-  final SmartQuotesType? smartQuotesType;
-  final bool enableSuggestions;
-  final int? minLines;
-  final int? maxLines;
-  final bool expands;
-  final bool readOnly;
-  final bool? showCursor;
-  final int? maxLength;
-  final MaxLengthEnforcement? maxLengthEnforcement;
-  final GestureTapCallback? onTap;
-  final TapRegionCallback? onTapOutside;
-  final bool onTapAlwaysCalled;
-  final VoidCallback? onEditingComplete;
-  final ValueChanged<String>? onSubmit;
-  final AppPrivateCommandCallback? onAppPrivateCommand;
-  final List<TextInputFormatter>? inputFormatters;
-  final bool enabled;
-  final bool? ignorePointers;
-  final bool enableInteractiveSelection;
-  final bool? selectAllOnFocus;
-  final TextSelectionControls? selectionControls;
-  final DragStartBehavior dragStartBehavior;
-  final MouseCursor? mouseCursor;
-  final FTextFieldCounterBuilder? counterBuilder;
-  final ScrollPhysics? scrollPhysics;
-  final ScrollController? scrollController;
-  final Iterable<String>? autofillHints;
-  final String? restorationId;
-  final bool stylusHandwritingEnabled;
-  final bool enableIMEPersonalizedLearning;
-  final ContentInsertionConfiguration? contentInsertionConfiguration;
-  final EditableTextContextMenuBuilder? contextMenuBuilder;
-  final bool canRequestFocus;
-  final UndoHistoryController? undoController;
-  final SpellCheckConfiguration? spellCheckConfiguration;
-  final FFieldIconBuilder<FTextFieldStyle>? prefixBuilder;
-  final FFieldIconBuilder<FTextFieldStyle>? suffixBuilder;
-  final bool Function(TextEditingValue) clearable;
-  final FFieldClearIconBuilder clearIconBuilder;
-
-  const Input({
-    required this.controller,
-    required this.builder,
-    required this.groupId,
-    required this.textCapitalization,
-    required this.textAlign,
-    required this.autofocus,
-    required this.obscuringCharacter,
-    required this.obscureText,
-    required this.autocorrect,
-    required this.enableSuggestions,
-    required this.expands,
-    required this.readOnly,
-    required this.onTapAlwaysCalled,
-    required this.enabled,
-    required this.enableInteractiveSelection,
-    required this.dragStartBehavior,
-    required this.stylusHandwritingEnabled,
-    required this.enableIMEPersonalizedLearning,
-    required this.canRequestFocus,
-    required this.clearable,
-    required this.clearIconBuilder,
-    this.style,
-    this.label,
-    this.hint,
-    this.description,
-    this.error,
-    this.magnifierConfiguration,
-    this.focusNode,
-    this.keyboardType,
-    this.textInputAction,
-    this.textAlignVertical,
-    this.textDirection,
-    this.statesController,
-    this.smartDashesType,
-    this.smartQuotesType,
-    this.minLines,
-    this.maxLines,
-    this.showCursor,
-    this.maxLength,
-    this.maxLengthEnforcement,
-    this.onTap,
-    this.onTapOutside,
-    this.onEditingComplete,
-    this.onSubmit,
-    this.onAppPrivateCommand,
-    this.inputFormatters,
-    this.ignorePointers,
-    this.selectAllOnFocus,
-    this.selectionControls,
-    this.mouseCursor,
-    this.counterBuilder,
-    this.scrollPhysics,
-    this.scrollController,
-    this.autofillHints,
-    this.restorationId,
-    this.contentInsertionConfiguration,
-    this.contextMenuBuilder,
-    this.undoController,
-    this.spellCheckConfiguration,
-    this.prefixBuilder,
-    this.suffixBuilder,
-    super.key,
-  });
-
+class const Input({
+  required final TextEditingController controller,
+  required final FFieldBuilder<FTextFieldStyle> builder,
+  required final Object groupId,
+  required final TextCapitalization textCapitalization,
+  required final TextAlign textAlign,
+  required final bool autofocus,
+  required final String obscuringCharacter,
+  required final bool obscureText,
+  required final bool autocorrect,
+  required final bool enableSuggestions,
+  required final bool expands,
+  required final bool readOnly,
+  required final bool onTapAlwaysCalled,
+  required final bool enabled,
+  required final bool enableInteractiveSelection,
+  required final DragStartBehavior dragStartBehavior,
+  required final bool stylusHandwritingEnabled,
+  required final bool enableIMEPersonalizedLearning,
+  required final bool canRequestFocus,
+  required final bool Function(TextEditingValue) clearable,
+  required final FFieldClearIconBuilder<FTextFieldStyle> clearIconBuilder,
+  required final FTextFieldSizeVariant size,
+  required final FTextFieldStyleDelta style,
+  final Widget? label,
+  final String? hint,
+  final Widget? description,
+  final Widget? error,
+  final TextMagnifierConfiguration? magnifierConfiguration,
+  final FocusNode? focusNode,
+  final TextInputType? keyboardType,
+  final TextInputAction? textInputAction,
+  final TextAlignVertical? textAlignVertical,
+  final TextDirection? textDirection,
+  final WidgetStatesController? statesController,
+  final SmartDashesType? smartDashesType,
+  final SmartQuotesType? smartQuotesType,
+  final int? minLines,
+  final int? maxLines,
+  final bool? showCursor,
+  final int? maxLength,
+  final MaxLengthEnforcement? maxLengthEnforcement,
+  final GestureTapCallback? onTap,
+  final TapRegionCallback? onTapOutside,
+  final VoidCallback? onEditingComplete,
+  final ValueChanged<String>? onSubmit,
+  final AppPrivateCommandCallback? onAppPrivateCommand,
+  final List<TextInputFormatter>? inputFormatters,
+  final bool? ignorePointers,
+  final bool? selectAllOnFocus,
+  final TextSelectionControls? selectionControls,
+  final MouseCursor? mouseCursor,
+  final FTextFieldCounterBuilder? counterBuilder,
+  final ScrollPhysics? scrollPhysics,
+  final ScrollController? scrollController,
+  final Iterable<String>? autofillHints,
+  final String? restorationId,
+  final ContentInsertionConfiguration? contentInsertionConfiguration,
+  final EditableTextContextMenuBuilder? contextMenuBuilder,
+  final UndoHistoryController? undoController,
+  final SpellCheckConfiguration? spellCheckConfiguration,
+  final FFieldIconBuilder<FTextFieldStyle>? prefixBuilder,
+  final FFieldIconBuilder<FTextFieldStyle>? suffixBuilder,
+  super.key,
+}) extends StatefulWidget {
   @override
   State<Input> createState() => _InputState();
 
@@ -165,6 +83,7 @@ class Input extends StatefulWidget {
     super.debugFillProperties(properties);
     properties
       ..add(DiagnosticsProperty('controller', controller))
+      ..add(DiagnosticsProperty('size', size))
       ..add(ObjectFlagProperty.has('style', style))
       ..add(ObjectFlagProperty.has('builder', builder))
       ..add(StringProperty('hint', hint))
@@ -242,11 +161,23 @@ class Input extends StatefulWidget {
 class _InputState extends State<Input> {
   late WidgetStatesController _statesController;
 
+  // Error should never be null as doing so causes the widget tree to change. This causes overlays attached to
+  // the textfield to fail as it is not smart enough to track the new location of the textfield in the widget tree.
+  //
+  // `widget.error` cannot be directly used because `_statesController` is updated one frame after `build`. When
+  // transitioning from error → non-error, this causes the build method to be called once with an error variant but no
+  // error widget, causing a layout "jump".
+  late Widget _error;
+
   @override
   void initState() {
     super.initState();
     _statesController = widget.statesController ?? .new();
     _statesController.addListener(_handleStatesChange);
+    if (widget.clearable != FTextField.defaultClearable) {
+      widget.controller.addListener(_handleTextChange);
+    }
+    _error = widget.error ?? const SizedBox();
   }
 
   @override
@@ -261,19 +192,64 @@ class _InputState extends State<Input> {
 
       _statesController = widget.statesController ?? .new();
       _statesController.addListener(_handleStatesChange);
+      _error = widget.error ?? const SizedBox();
     }
+
+    if (widget.clearable != old.clearable || widget.controller != old.controller) {
+      old.controller.removeListener(_handleTextChange);
+      if (widget.clearable != FTextField.defaultClearable) {
+        widget.controller.addListener(_handleTextChange);
+      }
+    }
+
+    if (widget.error != null && old.error != null) {
+      // Error content changed but controller won't fire (both non-null)
+      _error = widget.error ?? const SizedBox();
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.controller.removeListener(_handleTextChange);
+    if (widget.statesController == null) {
+      _statesController.dispose();
+    } else {
+      _statesController.removeListener(_handleStatesChange);
+    }
+    super.dispose();
   }
 
   void _handleStatesChange() => SchedulerBinding.instance.addPostFrameCallback((_) {
     if (mounted) {
-      setState(() {});
+      setState(() {
+        _error = widget.error ?? const SizedBox();
+      });
     }
   });
 
+  void _handleTextChange() {
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    final style = widget.style?.call(context.theme.textFieldStyle) ?? context.theme.textFieldStyle;
-    final states = {..._statesController.value};
+    final style = widget.style(context.theme.textFieldStyles.resolve({widget.size, context.platformVariant}));
+    final variants = toTextFieldVariants(context.platformVariant, _statesController.value);
+
+    var contentTextStyle = style.contentTextStyle.resolve(variants);
+    if (widget.obscureText) {
+      // Inter raises '•' when next to uppercase letters and digits, causing them to jump.
+      // See https://github.com/flutter/flutter/issues/125568.
+      contentTextStyle = contentTextStyle.copyWith(
+        fontFeatures: [
+          const .disable('calt'),
+          for (final feature in contentTextStyle.fontFeatures ?? <FontFeature>[])
+            if (feature.feature != 'calt') feature,
+        ],
+      );
+    }
 
     final textfield = TextField(
       controller: widget.controller,
@@ -281,10 +257,14 @@ class _InputState extends State<Input> {
       focusNode: widget.focusNode,
       undoController: widget.undoController,
       cursorErrorColor: style.cursorColor,
+      cursorWidth: style.cursorWidth,
+      // TextField doesn't apply cursorOpacityAnimates on macOS by default even though it should be.
+      cursorOpacityAnimates:
+          style.cursorOpacityAnimates ?? (context.platformVariant == .iOS || context.platformVariant == .macOS),
       keyboardType: widget.keyboardType,
       textInputAction: widget.textInputAction,
       textCapitalization: widget.textCapitalization,
-      style: style.contentTextStyle.resolve(states),
+      style: contentTextStyle,
       textAlign: widget.textAlign,
       textAlignVertical: widget.textAlignVertical,
       textDirection: widget.textDirection,
@@ -321,7 +301,7 @@ class _InputState extends State<Input> {
         final counter = widget.counterBuilder?.call(context, currentLength, maxLength, isFocused);
         return counter == null
             ? null
-            : DefaultTextStyle.merge(style: style.counterTextStyle.resolve(states), child: counter);
+            : DefaultTextStyle.merge(style: style.counterTextStyle.resolve(variants), child: counter);
       },
       selectAllOnFocus: widget.selectAllOnFocus,
       selectionControls: widget.selectionControls,
@@ -340,37 +320,33 @@ class _InputState extends State<Input> {
     );
 
     Widget field = FLabel(
-      axis: .vertical,
-      states: states,
+      layout: .vertical,
+      variants: variants as Set<FFormFieldVariant>,
       label: widget.label,
       style: style,
       description: widget.description,
-      // Error should never be null as doing so causes the widget tree to change. This causes overlays attached to
-      // the textfield to fail as it is not smart enough to track the new location of the textfield in the widget tree.
-      error: widget.error ?? const SizedBox(),
+      error: _error,
       expands: widget.expands,
-      child: widget.builder(context, style, states, textfield),
+      child: widget.builder(context, style, variants, textfield),
     );
 
-    field = MergeSemantics(
-      child: Material(
-        color: Colors.transparent,
-        child: Theme(
-          // The selection colors are defined in a Theme instead of TextField since TextField does not expose parameters
-          // for overriding selectionHandleColor.
-          data: Theme.of(context).copyWith(
-            visualDensity: .standard,
-            textSelectionTheme: TextSelectionThemeData(
-              cursorColor: style.cursorColor,
-              selectionColor: style.cursorColor.withValues(alpha: 0.4),
-              selectionHandleColor: style.cursorColor,
-            ),
+    field = Material(
+      color: Colors.transparent,
+      child: Theme(
+        // The selection colors are defined in a Theme instead of TextField since TextField does not expose parameters
+        // for overriding selectionHandleColor.
+        data: Theme.of(context).copyWith(
+          visualDensity: .standard,
+          textSelectionTheme: TextSelectionThemeData(
+            cursorColor: style.cursorColor,
+            selectionColor: style.cursorColor.withValues(alpha: 0.4),
+            selectionHandleColor: style.cursorColor,
           ),
-          child: CupertinoTheme(
-            // Theme.cupertinoOverrideTheme cannot be used because of https://github.com/flutter/flutter/issues/161573.
-            data: CupertinoTheme.of(context).copyWith(primaryColor: style.cursorColor),
-            child: field,
-          ),
+        ),
+        child: CupertinoTheme(
+          // Theme.cupertinoOverrideTheme cannot be used because of https://github.com/flutter/flutter/issues/161573.
+          data: CupertinoTheme.of(context).copyWith(primaryColor: style.cursorColor),
+          child: field,
         ),
       ),
     );
@@ -379,11 +355,7 @@ class _InputState extends State<Input> {
     if (materialLocalizations == null) {
       field = Localizations(
         locale: Localizations.maybeLocaleOf(context) ?? const Locale('en', 'US'),
-        delegates: const [
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
+        delegates: GlobalMaterialLocalizations.delegates,
         child: field,
       );
     }
@@ -394,23 +366,25 @@ class _InputState extends State<Input> {
   InputDecoration _decoration(FTextFieldStyle style) {
     final textDirection = Directionality.maybeOf(context) ?? .ltr;
     final padding = style.contentPadding.resolve(textDirection);
-    final states = _statesController.value;
+    final platform = context.platformVariant;
+    final variants = toTextFieldVariants(platform, _statesController.value);
 
-    final suffix = widget.suffixBuilder?.call(context, style, states);
+    final suffix = widget.suffixBuilder?.call(context, style, variants);
     final clear = widget.clearable(widget.controller.value)
         ? widget.clearIconBuilder(context, style, () => widget.controller.text = '')
         : null;
 
     return InputDecoration(
       isDense: true,
-      prefixIcon: widget.prefixBuilder?.call(context, style, states),
+      constraints: style.constraints,
+      prefixIcon: widget.prefixBuilder?.call(context, style, variants),
       suffixIcon: switch ((suffix, clear)) {
-        (final icon?, final clear?) when !states.contains(WidgetState.disabled) => Row(
+        (final icon?, final clear?) when widget.enabled => Row(
           mainAxisAlignment: .end,
           mainAxisSize: .min,
           children: [clear, icon],
         ),
-        (null, final clear?) when !states.contains(WidgetState.disabled) => clear,
+        (null, final clear?) when widget.enabled => clear,
         (final icon, _) => icon,
       },
       // See https://stackoverflow.com/questions/70771410/flutter-how-can-i-remove-the-content-padding-for-error-in-textformfield
@@ -427,22 +401,17 @@ class _InputState extends State<Input> {
         .rtl => padding.copyWith(right: 0),
       },
       hintText: widget.hint,
-      hintStyle: WidgetStateTextStyle.resolveWith(style.hintTextStyle.resolve),
-      fillColor: style.fillColor,
-      filled: style.filled,
-      border: WidgetStateInputBorder.resolveWith(style.border.resolve),
+      hintStyle: WidgetStateTextStyle.resolveWith(
+        (variants) => style.hintTextStyle.resolve(toTextFieldVariants(platform, variants)),
+      ),
+      fillColor: style.color.resolve(variants),
+      hoverColor: style.color.resolve(variants),
+      filled: style.color.base != null || style.color.variants.isNotEmpty,
+      border: WidgetStateInputBorder.resolveWith(
+        (variants) => style.border.resolve(toTextFieldVariants(platform, variants)),
+      ),
       // This is done to trigger the error state. We don't pass in error directly since we build our own using FLabel.
       error: widget.error == null ? null : const SizedBox(),
     );
-  }
-
-  @override
-  void dispose() {
-    if (widget.statesController == null) {
-      _statesController.dispose();
-    } else {
-      _statesController.removeListener(_handleStatesChange);
-    }
-    super.dispose();
   }
 }

@@ -15,7 +15,7 @@ class ShiftedSheet extends SingleChildRenderObjectWidget {
   final double? mainAxisMaxRatio;
   final ValueChanged<Size>? onChange;
 
-  const ShiftedSheet({
+  const new({
     required this.side,
     required this.value,
     required this.bottomViewInset,
@@ -63,18 +63,13 @@ class _ShiftedSheet extends RenderShiftedBox {
   ValueChanged<Size>? _onChange;
   Size _previous = .zero;
 
-  _ShiftedSheet({
-    required FLayout side,
-    required double value,
-    required double bottomViewInset,
-    required double? mainAxisMaxRatio,
-    required ValueChanged<Size>? onChange,
-  }) : _side = side,
-       _value = value,
-       _bottomViewInset = bottomViewInset,
-       _mainAxisMaxRatio = mainAxisMaxRatio,
-       _onChange = onChange,
-       super(null);
+  new({
+    required this._side,
+    required this._value,
+    required this._bottomViewInset,
+    required this._mainAxisMaxRatio,
+    required this._onChange,
+  }) : super(null);
 
   @override
   void performLayout() {
@@ -116,7 +111,10 @@ class _ShiftedSheet extends RenderShiftedBox {
       ? BoxConstraints(
           minWidth: constraints.maxWidth,
           maxWidth: constraints.maxWidth,
-          maxHeight: _mainAxisMaxRatio == null ? constraints.maxHeight : constraints.maxHeight * _mainAxisMaxRatio!,
+          // The bottom view inset is excluded from the ratio since the sheet extends behind it.
+          maxHeight: _mainAxisMaxRatio == null
+              ? constraints.maxHeight
+              : min(constraints.maxHeight, constraints.maxHeight * _mainAxisMaxRatio! + _bottomViewInset),
         )
       : BoxConstraints(
           maxWidth: _mainAxisMaxRatio == null ? constraints.maxWidth : constraints.maxWidth * _mainAxisMaxRatio!,
@@ -126,7 +124,7 @@ class _ShiftedSheet extends RenderShiftedBox {
 
   Offset positionChild(Size size, Size childSize) => switch (_side) {
     .ttb => Offset(0, childSize.height * (_value - 1)),
-    .btt => Offset(0, max(0, size.height - childSize.height * _value - _bottomViewInset)),
+    .btt => Offset(0, size.height - childSize.height * _value),
     .ltr => Offset(childSize.width * (_value - 1), 0),
     .rtl => Offset(size.width - childSize.width * _value, 0),
   };

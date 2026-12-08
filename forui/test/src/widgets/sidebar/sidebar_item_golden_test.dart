@@ -1,8 +1,12 @@
+@Tags(['golden'])
+library;
+
 import 'package:flutter/widgets.dart';
 
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:forui/forui.dart';
+
 import '../../test_scaffold.dart';
 
 void main() {
@@ -12,7 +16,7 @@ void main() {
         TestScaffold.blue(
           child: FSidebarItem(
             style: TestScaffold.blueScreen.sidebarStyle.groupStyle.itemStyle,
-            icon: const Icon(FIcons.box),
+            icon: const Icon(FLucideIcons.box),
             label: const Text('Item'),
             onPress: () {},
           ),
@@ -27,7 +31,7 @@ void main() {
         TestScaffold.blue(
           child: FSidebarItem(
             style: TestScaffold.blueScreen.sidebarStyle.groupStyle.itemStyle,
-            icon: const Icon(FIcons.box),
+            icon: const Icon(FLucideIcons.box),
             label: const Text('Item'),
           ),
         ),
@@ -42,7 +46,7 @@ void main() {
       await tester.pumpWidget(
         TestScaffold(
           theme: theme.data,
-          child: FSidebarItem(icon: const Icon(FIcons.box), label: const Text('Item'), onPress: () {}),
+          child: FSidebarItem(icon: const Icon(FLucideIcons.box), label: const Text('Item'), onPress: () {}),
         ),
       );
 
@@ -53,7 +57,7 @@ void main() {
       await tester.pumpWidget(
         TestScaffold(
           theme: theme.data,
-          child: const FSidebarItem(icon: Icon(FIcons.box), label: Text('Item')),
+          child: const FSidebarItem(icon: Icon(FLucideIcons.box), label: Text('Item')),
         ),
       );
 
@@ -67,7 +71,7 @@ void main() {
       await tester.pumpWidget(
         TestScaffold(
           theme: theme.data,
-          child: FSidebarItem(icon: const Icon(FIcons.box), label: const Text('Item'), onPress: () {}),
+          child: FSidebarItem(icon: const Icon(FLucideIcons.box), label: const Text('Item'), onPress: () {}),
         ),
       );
 
@@ -84,7 +88,12 @@ void main() {
       await tester.pumpWidget(
         TestScaffold(
           theme: theme.data,
-          child: FSidebarItem(icon: const Icon(FIcons.box), label: const Text('Item'), selected: true, onPress: () {}),
+          child: FSidebarItem(
+            icon: const Icon(FLucideIcons.box),
+            label: const Text('Item'),
+            selected: true,
+            onPress: () {},
+          ),
         ),
       );
 
@@ -99,11 +108,11 @@ void main() {
         TestScaffold(
           theme: theme.data,
           child: FSidebarItem(
-            icon: const Icon(FIcons.box),
+            icon: const Icon(FLucideIcons.box),
             label: const Text('Parent'),
             children: [
               FSidebarItem(label: const Text('Child 1'), onPress: () {}),
-              FSidebarItem(icon: const Icon(FIcons.folder), label: const Text('Child 2'), onPress: () {}),
+              FSidebarItem(icon: const Icon(FLucideIcons.folder), label: const Text('Child 2'), onPress: () {}),
             ],
             onPress: () {},
           ),
@@ -121,12 +130,12 @@ void main() {
         TestScaffold(
           theme: theme.data,
           child: FSidebarItem(
-            icon: const Icon(FIcons.box),
+            icon: const Icon(FLucideIcons.box),
             label: const Text('Parent'),
             initiallyExpanded: true,
             children: [
               FSidebarItem(label: const Text('Child 1'), onPress: () {}),
-              FSidebarItem(icon: const Icon(FIcons.folder), label: const Text('Child 2'), onPress: () {}),
+              FSidebarItem(icon: const Icon(FLucideIcons.folder), label: const Text('Child 2'), onPress: () {}),
             ],
             onPress: () {},
           ),
@@ -144,7 +153,7 @@ void main() {
         TestScaffold(
           theme: theme.data,
           child: FSidebarItem(
-            icon: const Icon(FIcons.box),
+            icon: const Icon(FLucideIcons.box),
             label: const Text('Parent'),
             initiallyExpanded: true,
             children: [
@@ -153,11 +162,11 @@ void main() {
                 initiallyExpanded: true,
                 children: [
                   FSidebarItem(label: const Text('Grandchild 1'), onPress: () {}),
-                  FSidebarItem(icon: const Icon(FIcons.file), label: const Text('Grandchild 2'), onPress: () {}),
+                  FSidebarItem(icon: const Icon(FLucideIcons.file), label: const Text('Grandchild 2'), onPress: () {}),
                 ],
                 onPress: () {},
               ),
-              FSidebarItem(icon: const Icon(FIcons.folder), label: const Text('Child 2'), onPress: () {}),
+              FSidebarItem(icon: const Icon(FLucideIcons.folder), label: const Text('Child 2'), onPress: () {}),
             ],
             onPress: () {},
           ),
@@ -175,7 +184,7 @@ void main() {
         TestScaffold(
           theme: theme.data,
           textDirection: .rtl,
-          child: FSidebarItem(icon: const Icon(FIcons.box), label: const Text('Item'), onPress: () {}),
+          child: FSidebarItem(icon: const Icon(FLucideIcons.box), label: const Text('Item'), onPress: () {}),
         ),
       );
 
@@ -199,7 +208,7 @@ void main() {
         child: SizedBox(
           width: 200,
           child: FSidebarItem(
-            icon: const Icon(FIcons.box),
+            icon: const Icon(FLucideIcons.box),
             label: const Text('This is a very long label that should be truncated'),
             onPress: () {},
           ),
@@ -215,7 +224,7 @@ void main() {
       TestScaffold(
         child: FSidebarItem(
           key: const Key('item'),
-          style: FThemes.zinc.light.sidebarStyle.groupStyle.itemStyle,
+          style: FTheme.neutral.light.touch.sidebarStyle.groupStyle.itemStyle,
           label: const Text('Item'),
           onPress: () {},
         ),
@@ -226,7 +235,7 @@ void main() {
       TestScaffold(
         child: FSidebarItem(
           key: const Key('item'),
-          style: FThemes.zinc.dark.sidebarStyle.groupStyle.itemStyle,
+          style: FTheme.neutral.dark.touch.sidebarStyle.groupStyle.itemStyle,
           label: const Text('Item'),
           onPress: () {},
         ),
@@ -234,5 +243,37 @@ void main() {
     );
 
     await expectLater(find.byType(TestScaffold), matchesGoldenFile('sidebar/sidebar-item/style-change.png'));
+  });
+
+  group('accessibility', () {
+    // The reveal and chevron displace content, so they snap under reduced and disabled motion. The child's fade is
+    // in-place, so it keeps animating under reduced (child at full height, fading in) and only snaps under disabled.
+    for (final (name, features) in [
+      ('full', const FakeAccessibilityFeatures()),
+      ('reduced', const FakeAccessibilityFeatures(reduceMotion: true)),
+      ('disabled', const FakeAccessibilityFeatures(disableAnimations: true)),
+    ]) {
+      testWidgets('$name motion', (tester) async {
+        tester.platformDispatcher.accessibilityFeaturesTestValue = features;
+        addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+
+        final sheet = autoDispose(AnimationSheetBuilder(frameSize: const Size(260, 150)));
+
+        Widget build() => TestScaffold.app(
+          child: const FSidebarItem(
+            label: Text('Parent'),
+            children: [FSidebarItem(label: Text('Child'))],
+          ),
+        );
+
+        await tester.pumpWidget(sheet.record(build(), recording: false));
+        await tester.tap(find.text('Parent'));
+        await tester.pumpFrames(sheet.record(build()), const Duration(milliseconds: 300));
+
+        await expectLater(sheet.collate(5), matchesGoldenFile('sidebar/sidebar-item/motion-$name.png'));
+
+        await tester.pump(const Duration(seconds: 1)); // Drain the tappable's pending gesture timer.
+      });
+    }
   });
 }

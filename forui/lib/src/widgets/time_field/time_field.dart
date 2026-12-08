@@ -16,6 +16,14 @@ part 'input/input_time_field.dart';
 
 part 'picker/picker_time_field.dart';
 
+/// A builder that wraps [FTimeField]'s popover content.
+typedef FTimeFieldPopoverBuilder = Widget Function(
+  BuildContext context,
+  FTimeFieldController controller,
+  FPopoverController popoverController,
+  Widget content,
+);
+
 /// A time field allows a time to be selected from a picker or input field.
 ///
 /// A [FTimeField] is internally a [FormField], therefore it can be used in a [Form].
@@ -39,17 +47,17 @@ part 'picker/picker_time_field.dart';
 /// times are valid.
 ///
 /// See:
-/// * https://forui.dev/docs/form/time-field for working examples.
+/// * https://forui.dev/docs/widgets/form/time-field for working examples.
 /// * [FTimeFieldController] for controlling a time field.
 /// * [FTimeFieldStyle] for customizing a time field's appearance.
 abstract class FTimeField extends StatefulWidget {
   /// The default prefix builder that shows a clock icon.
-  static Widget defaultIconBuilder(BuildContext _, FTimeFieldStyle style, Set<WidgetState> states) => Padding(
-    padding: const EdgeInsetsDirectional.only(start: 14.0, end: 8.0),
-    child: IconTheme(data: style.iconStyle, child: const Icon(FIcons.clock4)),
-  );
+  static Widget defaultIconBuilder(BuildContext context, FTextFieldStyle style, Set<FTextFieldVariant> variants) =>
+      FTextField.prefixIconBuilder(context, style, variants, context.theme.icons.clock4(context));
 
-  static Widget _fieldBuilder(BuildContext _, FTimeFieldStyle _, Set<WidgetState> _, Widget child) => child;
+  /// The default format for [FTimeField.picker], which formats [value] using [format].
+  static String defaultFormat(BuildContext context, FTime value, DateFormat format) =>
+      format.format(value.withDate(DateTime(1970)));
 
   /// The control for managing the time field's state.
   final FTimeFieldControl control;
@@ -59,7 +67,20 @@ abstract class FTimeField extends StatefulWidget {
   /// Defaults to [FPopoverControl.managed].
   final FPopoverControl popoverControl;
 
+  /// {@macro forui.text_field.size}
+  final FTextFieldSizeVariant size;
+
   /// The style.
+  ///
+  /// To modify the current style:
+  /// ```dart
+  /// style: .delta(...)
+  /// ```
+  ///
+  /// To replace the style:
+  /// ```dart
+  /// style: FTimeFieldStyle(...)
+  /// ```
   ///
   /// ## CLI
   /// To generate and customize this style:
@@ -67,12 +88,12 @@ abstract class FTimeField extends StatefulWidget {
   /// ```shell
   /// dart run forui style create time-field
   /// ```
-  final FTimeFieldStyle Function(FTimeFieldStyle style)? style;
+  final FTimeFieldStyleDelta style;
 
-  /// True if the time field should use the 24-hour format.
+  /// True if 24-hour format should be used.
   ///
-  /// Setting this to false will use the locale's default format, which may be 24-hours. Defaults to false.
-  final bool hour24;
+  /// Defaults to null, which follows [MediaQuery.alwaysUse24HourFormatOf]. If false, use the locale's default format.
+  final bool? hour24;
 
   /// {@macro forui.foundation.doc_templates.autofocus}
   final bool autofocus;
@@ -87,11 +108,19 @@ abstract class FTimeField extends StatefulWidget {
 
   /// Builds a widget at the start of the input field that can be pressed to toggle the popover. Defaults to
   /// [defaultIconBuilder].
-  final FFieldIconBuilder<FTimeFieldStyle>? prefixBuilder;
+  final FFieldIconBuilder<FTextFieldStyle>? prefixBuilder;
 
   /// Builds a widget at the end of the input field that can be pressed to toggle the popover. Defaults to
   /// no suffix.
-  final FFieldIconBuilder<FTimeFieldStyle>? suffixBuilder;
+  final FFieldIconBuilder<FTextFieldStyle>? suffixBuilder;
+
+  /// If true, the input field will show a clear button when a time is selected. Defaults to false.
+  final bool clearable;
+
+  /// Builds the clear button shown when [clearable] is true.
+  ///
+  /// Defaults to [FTextField.defaultClearIconBuilder].
+  final FFieldClearIconBuilder<FTextFieldStyle> clearIconBuilder;
 
   /// The label.
   final Widget? label;
@@ -130,16 +159,22 @@ abstract class FTimeField extends StatefulWidget {
   /// [FTimeFieldController.validator] will not be called unless [forceErrorText] is null.
   final String? forceErrorText;
 
-  const FTimeField._({
+  /// {@macro forui.foundation.doc_templates.formFieldKey}
+  final Key? formFieldKey;
+
+  const new _({
     this.control = const .managed(),
-    this.popoverControl = const FPopoverControl.managed(),
-    this.style,
-    this.hour24 = false,
+    this.popoverControl = const .managed(),
+    this.size = .md,
+    this.style = const .context(),
+    this.hour24,
     this.autofocus = false,
     this.focusNode,
-    this.builder = _fieldBuilder,
+    this.builder = FTextField.defaultBuilder,
     this.prefixBuilder = defaultIconBuilder,
     this.suffixBuilder,
+    this.clearable = false,
+    this.clearIconBuilder = FTextField.defaultClearIconBuilder,
     this.label,
     this.description,
     this.enabled = true,
@@ -148,6 +183,7 @@ abstract class FTimeField extends StatefulWidget {
     this.autovalidateMode = .onUnfocus,
     this.forceErrorText,
     this.errorBuilder = FFormFieldProperties.defaultErrorBuilder,
+    this.formFieldKey,
     super.key,
   });
 
@@ -172,18 +208,25 @@ abstract class FTimeField extends StatefulWidget {
   ///
   /// If [canRequestFocus] is false, the input field cannot obtain focus but can still be selected.
   ///
+  /// If [clearable] is true, the input field will show a clear button when a time is selected. Defaults to false.
+  ///
+  /// The [clearIconBuilder] builds the clear button shown when [clearable] is true.
+  ///
   /// See also:
   /// * [FTimeField.picker] - Creates a time field with only a picker.
-  const factory FTimeField({
+  const factory({
     FTimeFieldControl control,
     FPopoverControl popoverControl,
-    FTimeFieldStyle Function(FTimeFieldStyle style)? style,
-    bool hour24,
+    FTextFieldSizeVariant size,
+    FTimeFieldStyleDelta style,
+    bool? hour24,
     bool autofocus,
     FocusNode? focusNode,
     FFieldBuilder<FTimeFieldStyle> builder,
-    FFieldIconBuilder<FTimeFieldStyle>? prefixBuilder,
-    FFieldIconBuilder<FTimeFieldStyle>? suffixBuilder,
+    FFieldIconBuilder<FTextFieldStyle>? prefixBuilder,
+    FFieldIconBuilder<FTextFieldStyle>? suffixBuilder,
+    bool clearable,
+    FFieldClearIconBuilder<FTextFieldStyle> clearIconBuilder,
     TextInputAction? textInputAction,
     TextAlign textAlign,
     TextAlignVertical? textAlignVertical,
@@ -201,13 +244,13 @@ abstract class FTimeField extends StatefulWidget {
     AutovalidateMode autovalidateMode,
     String? forceErrorText,
     Widget Function(BuildContext context, String message) errorBuilder,
+    Key? formFieldKey,
     Key? key,
   }) = _InputTimeField;
 
   /// Creates a [FTimeField] that allows a time to be selected using only a picker.
   ///
-  /// The [format] customizes the appearance of the time in the input field. Defaults to the [DateFormat.Hm] if
-  /// [hour24] is true or [DateFormat.jm] if false.
+  /// The [format] customizes the appearance of the time in the input field.
   ///
   /// The [hint] is displayed when the input field is empty. Defaults to the current locale's
   /// [FLocalizations.timeFieldHint].
@@ -247,14 +290,19 @@ abstract class FTimeField extends StatefulWidget {
   /// [hourInterval] and [minuteInterval] control the increment/decrement interval of the hour and minute respectively.
   /// Default to 1.
   ///
+  /// If [clearable] is true, the input field will show a clear button when a time is selected. Defaults to false.
+  ///
+  /// The [clearIconBuilder] builds the clear button shown when [clearable] is true.
+  ///
   /// See also:
   /// * [FTimeField.new] - Creates a time field with only an input field.
-  const factory FTimeField.picker({
+  const factory picker({
     FTimeFieldControl control,
     FPopoverControl popoverControl,
-    FTimeFieldStyle Function(FTimeFieldStyle style)? style,
-    bool hour24,
-    DateFormat? format,
+    FTextFieldSizeVariant size,
+    FTimeFieldStyleDelta style,
+    bool? hour24,
+    String Function(BuildContext context, FTime value, DateFormat format) format,
     TextAlign textAlign,
     TextAlignVertical? textAlignVertical,
     TextDirection? textDirection,
@@ -269,15 +317,23 @@ abstract class FTimeField extends StatefulWidget {
     FPortalConstraints constraints,
     FPortalSpacing spacing,
     FPortalOverflow overflow,
+    bool useViewPadding,
+    bool useViewInsets,
+    OverlayChildLocation overlayLocation,
     Offset offset,
     FPopoverHideRegion hideRegion,
     Object? groupId,
     VoidCallback? onTapHide,
+    bool cutout,
+    void Function(Path path, Rect bounds) cutoutBuilder,
+    FTimeFieldPopoverBuilder popoverBuilder,
     int hourInterval,
     int minuteInterval,
     FFieldBuilder<FTimeFieldStyle> builder,
-    FFieldIconBuilder<FTimeFieldStyle>? prefixBuilder,
-    FFieldIconBuilder<FTimeFieldStyle>? suffixBuilder,
+    FFieldIconBuilder<FTextFieldStyle>? prefixBuilder,
+    FFieldIconBuilder<FTextFieldStyle>? suffixBuilder,
+    bool clearable,
+    FFieldClearIconBuilder<FTextFieldStyle> clearIconBuilder,
     Widget? label,
     Widget? description,
     bool enabled,
@@ -286,6 +342,7 @@ abstract class FTimeField extends StatefulWidget {
     AutovalidateMode autovalidateMode,
     String? forceErrorText,
     Widget Function(BuildContext context, String message) errorBuilder,
+    Key? formFieldKey,
     Key? key,
   }) = _PickerTimeField;
 
@@ -295,19 +352,23 @@ abstract class FTimeField extends StatefulWidget {
     properties
       ..add(DiagnosticsProperty('control', control))
       ..add(DiagnosticsProperty('popoverControl', popoverControl))
+      ..add(DiagnosticsProperty('size', size))
       ..add(DiagnosticsProperty('style', style))
-      ..add(FlagProperty('hour24', value: hour24, ifTrue: 'hour24'))
+      ..add(DiagnosticsProperty('hour24', hour24))
       ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
       ..add(DiagnosticsProperty('focusNode', focusNode))
       ..add(ObjectFlagProperty.has('builder', builder))
       ..add(ObjectFlagProperty.has('prefixBuilder', prefixBuilder))
       ..add(ObjectFlagProperty.has('suffixBuilder', suffixBuilder))
+      ..add(FlagProperty('clearable', value: clearable, ifTrue: 'clearable'))
+      ..add(ObjectFlagProperty.has('clearIconBuilder', clearIconBuilder))
       ..add(ObjectFlagProperty.has('errorBuilder', errorBuilder))
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'disabled'))
       ..add(ObjectFlagProperty.has('onSaved', onSaved))
       ..add(ObjectFlagProperty.has('onReset', onReset))
       ..add(EnumProperty('autovalidateMode', autovalidateMode))
-      ..add(StringProperty('forceErrorText', forceErrorText));
+      ..add(StringProperty('forceErrorText', forceErrorText))
+      ..add(DiagnosticsProperty('formFieldKey', formFieldKey));
   }
 }
 

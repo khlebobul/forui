@@ -8,32 +8,42 @@ import 'package:forui/src/widgets/toast/toaster_stack.dart';
 ///
 /// [alignment] defaults to [FToasterStyle.toastAlignment].
 ///
-/// [swipeToDismiss] represents axes in which to swipe to dismiss a toast. Defaults to horizontally towards the closest
-/// edge of the screen with a left bias. For example, if [alignment] is [FToastAlignment.bottomRight], the default swipe
-/// direction is [AxisDirection.right].
+/// [swipeToDismiss] represents axes in which to swipe to dismiss a toast.
+///
+/// Defaults to the directions of the toast's alignment:
+/// * Corner positions allow both vertical and horizontal swipe (e.g. [FToastAlignment.bottomRight] defaults to
+///  `[AxisDirection.down, AxisDirection.right]`).
+/// * Centered positions allow only the vertical axis (e.g. [FToastAlignment.topCenter] defaults to `[AxisDirection.up]`).
 ///
 /// Set [swipeToDismiss] to an empty list to disable swiping to dismiss.
+///
+/// [dismissThreshold] is the fraction of the toast's width/height that must be swiped before the toast is dismissed.
+/// The higher the threshold, the more the user has to swipe to dismiss the toast. Defaults to 0.5.
 ///
 /// [duration] controls the duration which the toast is shown. Defaults to 5 seconds. Set [duration] to null to disable
 /// auto-dismissing.
 ///
 /// ## Contract
-/// Throws [FlutterError] if there is no ancestor [FToaster] in the given [context].
+/// Throws an error if:
+/// * there is no ancestor [FToaster] in the given [context].
+/// * [dismissThreshold] is not in the range `[0, 1]`.
 ///
 /// See:
-/// * https://forui.dev/docs/overlay/toast for working examples.
+/// * https://forui.dev/docs/widgets/overlay/toast for working examples.
 /// * [showFToast] for displaying a toast in a toaster.
 /// * [FToasterStyle] for customizing a toaster's appearance.
 /// * [FToastStyle] for customizing a toast's appearance.
 FToasterEntry showFToast({
   required BuildContext context,
   required Widget title,
-  FToastStyle Function(FToastStyle style)? style,
+  FToastVariant variant = .primary,
+  FToastStyleDelta style = const .context(),
   Widget? icon,
   Widget? description,
   Widget Function(BuildContext context, FToasterEntry entry)? suffixBuilder,
   FToastAlignment? alignment,
   List<AxisDirection>? swipeToDismiss,
+  double dismissThreshold = 0.5,
   Duration? duration = const Duration(seconds: 5),
   VoidCallback? onDismiss,
 }) {
@@ -57,6 +67,7 @@ FToasterEntry showFToast({
   return state.show(
     context: context,
     builder: (context, entry) => FToast(
+      variant: variant,
       style: style,
       icon: icon,
       title: title,
@@ -66,6 +77,7 @@ FToasterEntry showFToast({
     style: style,
     alignment: alignment,
     swipeToDismiss: swipeToDismiss,
+    dismissThreshold: dismissThreshold,
     duration: duration,
     onDismiss: onDismiss,
   );
@@ -75,29 +87,39 @@ FToasterEntry showFToast({
 ///
 /// [alignment] defaults to [FToasterStyle.toastAlignment].
 ///
-/// [swipeToDismiss] represents axes in which to swipe to dismiss a toast. Defaults to horizontally towards the closest
-/// edge of the screen with a left bias. For example, if [alignment] is [FToastAlignment.bottomRight], the default swipe
-/// direction is [AxisDirection.right].
+/// [swipeToDismiss] represents axes in which to swipe to dismiss a toast.
+///
+/// Defaults to the directions of the toast's alignment:
+/// * Corner positions allow both vertical and horizontal swipe (e.g. [FToastAlignment.bottomRight] defaults to
+///  `[AxisDirection.down, AxisDirection.right]`).
+/// * Centered positions allow only the vertical axis (e.g. [FToastAlignment.topCenter] defaults to `[AxisDirection.up]`).
 ///
 /// Set [swipeToDismiss] to an empty list to disable swiping to dismiss.
 ///
+/// [dismissThreshold] is the fraction of the toast's width/height that must be swiped before the toast is dismissed.
+/// The higher the threshold, the more the user has to swipe to dismiss the toast. Defaults to 0.5.
+///
 /// [duration] controls the duration which the toast is shown. Defaults to 5 seconds. Set [duration] to null to disable
-/// auto-closing.
+/// auto-dismissing.
 ///
 /// ## Contract
-/// Throws [FlutterError] if there is no ancestor [FToaster] in the given [context].
+/// Throws an error if:
+/// * there is no ancestor [FToaster] in the given [context].
+/// * [dismissThreshold] is not in the range `[0, 1]`.
 ///
 /// See:
-/// * https://forui.dev/docs/overlay/toast for working examples.
+/// * https://forui.dev/docs/widgets/overlay/toast for working examples.
 /// * [showFToast] for displaying a toast in a toaster.
 /// * [FToasterStyle] for customizing a toaster's appearance.
 /// * [FToastStyle] for customizing a toast's appearance.
 FToasterEntry showRawFToast({
   required BuildContext context,
   required Widget Function(BuildContext context, FToasterEntry entry) builder,
-  FToastStyle Function(FToastStyle style)? style,
+  FToastVariant variant = .primary,
+  FToastStyleDelta style = const .context(),
   FToastAlignment? alignment,
   List<AxisDirection>? swipeToDismiss,
+  double dismissThreshold = 0.5,
   Duration? duration = const Duration(seconds: 5),
   VoidCallback? onDismiss,
 }) {
@@ -121,58 +143,103 @@ FToasterEntry showRawFToast({
   return state.show(
     context: context,
     builder: builder,
+    variant: variant,
     style: style,
     alignment: alignment,
     swipeToDismiss: swipeToDismiss,
+    dismissThreshold: dismissThreshold,
     duration: duration,
     onDismiss: onDismiss,
   );
 }
 
 /// The toast's alignment.
-enum FToastAlignment {
+final class FToastAlignment {
   /// Aligns the toasts to the top start of the screen, depending on the locale's text direction.
   ///
   /// Top left in LTR locales, top right in RTL locales.
-  topStart(AlignmentDirectional.topStart, .bottomCenter),
+  static const topStart = FToastAlignment._(.topStart, .bottomCenter);
 
   /// Aligns the toasts to the start of the screen, depending on the locale's text direction.
   ///
   /// Top right in LTR locales, top left in RTL locales.
-  topEnd(AlignmentDirectional.topEnd, .bottomCenter),
+  static const topEnd = FToastAlignment._(.topEnd, .bottomCenter);
 
   /// Aligns the toasts to the top left of the screen.
-  topLeft(.topLeft, .bottomCenter),
+  static const topLeft = FToastAlignment._(.topLeft, .bottomCenter);
 
   /// Aligns the toasts to the top right of the screen.
-  topRight(.topRight, .bottomCenter),
+  static const topRight = FToastAlignment._(.topRight, .bottomCenter);
 
   /// Aligns the toasts to the top center of the screen.
-  topCenter(.topCenter, .bottomCenter),
+  static const topCenter = FToastAlignment._(.topCenter, .bottomCenter);
 
   /// Aligns the toasts to the bottom start of the screen, depending on the locale's text direction.
   ///
   /// Bottom left in LTR locales, bottom right in RTL locales.
-  bottomStart(AlignmentDirectional.bottomStart, .topCenter),
+  static const bottomStart = FToastAlignment._(.bottomStart, .topCenter);
 
   /// Aligns the toasts to the bottom end of the screen, depending on the locale's text direction.
   ///
   /// Bottom right in LTR locales, bottom right in RTL locales.
-  bottomEnd(AlignmentDirectional.bottomEnd, .topCenter),
+  static const bottomEnd = FToastAlignment._(.bottomEnd, .topCenter);
 
   /// Aligns the toasts to the bottom left of the screen.
-  bottomLeft(.bottomLeft, .topCenter),
+  static const bottomLeft = FToastAlignment._(.bottomLeft, .topCenter);
 
   /// Aligns the toasts to the bottom right of the screen.
-  bottomRight(.bottomRight, .topCenter),
+  static const bottomRight = FToastAlignment._(.bottomRight, .topCenter);
 
   /// Aligns the toasts to the bottom center of the screen.
-  bottomCenter(.bottomCenter, .topCenter);
+  static const bottomCenter = FToastAlignment._(.bottomCenter, .topCenter);
 
   final AlignmentGeometry _alignment;
   final Alignment _toastAlignment;
 
-  const FToastAlignment(this._alignment, this._toastAlignment);
+  const new _(this._alignment, this._toastAlignment);
+
+  /// Creates a [FToastAlignment] with the given alignments.
+  ///
+  /// It is typically recommended to use one of the constants instead. Use this only if you need fine-grained control
+  /// over the toast's positioning.
+  ///
+  /// [AlignmentGeometry] controls where the toast appears on the screen while [toastAlignment] controls how the toasts
+  /// vertically stack.
+  ///
+  /// ```dart
+  /// // Toasts appear between the top left and top center, and stack downward from the top.
+  /// // Top left is (0, 0).
+  /// FToastAlignment(Alignment(-0.5, -1), 1);
+  ///
+  /// // Toasts appear at bottom-left and stack upward from the bottom.
+  /// FToastAlignment(Alignment.bottomLeft, 1);
+  ///
+  /// // Toasts appear at top-center and stack downward from the top.
+  /// FToastAlignment(Alignment.topCenter, -1);
+  /// ```
+  ///
+  /// ## Contract
+  /// Throws [AssertionError] if [toastAlignment] is not between -1 and 1, inclusive.
+  new(this._alignment, double toastAlignment)
+    : assert(
+        toastAlignment >= -1 && toastAlignment <= 1,
+        'toastAlignment ($toastAlignment) must be between -1 and 1, inclusive.',
+      ),
+      _toastAlignment = Alignment(0, toastAlignment);
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is FToastAlignment &&
+          runtimeType == other.runtimeType &&
+          _alignment == other._alignment &&
+          _toastAlignment == other._toastAlignment;
+
+  @override
+  int get hashCode => Object.hash(_alignment, _toastAlignment);
+
+  @override
+  String toString() => 'FToastAlignment(alignment: $_alignment, toastAlignment: $_toastAlignment)';
 }
 
 /// An opinionated toast widget.
@@ -181,8 +248,8 @@ enum FToastAlignment {
 /// of the widget tree, such as `WidgetsApp.builder(...)/MaterialApp.builder(...)/CupertinoApp.builder(...)`:
 /// ```dart
 /// MaterialApp(
-///   builder: (context, child) => FAnimatedTheme(
-///     data: FThemes.zinc.light,
+///   builder: (context, child) => FTheme(
+///     data: FTheme.neutral.light.touch,
 ///     child: FToaster(child: child!),
 ///   ),
 ///   home: HomePage(),
@@ -190,7 +257,7 @@ enum FToastAlignment {
 /// ```
 ///
 /// See:
-/// * https://forui.dev/docs/overlay/toaster for working examples.
+/// * https://forui.dev/docs/widgets/overlay/toast for working examples.
 /// * [showFToast] for displaying a toast in a toaster.
 /// * [showRawFToast] for displaying a raw toast in a toaster.
 /// * [FToasterStyle] for customizing a toaster's appearance.
@@ -200,13 +267,30 @@ class FToaster extends StatefulWidget {
   static FToasterState of(BuildContext context) => context.findAncestorStateOfType<FToasterState>()!;
 
   /// The style.
-  final FToasterStyle Function(FToasterStyle style)? style;
+  ///
+  /// To modify the current style:
+  /// ```dart
+  /// style: .delta(...)
+  /// ```
+  ///
+  /// To replace the style:
+  /// ```dart
+  /// style: FToasterStyle(...)
+  /// ```
+  ///
+  /// ## CLI
+  /// To generate and customize this style:
+  ///
+  /// ```shell
+  /// dart run forui style create toaster
+  /// ```
+  final FToasterStyleDelta style;
 
   /// The child.
   final Widget child;
 
   /// Creates a [FToaster] widget.
-  const FToaster({required this.child, this.style, super.key});
+  const new({required this.child, this.style = const .context(), super.key});
 
   @override
   State<FToaster> createState() => FToasterState();
@@ -224,32 +308,37 @@ class FToasterState extends State<FToaster> {
 
   /// Displays a toast in this toaster.
   ///
+  /// [dismissThreshold] is the fraction of the toast's width/height that must be swiped before the toast is dismissed.
+  /// Defaults to 0.5.
+  ///
   /// It is generally recommend to use [showFToast] or [showRawFToast] instead.
   ///
   /// See [showRawFToast] for more information about the parameters.
   FToasterEntry show({
     required Widget Function(BuildContext context, FToasterEntry entry) builder,
     BuildContext? context,
-    FToastStyle Function(FToastStyle style)? style,
+    FToastVariant variant = .primary,
+    FToastStyleDelta style = const .context(),
     FToastAlignment? alignment,
     List<AxisDirection>? swipeToDismiss,
+    double dismissThreshold = 0.5,
     Duration? duration = const Duration(seconds: 5),
     VoidCallback? onDismiss,
   }) {
+    assert(0 <= dismissThreshold && dismissThreshold <= 1);
     context ??= this.context;
 
     final direction = Directionality.maybeOf(context) ?? .ltr;
-    final toasterStyle = widget.style?.call(context.theme.toasterStyle) ?? context.theme.toasterStyle;
+    final toasterStyle = widget.style(context.theme.toasterStyle);
     final resolved = (alignment ?? toasterStyle.toastAlignment)._alignment.resolve(direction);
-    final directions = swipeToDismiss ?? [if (resolved.x < 1) .left else .right];
+    final directions =
+        swipeToDismiss ??
+        [
+          if (resolved.y < 0) .up else if (resolved.y > 0) .down,
+          if (resolved.x < 0) .left else if (resolved.x > 0) .right,
+        ];
 
-    final entry = ToasterEntry(
-      style?.call(toasterStyle.toastStyle) ?? toasterStyle.toastStyle,
-      resolved,
-      directions,
-      duration,
-      builder,
-    );
+    final entry = ToasterEntry(style, variant, resolved, directions, dismissThreshold, duration, builder);
     entry.onDismiss = () {
       entry.dismissing.value = true;
       _remove(entry);
@@ -294,7 +383,7 @@ class FToasterState extends State<FToaster> {
 
   @override
   Widget build(BuildContext context) {
-    final style = widget.style?.call(context.theme.toasterStyle) ?? context.theme.toasterStyle;
+    final style = widget.style.call(context.theme.toasterStyle);
     final children = [widget.child];
 
     for (final MapEntry(key: alignment, value: (toastAlignment, entries)) in _entries.entries) {
@@ -318,7 +407,9 @@ class FToasterState extends State<FToaster> {
       );
     }
 
-    return Stack(clipBehavior: .none, fit: .passthrough, children: children);
+    return Overlay.wrap(
+      child: Stack(clipBehavior: .none, fit: .passthrough, children: children),
+    );
   }
 }
 
@@ -332,17 +423,18 @@ mixin FToasterEntry {
 }
 
 @internal
-class ToasterEntry with FToasterEntry {
+class ToasterEntry(
+  final FToastStyleDelta style,
+  final FToastVariant variant,
+  final Alignment alignment,
+  var List<AxisDirection> swipeToDismiss,
+  final double dismissThreshold,
+  final Duration? duration,
+  final Widget Function(BuildContext context, FToasterEntry entry) builder,
+) with FToasterEntry {
   final GlobalKey key = GlobalKey();
-  final FToastStyle? style;
-  final Alignment alignment;
-  List<AxisDirection> swipeToDismiss;
-  final Duration? duration;
   final ValueNotifier<bool> dismissing = ValueNotifier(false);
-  final Widget Function(BuildContext context, FToasterEntry entry) builder;
   VoidCallback? onDismiss;
-
-  ToasterEntry(this.style, this.alignment, this.swipeToDismiss, this.duration, this.builder);
 
   @override
   void dismiss() {

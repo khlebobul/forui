@@ -1,202 +1,143 @@
 part of 'calendar_controller.dart';
 
-/// A [FCalendarControl] defines how a [FCalendar] is controlled.
+/// A [FCalendarControl] defines how a [FCalendar]'s navigation is controlled.
 ///
 /// {@macro forui.foundation.doc_templates.control}
-sealed class FCalendarControl<T> with Diagnosticable, _$FCalendarControlMixin<T> {
-  static bool _defaultSelectable(DateTime _) => true;
+sealed class FCalendarControl with Diagnosticable, _$FCalendarControlMixin {
+  const new _();
 
-  /// Creates a [FCalendarControl] for single date selection.
-  static FCalendarControl<DateTime?> managedDate({
-    FCalendarController<DateTime?>? controller,
-    DateTime? initial,
-    Predicate<DateTime>? selectable,
-    bool toggleable = true,
-    bool truncateAndStripTimezone = true,
-    ValueChanged<DateTime?>? onChange,
-  }) => _Date(
-    controller: controller,
-    initial: initial,
-    selectable: selectable,
-    toggleable: toggleable,
-    truncateAndStripTimezone: truncateAndStripTimezone,
-    onChange: onChange,
-  );
-
-  /// Creates a [FCalendarControl] for multiple dates selection.
-  static FCalendarControl<Set<DateTime>> managedDates({
-    FCalendarController<Set<DateTime>>? controller,
-    Set<DateTime>? initial,
-    Predicate<DateTime>? selectable,
-    bool truncateAndStripTimezone = true,
-    ValueChanged<Set<DateTime>>? onChange,
-  }) => _Dates(
-    controller: controller,
-    initial: initial,
-    selectable: selectable,
-    truncateAndStripTimezone: truncateAndStripTimezone,
-    onChange: onChange,
-  );
-
-  /// Creates a [FCalendarControl] for range selection.
-  static FCalendarControl<(DateTime, DateTime)?> managedRange({
-    FCalendarController<(DateTime, DateTime)?>? controller,
-    (DateTime, DateTime)? initial,
-    Predicate<DateTime>? selectable,
-    bool truncateAndStripTimezone = true,
-    ValueChanged<(DateTime, DateTime)?>? onChange,
-  }) => _Range(
-    controller: controller,
-    initial: initial,
-    selectable: selectable,
-    truncateAndStripTimezone: truncateAndStripTimezone,
-    onChange: onChange,
-  );
-
-  /// Creates lifted state control.
-  ///
-  /// The [selectable] predicate determines if a date can be selected. Defaults to always true if not given.
-  /// The [selected] function determines if a date is currently selected.
-  /// The [select] callback is invoked when a date is selected.
-  static FCalendarControl<Object?> lifted({
-    required Predicate<DateTime> selected,
-    required ValueChanged<DateTime> select,
-    Predicate<DateTime> selectable = _defaultSelectable,
-  }) => _Lifted(selected: selected, select: select, selectable: selectable);
-
-  const FCalendarControl._();
-
-  (FCalendarController<T>, bool) _update(
-    FCalendarControl<T> old,
-    FCalendarController<T> controller,
-    VoidCallback callback,
-  );
+  (FCalendarController, bool) _update(FCalendarControl old, FCalendarController controller, VoidCallback callback);
 }
 
 /// A [FCalendarManagedControl] enables widgets to manage their own controller internally while exposing parameters for
 /// common configurations.
 ///
 /// {@macro forui.foundation.doc_templates.managed}
-abstract class FCalendarManagedControl<T> extends FCalendarControl<T> with _$FCalendarManagedControlMixin<T> {
+sealed class FCalendarManagedControl extends FCalendarControl with _$FCalendarManagedControlMixin {
   /// The controller.
   @override
-  final FCalendarController<T>? controller;
-
-  /// The initial value. Defaults to null.
-  ///
-  /// ## Contract
-  /// Throws [AssertionError] if [initial] and [controller] are both provided.
-  @override
-  final T? initial;
+  final FCalendarController? controller;
 
   /// A predicate that determines if a date can be selected. Defaults to always true.
   ///
   /// ## Contract
   /// Throws [AssertionError] if [selectable] and [controller] are both provided.
   @override
-  final Predicate<DateTime>? selectable;
+  final bool Function(DateTime)? selectable;
 
-  /// Whether to truncate and convert all [DateTime]s to dates in UTC timezone. Defaults to true.
+  /// The start date, inclusive. Defaults to `DateTime.utc(1900)`.
   ///
   /// ## Contract
-  /// Throws [AssertionError] if [truncateAndStripTimezone] is false and [controller] is provided.
+  /// Throws [AssertionError] if [start] and [controller] are both provided.
   @override
-  final bool truncateAndStripTimezone;
+  final DateTime? start;
 
-  /// Called when the selected value changes.
+  /// Today's date. Defaults to [DateTime.now].
+  ///
+  /// ## Contract
+  /// Throws [AssertionError] if [today] and [controller] are both provided.
   @override
-  final ValueChanged<T>? onChange;
+  final DateTime? today;
 
-  /// Creates a [FCalendarControl].
-  const FCalendarManagedControl({
-    this.controller,
-    this.initial,
-    this.selectable,
-    this.truncateAndStripTimezone = true,
-    this.onChange,
-  }) : assert(
-         controller == null || initial == null,
-         'Cannot provide both controller and initial. Pass initial value to the controller instead.',
-       ),
-       assert(
-         controller == null || selectable == null,
-         'Cannot provide both controller and selectable. Pass selectable to the controller instead.',
-       ),
-       assert(
-         controller == null || truncateAndStripTimezone,
-         'Cannot provide both controller and truncateAndStripTimezone. Pass truncateAndStripTimezone to the controller instead.',
-       ),
-       super._();
+  /// The initial month shown. Defaults to [today].
+  ///
+  /// ## Contract
+  /// Throws [AssertionError] if [initial] and [controller] are both provided.
+  @override
+  final DateTime? initial;
 
-  /// Calls [onChange] with the controller's value.
-  void handleOnChange(FCalendarController<Object?> controller) => onChange?.call(controller.value as T);
+  /// The end date, inclusive. Defaults to `DateTime.utc(2100)`.
+  ///
+  /// ## Contract
+  /// Throws [AssertionError] if [end] and [controller] are both provided.
+  @override
+  final DateTime? end;
+
+  /// Creates a [FCalendarManagedControl].
+  const new({this.controller, this.selectable, this.start, this.today, this.initial, this.end})
+    : assert(
+        controller == null || (start == null && end == null && today == null && selectable == null && initial == null),
+        'Cannot provide both controller and other parameters. Pass these parameters to the controller instead.',
+      ),
+      super._();
 }
 
-class _Date extends FCalendarManagedControl<DateTime?> {
-  final bool toggleable;
-
-  const _Date({
-    this.toggleable = true,
-    super.controller,
-    super.initial,
+/// A [FCalendarControl] backed by a [FGridCalendarController] that cycles through the day, month and year grid pickers.
+///
+/// {@macro forui.foundation.doc_templates.managed}
+class FGridCalendarControl extends FCalendarManagedControl {
+  /// Creates a [FGridCalendarControl].
+  const new({
+    FGridCalendarController? super.controller,
     super.selectable,
-    super.truncateAndStripTimezone,
-    super.onChange,
-  }) : assert(
-         controller == null || toggleable,
-         'Cannot provide both controller and toggleable. Pass toggleable to the controller instead.',
-       );
+    super.start,
+    super.today,
+    super.initial,
+    super.end,
+  });
 
   @override
-  FCalendarController<DateTime?> createController() =>
+  FCalendarController createController() =>
       controller ??
-      .date(
+      FGridCalendarController(
+        selectable: selectable ?? FCalendarController.defaultSelectable,
+        start: start,
+        today: today,
         initial: initial,
-        selectable: selectable,
-        toggleable: toggleable,
-        truncateAndStripTimezone: truncateAndStripTimezone,
+        end: end,
       );
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties.add(FlagProperty('toggleable', value: toggleable, ifTrue: 'toggleable', ifFalse: 'not toggleable'));
-  }
 }
 
-class _Dates extends FCalendarManagedControl<Set<DateTime>> {
-  const _Dates({super.controller, super.initial, super.selectable, super.truncateAndStripTimezone, super.onChange});
+/// A [FCalendarControl] backed by a [FGridSplitCalendarController] whose month and year grid pickers are independently
+/// togglable.
+///
+/// {@macro forui.foundation.doc_templates.managed}
+class FGridSplitCalendarControl extends FCalendarManagedControl {
+  /// Creates a [FGridSplitCalendarControl].
+  const new({
+    FGridSplitCalendarController? super.controller,
+    super.selectable,
+    super.start,
+    super.today,
+    super.initial,
+    super.end,
+  });
 
   @override
-  FCalendarController<Set<DateTime>> createController() =>
+  FCalendarController createController() =>
       controller ??
-      .dates(initial: initial ?? {}, selectable: selectable, truncateAndStripTimezone: truncateAndStripTimezone);
+      FGridSplitCalendarController(
+        selectable: selectable ?? FCalendarController.defaultSelectable,
+        start: start,
+        today: today,
+        initial: initial,
+        end: end,
+      );
 }
 
-class _Range extends FCalendarManagedControl<(DateTime, DateTime)?> {
-  const _Range({super.controller, super.initial, super.selectable, super.truncateAndStripTimezone, super.onChange});
+/// A [FCalendarControl] backed by a [FWheelCalendarController] that toggles between a day grid picker and a month-year
+/// wheel picker.
+///
+/// {@macro forui.foundation.doc_templates.managed}
+class FWheelCalendarControl extends FCalendarManagedControl {
+  /// Creates a [FWheelCalendarControl].
+  const new({
+    FWheelCalendarController? super.controller,
+    super.selectable,
+    super.start,
+    super.today,
+    super.initial,
+    super.end,
+  });
 
   @override
-  FCalendarController<(DateTime, DateTime)?> createController() =>
+  FCalendarController createController() =>
       controller ??
-      .range(initial: initial, selectable: selectable, truncateAndStripTimezone: truncateAndStripTimezone);
-}
-
-class _Lifted extends FCalendarControl<Object?> with _$_LiftedMixin<Object?> {
-  @override
-  final Predicate<DateTime> selectable;
-  @override
-  final Predicate<DateTime> selected;
-  @override
-  final ValueChanged<DateTime> select;
-
-  const _Lifted({required this.selectable, required this.selected, required this.select}) : super._();
-
-  @override
-  FCalendarController<Object?> createController() =>
-      ProxyController(selectable: selectable, selected: selected, select: select);
-
-  @override
-  void _updateController(FCalendarController<Object?> controller) =>
-      (controller as ProxyController).update(selectable: selectable, selected: selected, select: select);
+      FWheelCalendarController(
+        selectable: selectable ?? FCalendarController.defaultSelectable,
+        start: start,
+        today: today,
+        initial: initial,
+        end: end,
+      );
 }

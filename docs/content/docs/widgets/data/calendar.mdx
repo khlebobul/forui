@@ -1,0 +1,216 @@
+---
+title: Calendar
+description: A calendar component for selecting and editing dates.
+apiReference: https://pub.dev/documentation/forui/latest/forui.widgets.calendar/
+---
+
+import { Tab, Tabs } from 'fumadocs-ui/components/tabs';
+import { Callout } from 'fumadocs-ui/components/callout';
+import { Widget } from '@/components/demo/widget';
+import { CodeSnippet } from '@/components/code-snippet/code-snippet';
+import { UsageSnippet } from '@/components/usage-snippet/usage-snippet';
+import defaultSnippet from '@/snippets/examples/data/calendar/default.json';
+import dateSnippet from '@/snippets/examples/data/calendar/date.json';
+import datesSnippet from '@/snippets/examples/data/calendar/dates.json';
+import unselectableSnippet from '@/snippets/examples/data/calendar/unselectable.json';
+import rangeSnippet from '@/snippets/examples/data/calendar/range.json';
+import openRangeSnippet from '@/snippets/examples/data/calendar/open-range.json';
+import splitGridSnippet from '@/snippets/examples/data/calendar/split-grid.json';
+import wheelSnippet from '@/snippets/examples/data/calendar/wheel.json';
+import fixedWeeksSnippet from '@/snippets/examples/data/calendar/fixed-weeks.json';
+import noneSnippet from '@/snippets/examples/data/calendar/none.json';
+import footerSnippet from '@/snippets/examples/data/calendar/footer.json';
+import gridUsage from '@/snippets/usages/data/calendar/grid.json';
+import splitGridUsage from '@/snippets/usages/data/calendar/splitGrid.json';
+import wheelUsage from '@/snippets/usages/data/calendar/wheel.json';
+
+The calendar supports swipe gestures on mobile platforms, allowing users to navigate between pages by swiping left or right.
+
+A [`FCalendarControl`](https://pub.dev/documentation/forui/latest/forui.widgets.calendar/FCalendarControl-class.html)
+controls navigation, while a [`FDateSelectionControl`](https://pub.dev/documentation/forui/latest/forui.widgets.calendar/FDateSelectionControl-class.html)
+controls the selection behavior (single date, multiple dates, or a range).
+
+<Callout type="info">
+    `FCalendar`, `FDateSelectionController`, and all `FCalendarController`s return `DateTime`s in UTC timezone, truncated
+    to the nearest day.
+</Callout>
+
+<Tabs items={['Preview', 'Code']}>
+    <Tab value="Preview">
+        <Widget name='data/calendar' height={350}/>
+    </Tab>
+    <Tab value="Code">
+        <CodeSnippet snippet={defaultSnippet} />
+    </Tab>
+</Tabs>
+
+## CLI
+
+To generate a specific style for customization:
+
+<Tabs items={['Calendar', 'Calendar Header', 'Calendar Day Picker', 'Calendar Month Picker', 'Calendar Year Picker']}>
+    <Tab value="Calendar">
+        ```shell copy
+        dart run forui style create calendar
+        ````
+    </Tab>
+    <Tab value="Calendar Header">
+        ```shell copy
+        dart run forui style create calendar-header
+        ````
+    </Tab>
+    <Tab value="Calendar Day Picker">
+        ```shell copy
+        dart run forui style create calendar-day-picker
+        ````
+    </Tab>
+    <Tab value="Calendar Month Picker">
+        ```shell copy
+        dart run forui style create calendar-month-picker
+        ````
+    </Tab>
+    <Tab value="Calendar Year Picker">
+        ```shell copy
+        dart run forui style create calendar-year-picker
+        ````
+    </Tab>
+</Tabs>
+
+## Usage
+
+### `FCalendar.grid(...)`
+<UsageSnippet usage={gridUsage} />
+
+### `FCalendar.splitGrid(...)`
+<UsageSnippet usage={splitGridUsage} />
+
+### `FCalendar.wheel(...)`
+<UsageSnippet usage={wheelUsage} />
+
+## Examples
+
+### Fixed Weeks
+
+By default, the day grid adjusts its height to each month's 4 — 6 weeks. Set `fixedWeeks: true` to keep the calendar's
+height constant.
+
+<Tabs items={['Preview', 'Code']}>
+    <Tab value="Preview">
+        <Widget name='data/calendar' variant='fixed-weeks' height={350}/>
+    </Tab>
+    <Tab value="Code">
+        <CodeSnippet snippet={fixedWeeksSnippet} />
+    </Tab>
+</Tabs>
+
+### Modes
+
+#### Split Grid
+
+<Tabs items={['Preview', 'Code']}>
+    <Tab value="Preview">
+        <Widget name='data/calendar' variant='split-grid' height={350}/>
+    </Tab>
+    <Tab value="Code">
+        <CodeSnippet snippet={splitGridSnippet} />
+    </Tab>
+</Tabs>
+
+#### Month-Year Wheel
+
+<Tabs items={['Preview', 'Code']}>
+    <Tab value="Preview">
+        <Widget name='data/calendar' variant='wheel' height={350}/>
+    </Tab>
+    <Tab value="Code">
+        <CodeSnippet snippet={wheelSnippet} />
+    </Tab>
+</Tabs>
+
+### Selection
+
+#### Single Date
+
+<Tabs items={['Preview', 'Code']}>
+    <Tab value="Preview">
+        <Widget name='data/calendar' variant='date' height={350}/>
+    </Tab>
+    <Tab value="Code">
+        <CodeSnippet snippet={dateSnippet} />
+    </Tab>
+</Tabs>
+
+#### Multiple Dates
+
+<Tabs items={['Preview', 'Code']}>
+    <Tab value="Preview">
+        <Widget name='data/calendar' variant='dates' height={350}/>
+    </Tab>
+    <Tab value="Code">
+        <CodeSnippet snippet={datesSnippet} />
+    </Tab>
+</Tabs>
+
+#### Range
+
+`.managedRange()` always holds a complete range, unlike `.managedOpenRange()` which leaves one bound open until the
+user selects it.
+
+<Tabs items={['Preview', 'Code']}>
+    <Tab value="Preview">
+        <Widget name='data/calendar' variant='range' height={350}/>
+    </Tab>
+    <Tab value="Code">
+        <CodeSnippet snippet={rangeSnippet} />
+    </Tab>
+</Tabs>
+
+#### Open Range
+
+`.managedOpenRange()` leaves one bound open until the user selects it, unlike `.managedRange()` which always holds a
+complete range.
+
+<Tabs items={['Preview', 'Code']}>
+    <Tab value="Preview">
+        <Widget name='data/calendar' variant='open-range' height={350}/>
+    </Tab>
+    <Tab value="Code">
+        <CodeSnippet snippet={openRangeSnippet} />
+    </Tab>
+</Tabs>
+
+#### Display Only
+
+Pass `selectionControl: .none()` to render a read-only calendar that selects nothing.
+
+<Tabs items={['Preview', 'Code']}>
+    <Tab value="Preview">
+        <Widget name='data/calendar' variant='none' height={350}/>
+    </Tab>
+    <Tab value="Code">
+        <CodeSnippet snippet={noneSnippet} />
+    </Tab>
+</Tabs>
+
+
+### Unselectable Dates
+
+<Tabs items={['Preview', 'Code']}>
+    <Tab value="Preview">
+        <Widget name='data/calendar' variant='unselectable' height={350}/>
+    </Tab>
+    <Tab value="Code">
+        <CodeSnippet snippet={unselectableSnippet} />
+    </Tab>
+</Tabs>
+
+### Custom Footer with Presets
+
+<Tabs items={['Preview', 'Code']}>
+    <Tab value="Preview">
+        <Widget name='data/calendar' variant='footer' height={350}/>
+    </Tab>
+    <Tab value="Code">
+        <CodeSnippet snippet={footerSnippet} />
+    </Tab>
+</Tabs>

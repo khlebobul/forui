@@ -13,54 +13,6 @@ class FLocalizationsUk extends FLocalizations {
   FLocalizationsUk([String locale = 'uk']) : super(locale);
 
   @override
-  String fullDate(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMMd(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String year(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.y(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String yearMonth(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMM(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String abbreviatedMonth(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.MMM(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String day(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.d(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String shortDate(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.yMd(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
   String get barrierLabel => 'Маскувальний фон';
 
   @override
@@ -70,6 +22,60 @@ class FLocalizationsUk extends FLocalizations {
 
   @override
   String get autocompleteNoResults => 'Збігів не знайдено.';
+
+  @override
+  String autocompleteResults(int count) {
+    return 'Доступно результатів: $count';
+  }
+
+  @override
+  String autocompleteSuggestion(String suggestion) {
+    return 'Пропозиція: $suggestion';
+  }
+
+  @override
+  String bottomNavigationBarTabSemanticsLabel(int tabIndex, int tabCount) {
+    return 'Вкладка $tabIndex з $tabCount';
+  }
+
+  @override
+  String get breadcrumbCollapsedSemanticsLabel => 'Більше';
+
+  @override
+  String get calendarNextMonthSemanticsLabel => 'Наступний місяць';
+
+  @override
+  String get calendarNextYearSemanticsLabel => 'Наступний рік';
+
+  @override
+  String get calendarNextYearsSemanticsLabel => 'Наступні роки';
+
+  @override
+  String get calendarPreviousMonthSemanticsLabel => 'Попередній місяць';
+
+  @override
+  String get calendarPreviousYearSemanticsLabel => 'Попередній рік';
+
+  @override
+  String get calendarPreviousYearsSemanticsLabel => 'Попередні роки';
+
+  @override
+  String get calendarShowDaysSemanticsHint => 'Показати дні';
+
+  @override
+  String get calendarShowMonthPickerSemanticsHint => 'Показати вибір місяця';
+
+  @override
+  String get calendarShowMonthYearPickerSemanticsHint => 'Показати вибір місяця та року';
+
+  @override
+  String get calendarShowYearPickerSemanticsHint => 'Показати вибір року';
+
+  @override
+  String get calendarTodaySemanticsLabel => 'Сьогодні';
+
+  @override
+  String get contextMenuSemanticsLabel => 'Контекстне меню';
 
   @override
   String get dateFieldHint => 'Виберіть дату';
@@ -84,7 +90,21 @@ class FLocalizationsUk extends FLocalizations {
   String get shortDateSuffix => '';
 
   @override
+  String get dateTimePickerToday => 'Сьогодні';
+
+  @override
   String get dialogSemanticsLabel => 'Вікно';
+
+  @override
+  String get headerBackSemanticsLabel => 'Назад';
+
+  @override
+  String get headerCloseSemanticsLabel => 'Закрити';
+
+  @override
+  String paginationPageSemanticsLabel(int page) {
+    return 'Сторінка $page';
+  }
 
   @override
   String get paginationPreviousSemanticsLabel => 'Previous';
@@ -102,6 +122,9 @@ class FLocalizationsUk extends FLocalizations {
   String get multiSelectHint => 'Виберіть елементи';
 
   @override
+  String get multiSelectTagSemanticsLabel => 'Видалити';
+
+  @override
   String get selectHint => 'Виберіть елемент';
 
   @override
@@ -111,6 +134,11 @@ class FLocalizationsUk extends FLocalizations {
   String get selectNoResults => 'No matches found.';
 
   @override
+  String selectResults(int count) {
+    return 'Доступно результатів: $count';
+  }
+
+  @override
   String get selectScrollUpSemanticsLabel => 'Прокрутити вгору';
 
   @override
@@ -118,6 +146,25 @@ class FLocalizationsUk extends FLocalizations {
 
   @override
   String get sheetSemanticsLabel => 'екран';
+
+  @override
+  String get sliderSwitchThumbsSemanticsHint => 'Двічі торкніться, щоб переключити повзунки';
+
+  @override
+  String get sliderSelectMinThumbSemanticsLabel => 'Вибрати мінімальний повзунок';
+
+  @override
+  String get sliderSelectMaxThumbSemanticsLabel => 'Вибрати максимальний повзунок';
+
+  @override
+  String sliderMinSemanticsValue(String value) {
+    return 'Мінімум, $value';
+  }
+
+  @override
+  String sliderMaxSemanticsValue(String value) {
+    return 'Максимум, $value';
+  }
 
   @override
   String get textFieldEmailLabel => 'Електронна пошта';
@@ -148,4 +195,10 @@ class FLocalizationsUk extends FLocalizations {
 
   @override
   String get timeFieldInvalidDateError => 'Недійсний час.';
+
+  @override
+  String get timePickerHourSemanticsLabel => 'Години';
+
+  @override
+  String get timePickerMinuteSemanticsLabel => 'Хвилини';
 }

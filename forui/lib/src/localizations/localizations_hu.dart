@@ -13,54 +13,6 @@ class FLocalizationsHu extends FLocalizations {
   FLocalizationsHu([String locale = 'hu']) : super(locale);
 
   @override
-  String fullDate(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMMd(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String year(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.y(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String yearMonth(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMM(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String abbreviatedMonth(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.MMM(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String day(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.d(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String shortDate(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.yMd(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
   String get barrierLabel => 'Borítás';
 
   @override
@@ -70,6 +22,60 @@ class FLocalizationsHu extends FLocalizations {
 
   @override
   String get autocompleteNoResults => 'Nincs találat.';
+
+  @override
+  String autocompleteResults(int count) {
+    return '$count találat érhető el';
+  }
+
+  @override
+  String autocompleteSuggestion(String suggestion) {
+    return 'Javaslat: $suggestion';
+  }
+
+  @override
+  String bottomNavigationBarTabSemanticsLabel(int tabIndex, int tabCount) {
+    return '$tabCount/$tabIndex. lap';
+  }
+
+  @override
+  String get breadcrumbCollapsedSemanticsLabel => 'Továbbiak';
+
+  @override
+  String get calendarNextMonthSemanticsLabel => 'Következő hónap';
+
+  @override
+  String get calendarNextYearSemanticsLabel => 'Következő év';
+
+  @override
+  String get calendarNextYearsSemanticsLabel => 'Következő évek';
+
+  @override
+  String get calendarPreviousMonthSemanticsLabel => 'Előző hónap';
+
+  @override
+  String get calendarPreviousYearSemanticsLabel => 'Előző év';
+
+  @override
+  String get calendarPreviousYearsSemanticsLabel => 'Előző évek';
+
+  @override
+  String get calendarShowDaysSemanticsHint => 'Napok megjelenítése';
+
+  @override
+  String get calendarShowMonthPickerSemanticsHint => 'Hónapválasztó megjelenítése';
+
+  @override
+  String get calendarShowMonthYearPickerSemanticsHint => 'Hónap- és évválasztó megjelenítése';
+
+  @override
+  String get calendarShowYearPickerSemanticsHint => 'Évválasztó megjelenítése';
+
+  @override
+  String get calendarTodaySemanticsLabel => 'Ma';
+
+  @override
+  String get contextMenuSemanticsLabel => 'Helyi menü';
 
   @override
   String get dateFieldHint => 'Válasszon dátumot';
@@ -84,7 +90,21 @@ class FLocalizationsHu extends FLocalizations {
   String get shortDateSuffix => '.';
 
   @override
+  String get dateTimePickerToday => 'Ma';
+
+  @override
   String get dialogSemanticsLabel => 'Párbeszédablak';
+
+  @override
+  String get headerBackSemanticsLabel => 'Vissza';
+
+  @override
+  String get headerCloseSemanticsLabel => 'Bezárás';
+
+  @override
+  String paginationPageSemanticsLabel(int page) {
+    return '$page. oldal';
+  }
 
   @override
   String get paginationPreviousSemanticsLabel => 'Előző';
@@ -102,6 +122,9 @@ class FLocalizationsHu extends FLocalizations {
   String get multiSelectHint => 'Elemek kiválasztása';
 
   @override
+  String get multiSelectTagSemanticsLabel => 'Eltávolítás';
+
+  @override
   String get selectHint => 'Válasszon egy elemet';
 
   @override
@@ -111,6 +134,11 @@ class FLocalizationsHu extends FLocalizations {
   String get selectNoResults => 'Nincs megfelelő találat.';
 
   @override
+  String selectResults(int count) {
+    return '$count találat érhető el';
+  }
+
+  @override
   String get selectScrollUpSemanticsLabel => 'Görgetés felfelé';
 
   @override
@@ -118,6 +146,25 @@ class FLocalizationsHu extends FLocalizations {
 
   @override
   String get sheetSemanticsLabel => 'lap';
+
+  @override
+  String get sliderSwitchThumbsSemanticsHint => 'Koppintson duplán a csúszkák közötti váltáshoz';
+
+  @override
+  String get sliderSelectMinThumbSemanticsLabel => 'Minimum csúszka kiválasztása';
+
+  @override
+  String get sliderSelectMaxThumbSemanticsLabel => 'Maximum csúszka kiválasztása';
+
+  @override
+  String sliderMinSemanticsValue(String value) {
+    return 'Minimum, $value';
+  }
+
+  @override
+  String sliderMaxSemanticsValue(String value) {
+    return 'Maximum, $value';
+  }
 
   @override
   String get textFieldEmailLabel => 'E-mail';
@@ -148,4 +195,10 @@ class FLocalizationsHu extends FLocalizations {
 
   @override
   String get timeFieldInvalidDateError => 'Érvénytelen idő.';
+
+  @override
+  String get timePickerHourSemanticsLabel => 'Óra';
+
+  @override
+  String get timePickerMinuteSemanticsLabel => 'Perc';
 }

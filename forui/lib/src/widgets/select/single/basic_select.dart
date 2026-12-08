@@ -3,11 +3,12 @@ part of 'select.dart';
 class _BasicSelect<T> extends FSelect<T> {
   final List<FSelectItemMixin> children;
 
-  const _BasicSelect({
+  const new({
     required this.children,
     required super.format,
     super.control,
     super.popoverControl,
+    super.size,
     super.style,
     super.autofocus,
     super.focusNode,
@@ -31,20 +32,29 @@ class _BasicSelect<T> extends FSelect<T> {
     super.mouseCursor,
     super.canRequestFocus,
     super.clearable,
+    super.clearIconBuilder,
+    super.popoverBuilder,
     super.contentAnchor,
     super.fieldAnchor,
     super.contentConstraints,
     super.contentSpacing,
     super.contentOverflow,
+    super.contentUseViewPadding,
+    super.contentUseViewInsets,
+    super.contentOverlayLocation,
     super.contentOffset,
     super.contentHideRegion,
     super.contentGroupId,
+    super.contentCutout,
+    super.contentCutoutBuilder,
     super.autoHide,
+    super.retainFocus,
     super.contentEmptyBuilder,
     super.contentScrollController,
     super.contentScrollHandles,
     super.contentPhysics,
     super.contentDivider,
+    super.formFieldKey,
     super.key,
   }) : super._();
 
@@ -54,7 +64,12 @@ class _BasicSelect<T> extends FSelect<T> {
 
 class _BasicSelectState<T> extends _State<_BasicSelect<T>, T> {
   @override
-  Widget content(BuildContext context, FSelectStyle style) {
+  Widget content(
+    BuildContext context,
+    FSelectStyle style, {
+    required bool autofocusFirst,
+    required bool Function(T) autofocus,
+  }) {
     if (widget.children.isEmpty) {
       return widget.contentEmptyBuilder(context, style);
     }
@@ -62,11 +77,13 @@ class _BasicSelectState<T> extends _State<_BasicSelect<T>, T> {
     return Content<T>(
       controller: widget.contentScrollController,
       style: style.contentStyle,
-      first: _controller.value == null,
       enabled: widget.enabled,
       scrollHandles: widget.contentScrollHandles,
       physics: widget.contentPhysics,
       divider: widget.contentDivider,
+      autofocusFirst: autofocusFirst,
+      autofocus: autofocus,
+      visible: autofocus,
       children: widget.children,
     );
   }

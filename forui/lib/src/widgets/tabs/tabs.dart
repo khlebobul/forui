@@ -1,13 +1,15 @@
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:meta/meta.dart';
 
 import 'package:forui/forui.dart';
+import 'package:forui/src/foundation/annotations.dart';
+import 'package:forui/src/theme/variant.dart';
 
+@Variants('FTab', {'selected': (2, 'The selected tab variant.')})
 part 'tab_controller.dart';
 
 part 'tabs.control.dart';
@@ -25,12 +27,12 @@ class FTabEntry {
   final Widget child;
 
   /// Creates a [FTabEntry].
-  const FTabEntry({required this.label, required this.child});
+  const new({required this.label, required this.child});
 
   /// Creates a [FTabEntry].
   ///
   /// This is identical to [FTabEntry.new], allowing dot-shorthand construction.
-  const factory FTabEntry.entry({required Widget label, required Widget child}) = FTabEntry;
+  const factory entry({required Widget label, required Widget child}) = FTabEntry;
 
   @override
   bool operator ==(Object other) =>
@@ -44,7 +46,7 @@ class FTabEntry {
 /// Allows switching between widgets through tabs.
 ///
 /// See:
-/// * https://forui.dev/docs/navigation/tabs for working examples.
+/// * https://forui.dev/docs/widgets/navigation/tabs for working examples.
 /// * [FTabsStyle] for customizing tabs' appearance.
 class FTabs extends StatefulWidget {
   /// Controls the tab value.
@@ -52,13 +54,23 @@ class FTabs extends StatefulWidget {
 
   /// The style.
   ///
+  /// To modify the current style:
+  /// ```dart
+  /// style: .delta(...)
+  /// ```
+  ///
+  /// To replace the style:
+  /// ```dart
+  /// style: FTabsStyle(...)
+  /// ```
+  ///
   /// ## CLI
   /// To generate and customize this style:
   ///
   /// ```shell
   /// dart run forui style create tabs
   /// ```
-  final FTabsStyle Function(FTabsStyle style)? style;
+  final FTabsStyleDelta style;
 
   /// Whether this tab bar can be scrolled horizontally. Defaults to false.
   ///
@@ -71,12 +83,26 @@ class FTabs extends StatefulWidget {
   /// Defaults to matching platform conventions.
   final ScrollPhysics? physics;
 
+  /// The physics for swipe gestures between tab content areas on touch devices, and scroll wheel navigation on desktop.
+  /// Use [NeverScrollableScrollPhysics] to disable the interaction. Ignored if [expands] is false. Defaults to
+  /// [BouncingScrollPhysics].
+  final ScrollPhysics contentPhysics;
+
   /// A callback that is triggered when a tab is pressed. It is called **before** the tab switching animation begins
   /// and the controller is updated.
   final ValueChanged<int>? onPress;
 
   /// The mouse cursor. Defaults to [MouseCursor.defer].
   final MouseCursor mouseCursor;
+
+  /// Whether the tab content should expand to fill the remaining available space. Defaults to false.
+  ///
+  /// When true, swipe gestures on touch devices and scroll wheel navigation on desktop switch between tabs. Use
+  /// [contentPhysics] to customize or disable that interaction.
+  ///
+  /// ## Contract
+  /// Throws an error if true and placed in a container with unbound height constraint, e.g. [ListView].
+  final bool expands;
 
   /// The tabs.
   final List<FTabEntry> children;
@@ -86,14 +112,16 @@ class FTabs extends StatefulWidget {
   /// ## Contract
   /// Throws [AssertionError] if:
   /// * [children] is empty.
-  FTabs({
+  new({
     required this.children,
     this.control = const .managed(),
     this.scrollable = false,
     this.physics,
-    this.style,
+    this.contentPhysics = const BouncingScrollPhysics(),
+    this.style = const .context(),
     this.onPress,
     this.mouseCursor = .defer,
+    this.expands = false,
     super.key,
   }) : assert(children.isNotEmpty, 'Must provide at least 1 tab.');
 
@@ -104,9 +132,11 @@ class FTabs extends StatefulWidget {
       ..add(DiagnosticsProperty('control', control))
       ..add(DiagnosticsProperty('style', style))
       ..add(FlagProperty('scrollable', value: scrollable, ifTrue: 'scrollable'))
+      ..add(DiagnosticsProperty('contentPhysics', contentPhysics))
       ..add(DiagnosticsProperty('physics', physics))
       ..add(ObjectFlagProperty.has('onPress', onPress))
       ..add(DiagnosticsProperty('mouseCursor', mouseCursor))
+      ..add(FlagProperty('expands', value: expands, ifTrue: 'expands'))
       ..add(IterableProperty('children', children));
   }
 
@@ -114,7 +144,7 @@ class FTabs extends StatefulWidget {
   State<FTabs> createState() => _FTabsState();
 }
 
-class _FTabsState extends State<FTabs> with SingleTickerProviderStateMixin {
+class _FTabsState extends State<FTabs> with TickerProviderStateMixin {
   late FTabController _controller;
 
   @override
@@ -124,9 +154,16 @@ class _FTabsState extends State<FTabs> with SingleTickerProviderStateMixin {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _controller._apply(this, widget.children.length, _update, reduceMotion: context.accessibility.motion != .all);
+  }
+
+  @override
   void didUpdateWidget(covariant FTabs old) {
     super.didUpdateWidget(old);
     _controller = widget.control.update(old.control, _controller, _update, this, widget.children.length).$1;
+    _controller._apply(this, widget.children.length, _update, reduceMotion: context.accessibility.motion != .all);
   }
 
   @override
@@ -147,12 +184,13 @@ class _FTabsState extends State<FTabs> with SingleTickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
-    final style = widget.style?.call(context.theme.tabsStyle) ?? context.theme.tabsStyle;
+    final style = widget.style(context.theme.tabsStyle);
     final localizations = Localizations.of<MaterialLocalizations>(context, MaterialLocalizations);
 
     final tabs = Material(
       color: Colors.transparent,
       child: Column(
+        mainAxisSize: .min,
         children: [
           DecoratedBox(
             decoration: style.decoration,
@@ -167,18 +205,25 @@ class _FTabsState extends State<FTabs> with SingleTickerProviderStateMixin {
               indicator: style.indicatorDecoration,
               indicatorSize: style.indicatorSize._value,
               dividerColor: Colors.transparent,
-              labelStyle: style.selectedLabelTextStyle,
-              unselectedLabelStyle: style.unselectedLabelTextStyle,
+              labelStyle: style.labelTextStyle.resolve({context.platformVariant, FTabVariant.selected}),
+              unselectedLabelStyle: style.labelTextStyle.resolve({context.platformVariant}),
+              overlayColor: const WidgetStatePropertyAll(Colors.transparent),
+              splashFactory: NoSplash.splashFactory,
               onTap: widget.onPress,
             ),
           ),
           SizedBox(height: style.spacing),
           DefaultTextStyle(
-            style: theme.typography.base.copyWith(
-              fontFamily: theme.typography.defaultFontFamily,
-              color: theme.colors.foreground,
-            ),
-            child: widget.children[_controller.index].child,
+            style: theme.typography.body.md.copyWith(color: theme.colors.foreground),
+            child: widget.expands
+                ? Expanded(
+                    child: TabBarView(
+                      controller: _controller._controller,
+                      physics: widget.contentPhysics,
+                      children: [for (final tab in widget.children) tab.child],
+                    ),
+                  )
+                : widget.children[_controller.index].child,
           ),
         ],
       ),
@@ -187,11 +232,7 @@ class _FTabsState extends State<FTabs> with SingleTickerProviderStateMixin {
     if (localizations == null) {
       return Localizations(
         locale: Localizations.maybeLocaleOf(context) ?? const Locale('en', 'US'),
-        delegates: const [
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
+        delegates: GlobalMaterialLocalizations.delegates,
         child: tabs,
       );
     }
@@ -200,12 +241,7 @@ class _FTabsState extends State<FTabs> with SingleTickerProviderStateMixin {
   }
 }
 
-class _Tab extends StatefulWidget {
-  final FTabsStyle style;
-  final Widget label;
-
-  const _Tab({required this.style, required this.label});
-
+class const _Tab({required final FTabsStyle style, required final Widget label}) extends StatefulWidget {
   @override
   State<_Tab> createState() => _TabState();
 
@@ -231,17 +267,20 @@ class _TabState extends State<_Tab> {
   }
 
   @override
-  Widget build(BuildContext _) => FFocusedOutline(
-    style: widget.style.focusedOutlineStyle,
-    focused: _focused,
-    child: Tab(height: widget.style.height, child: widget.label),
-  );
-
-  void _handleFocusChange() => setState(() => _focused = _focus?.hasFocus ?? false);
-
-  @override
   void dispose() {
     _focus?.removeListener(_handleFocusChange);
     super.dispose();
   }
+
+  void _handleFocusChange() => setState(() => _focused = _focus?.hasFocus ?? false);
+
+  @override
+  Widget build(BuildContext _) => FFocusedOutline(
+    style: widget.style.focusedOutlineStyle,
+    focused: _focused,
+    child: ConstrainedBox(
+      constraints: BoxConstraints(minHeight: widget.style.minHeight),
+      child: Center(widthFactor: 1.0, child: widget.label),
+    ),
+  );
 }

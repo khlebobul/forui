@@ -1,8 +1,11 @@
-import 'package:flutter/material.dart';
+@Tags(['golden'])
+library;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:forui/forui.dart';
+
 import '../../test_scaffold.dart';
 
 Widget small(String text, [FToastAlignment alignment = .bottomRight]) => Builder(
@@ -70,7 +73,7 @@ void main() {
           style: TestScaffold.blueScreen.toasterStyle,
           child: Builder(
             builder: (context) => FButton(
-              style: TestScaffold.blueScreen.buttonStyles.primary,
+              style: TestScaffold.blueScreen.buttonStyles.base.base,
               onPress: () => showRawFToast(
                 context: context,
                 builder: (_, _) => Container(color: TestScaffold.blueScreen.colors.foreground, width: 100, height: 100),
@@ -88,8 +91,20 @@ void main() {
     await expectBlueScreen();
   });
 
-  for (final alignment in FToastAlignment.values) {
-    group('collapsed - $alignment', () {
+  for (final (name, alignment) in [
+    ('topStart', FToastAlignment.topStart),
+    ('topEnd', FToastAlignment.topEnd),
+    ('topLeft', FToastAlignment.topLeft),
+    ('topRight', FToastAlignment.topRight),
+    ('topCenter', FToastAlignment.topCenter),
+    ('bottomStart', FToastAlignment.bottomStart),
+    ('bottomEnd', FToastAlignment.bottomEnd),
+    ('bottomLeft', FToastAlignment.bottomLeft),
+    ('bottomRight', FToastAlignment.bottomRight),
+    ('bottomCenter', FToastAlignment.bottomCenter),
+    ('custom', FToastAlignment(const Alignment(-0.5, -0.5), 1)),
+  ]) {
+    group('collapsed - $name', () {
       testWidgets('simple', (tester) async {
         await tester.pumpWidget(
           TestScaffold(
@@ -111,7 +126,7 @@ void main() {
         await tester.tap(find.text('3'));
         await tester.pumpAndSettle();
 
-        await expectLater(find.byType(TestScaffold), matchesGoldenFile('toast/collapsed/simple-$alignment.png'));
+        await expectLater(find.byType(TestScaffold), matchesGoldenFile('toast/collapsed/simple-$name.png'));
       });
 
       testWidgets('big middle', (tester) async {
@@ -135,7 +150,7 @@ void main() {
         await tester.tap(find.text('3'));
         await tester.pumpAndSettle();
 
-        await expectLater(find.byType(TestScaffold), matchesGoldenFile('toast/collapsed/big-middle-$alignment.png'));
+        await expectLater(find.byType(TestScaffold), matchesGoldenFile('toast/collapsed/big-middle-$name.png'));
       });
 
       testWidgets('big front', (tester) async {
@@ -159,11 +174,11 @@ void main() {
         await tester.tap(find.text('3'));
         await tester.pumpAndSettle();
 
-        await expectLater(find.byType(TestScaffold), matchesGoldenFile('toast/collapsed/big-front-$alignment.png'));
+        await expectLater(find.byType(TestScaffold), matchesGoldenFile('toast/collapsed/big-front-$name.png'));
       });
     });
 
-    group('expanded - $alignment', () {
+    group('expanded - $name', () {
       testWidgets('simple', (tester) async {
         await tester.pumpWidget(
           TestScaffold(
@@ -188,7 +203,7 @@ void main() {
         await tester.tap(find.text('3').last);
         await tester.pumpAndSettle(const Duration(seconds: 1));
 
-        await expectLater(find.byType(TestScaffold), matchesGoldenFile('toast/expanded/simple-$alignment.png'));
+        await expectLater(find.byType(TestScaffold), matchesGoldenFile('toast/expanded/simple-$name.png'));
       });
 
       testWidgets('big middle', (tester) async {
@@ -215,7 +230,7 @@ void main() {
         await tester.tap(find.text('3').last);
         await tester.pumpAndSettle(const Duration(seconds: 1));
 
-        await expectLater(find.byType(TestScaffold), matchesGoldenFile('toast/expanded/big-middle-$alignment.png'));
+        await expectLater(find.byType(TestScaffold), matchesGoldenFile('toast/expanded/big-middle-$name.png'));
       });
 
       testWidgets('big front', (tester) async {
@@ -242,7 +257,7 @@ void main() {
         await tester.tap(find.text('3').last);
         await tester.pumpAndSettle(const Duration(seconds: 1));
 
-        await expectLater(find.byType(TestScaffold), matchesGoldenFile('toast/expanded/big-front-$alignment.png'));
+        await expectLater(find.byType(TestScaffold), matchesGoldenFile('toast/expanded/big-front-$name.png'));
       });
     });
   }
@@ -304,7 +319,7 @@ void main() {
         await tester.pumpWidget(
           TestScaffold(
             child: FToaster(
-              style: FThemes.zinc.light.toasterStyle.copyWith(expandBehavior: .always),
+              style: const .delta(expandBehavior: .always),
               child: Center(
                 child: Column(mainAxisSize: .min, children: [small('1'), small('2'), big('3')]),
               ),
@@ -324,7 +339,7 @@ void main() {
         await tester.pumpWidget(
           TestScaffold(
             child: FToaster(
-              style: FThemes.zinc.light.toasterStyle.copyWith(expandBehavior: .always),
+              style: const .delta(expandBehavior: .always),
               child: Center(
                 child: Column(mainAxisSize: .min, children: [small('1'), small('2'), big('3')]),
               ),
@@ -350,7 +365,7 @@ void main() {
         await tester.pumpWidget(
           TestScaffold(
             child: FToaster(
-              style: FThemes.zinc.light.toasterStyle.copyWith(expandBehavior: .disabled),
+              style: const .delta(expandBehavior: .disabled),
               child: Center(
                 child: Column(mainAxisSize: .min, children: [small('1'), small('2'), big('3')]),
               ),
@@ -521,7 +536,7 @@ void main() {
         await tester.pumpWidget(
           TestScaffold(
             child: FToaster(
-              style: FThemes.zinc.light.toasterStyle.copyWith(expandBehavior: .disabled),
+              style: const .delta(expandBehavior: .disabled),
               child: Center(
                 child: Column(mainAxisSize: .min, children: [small('1'), small('2'), big('3')]),
               ),
@@ -547,7 +562,7 @@ void main() {
         await tester.pumpWidget(
           TestScaffold(
             child: FToaster(
-              style: FThemes.zinc.light.toasterStyle.copyWith(expandBehavior: .disabled),
+              style: const .delta(expandBehavior: .disabled),
               child: Center(
                 child: Column(mainAxisSize: .min, children: [small('1'), small('2'), big('3')]),
               ),
@@ -568,5 +583,73 @@ void main() {
         await expectLater(find.byType(TestScaffold), matchesGoldenFile('toast/disabled-pressed.png'));
       });
     });
+  });
+
+  group('accessibility', () {
+    for (final (name, features) in [
+      ('full', const FakeAccessibilityFeatures()),
+      ('reduced', const FakeAccessibilityFeatures(reduceMotion: true)),
+      ('disabled', const FakeAccessibilityFeatures(disableAnimations: true)),
+    ]) {
+      testWidgets('$name motion', (tester) async {
+        tester.platformDispatcher.accessibilityFeaturesTestValue = features;
+        addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+
+        final sheet = autoDispose(AnimationSheetBuilder(frameSize: const Size(300, 240)));
+
+        Widget build() => TestScaffold(
+          child: FToaster(child: Center(child: small('1'))),
+        );
+
+        await tester.pumpWidget(sheet.record(build(), recording: false));
+        await tester.tap(find.text('1'));
+        await tester.pump(); // Insert the toast and start the entrance.
+        await tester.pumpFrames(sheet.record(build()), const Duration(milliseconds: 300));
+
+        await expectLater(sheet.collate(5), matchesGoldenFile('toast/motion-$name.png'));
+
+        // Unmount the toaster to cancel the toast's pending auto-dismiss timer.
+        await tester.pumpWidget(TestScaffold(child: const SizedBox()));
+      });
+    }
+
+    // The stack fans open over time under full motion, and snaps open instantly under reduced and disabled motion.
+    for (final (name, features) in [
+      ('full', const FakeAccessibilityFeatures()),
+      ('reduced', const FakeAccessibilityFeatures(reduceMotion: true)),
+      ('disabled', const FakeAccessibilityFeatures(disableAnimations: true)),
+    ]) {
+      testWidgets('$name motion expand', (tester) async {
+        tester.platformDispatcher.accessibilityFeaturesTestValue = features;
+        addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+
+        final sheet = autoDispose(AnimationSheetBuilder(frameSize: const Size(300, 460)));
+
+        Widget build() => TestScaffold(
+          child: FToaster(
+            child: Center(
+              child: Column(mainAxisSize: .min, children: [small('1'), small('2'), small('3')]),
+            ),
+          ),
+        );
+
+        await tester.pumpWidget(sheet.record(build(), recording: false));
+        await tester.tap(find.text('1'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('2'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('3'));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('3').last); // Press the front toast to expand the stack.
+        await tester.pump(); // Start the expand.
+        await tester.pumpFrames(sheet.record(build()), const Duration(milliseconds: 300));
+
+        await expectLater(sheet.collate(5), matchesGoldenFile('toast/expand-motion-$name.png'));
+
+        // Unmount the toaster to cancel the toasts' pending auto-dismiss timers.
+        await tester.pumpWidget(TestScaffold(child: const SizedBox()));
+      });
+    }
   });
 }

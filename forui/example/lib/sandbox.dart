@@ -1,56 +1,21 @@
-import 'dart:math';
+import 'package:flutter/widgets.dart';
 
-import 'package:flutter/material.dart';
 import 'package:forui/forui.dart';
 
-const features = ['Keyboard navigation', 'Typeahead suggestions', 'Tab to complete'];
-
-const fruits = ['Apple', 'Banana', 'Orange', 'Grape', 'Strawberry', 'Pineapple'];
-
-const letters = {
-  'A': 'A',
-  'B': 'B',
-  'C': 'C',
-  'D': 'D',
-  'E': 'E',
-  'F': 'F',
-  'G': 'G',
-  'H': 'H',
-  'I': 'I',
-  'J': 'J',
-  'K': 'K',
-  'L': 'L',
-  'M': 'M',
-  'N': 'N',
-  'O': 'O',
-};
-
-class Sandbox extends StatefulWidget {
-  const Sandbox({super.key});
+class Sandbox extends StatelessWidget {
+  const new({super.key});
 
   @override
-  State<Sandbox> createState() => _SandboxState();
-}
-
-enum Notification { all, direct, nothing, limitedTime, timeSensitive, selectedApps }
-
-class _SandboxState extends State<Sandbox> with SingleTickerProviderStateMixin {
-  @override
-  Widget build(BuildContext context) => Center(
-    child: Column(
-      spacing: 5,
-      mainAxisSize: .min,
-      children: [
-        FButton(
-          child: const Text('Left'),
-          onPress: () => showFSheet(
-            context: context,
-            useSafeArea: true,
-            side: .btt,
-            builder: (dialogContext) => const FTextField(autofocus: true),
-          ),
+  Widget build(BuildContext context) => FScaffold(
+    child: Center(
+      child: FCalendar.grid(
+        control: FGridCalendarControl(
+          start: DateTime.utc(2000),
+          today: DateTime.utc(2026, 7, 15),
+          end: DateTime.utc(2030),
         ),
-      ],
+        selectionControl: .managedOpenRange(),
+      ),
     ),
   );
 }

@@ -1,257 +1,233 @@
-import 'package:flutter/rendering.dart';
+@Tags(['golden'])
+library;
+
+import 'dart:async';
+
+import 'package:flutter/widgets.dart';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:leak_tracker_flutter_testing/leak_tracker_flutter_testing.dart';
 
 import 'package:forui/forui.dart';
+
 import '../../test_scaffold.dart';
 
-// TODO: Enable leak testing once FCalendar is reimplemented.
+// Sunday-start months spanning 4, 5 and 6 weeks: Feb 2026 (4 weeks, 28 days from Sunday), May 2026 (6 weeks, 31 days
+// from Friday) and Jun 2026 (5 weeks, 30 days from Monday).
+const _months = [(2026, 2), (2026, 5), (2026, 6)];
+const _size = Size(3360, 1560);
+
+List<FGridCalendarController> _gridControllers() => [
+  for (final (year, month) in _months)
+    autoDispose(
+      FGridCalendarController(
+        start: .utc(2020),
+        today: .utc(year, month, 15),
+        initial: .utc(year, month),
+        end: .utc(2030),
+      ),
+    ),
+];
+
+List<FWheelCalendarController> _wheelControllers() => [
+  for (final (year, month) in _months)
+    autoDispose(
+      FWheelCalendarController(
+        start: .utc(2020),
+        today: .utc(year, month, 15),
+        initial: .utc(year, month),
+        end: .utc(2030),
+      ),
+    ),
+];
+
 void main() {
-  final selected = {
-    DateTime.utc(2024, 7, 4),
-    DateTime.utc(2024, 7, 5),
-    DateTime.utc(2024, 7, 16),
-    DateTime.utc(2024, 7, 17),
-    DateTime.utc(2024, 7, 18),
-  };
+  Future<void> expectGolden(WidgetTester tester, String name) async {
+    await tester.pumpAndSettle();
+    await expectLater(find.byType(TestScaffold), matchesGoldenFile('calendar/calendar/$name.png'));
+  }
 
-  group('blue screen', () {
-    testWidgets('day picker', (tester) async {
-      await tester.pumpWidget(
-        TestScaffold.blue(
-          child: FCalendar(
-            control: .managedDates(initial: selected, selectable: (date) => date != .utc(2024, 7, 2)),
-            style: TestScaffold.blueScreen.calendarStyle,
-            start: DateTime(1900, 1, 8),
-            end: DateTime(2024, 7, 10),
-            today: DateTime(2024, 7, 14),
-          ),
+  testWidgets('day grid weeks', (tester) async {
+    tester.view.physicalSize = _size;
+    addTearDown(tester.view.resetPhysicalSize);
+
+    final controllers = _gridControllers();
+    await tester.pumpWidget(
+      TestScaffold.app(
+        child: Row(
+          mainAxisSize: .min,
+          crossAxisAlignment: .start,
+          children: [
+            for (final controller in controllers)
+              Padding(
+                padding: const .symmetric(horizontal: 8),
+                child: FCalendar.grid(
+                  selectionControl: .managedSingle(),
+                  control: FGridCalendarControl(controller: controller),
+                ),
+              ),
+          ],
         ),
-      );
+      ),
+    );
 
-      await expectBlueScreen();
-    }, experimentalLeakTesting: LeakTesting.settings.withIgnoredAll());
-
-    testWidgets('year picker', (tester) async {
-      await tester.pumpWidget(
-        TestScaffold.blue(
-          child: FCalendar(
-            control: .managedDates(initial: selected, selectable: (date) => date != .utc(2024, 7, 2)),
-            style: TestScaffold.blueScreen.calendarStyle,
-            initialType: FCalendarPickerType.yearMonth,
-            start: DateTime(1900, 1, 8),
-            end: DateTime(2024, 7, 10),
-            today: DateTime(2024, 7, 14),
-          ),
-        ),
-      );
-
-      await expectBlueScreen();
-    }, experimentalLeakTesting: LeakTesting.settings.withIgnoredAll());
+    await expectGolden(tester, 'day-grid-weeks');
   });
 
-  for (final theme in TestScaffold.themes) {
-    group('day picker', () {
-      testWidgets('default - ${theme.name}', (tester) async {
-        await tester.pumpWidget(
-          TestScaffold(
-            child: FCalendar(
-              control: .managedDates(initial: selected, selectable: (date) => date != .utc(2024, 7, 2)),
-              start: DateTime(1900, 1, 8),
-              end: DateTime(2024, 7, 10),
-              today: DateTime(2024, 7, 14),
-            ),
-          ),
-        );
+  testWidgets('month grid weeks', (tester) async {
+    tester.view.physicalSize = _size;
+    addTearDown(tester.view.resetPhysicalSize);
 
-        final gesture = await tester.createPointerGesture();
-        await tester.pump();
-
-        await gesture.moveTo(tester.getCenter(find.text('8')));
-        await tester.pumpAndSettle();
-
-        await expectLater(
-          find.byType(TestScaffold),
-          matchesGoldenFile('calendar/${theme.name}/day-picker/default.png'),
-        );
-      }, experimentalLeakTesting: LeakTesting.settings.withIgnoredAll());
-
-      testWidgets('max rows - ${theme.name}', (tester) async {
-        await tester.pumpWidget(
-          TestScaffold(
-            theme: theme.data,
-            child: FCalendar(
-              control: .managedDates(initial: selected),
-              start: DateTime(1900, 1, 8),
-              end: DateTime(2024, 7, 10),
-              today: DateTime(2024, 6, 14),
-            ),
-          ),
-        );
-
-        await expectLater(
-          find.byType(TestScaffold),
-          matchesGoldenFile('calendar/${theme.name}/day-picker/max-rows.png'),
-        );
-      }, experimentalLeakTesting: LeakTesting.settings.withIgnoredAll());
-
-      testWidgets(
-        'hovered and selected dates next to each other - ${theme.name}',
-        (tester) async {
-          await tester.pumpWidget(
-            TestScaffold(
-              theme: theme.data,
-              child: FCalendar(
-                control: .managedDates(),
-                start: DateTime(1900, 1, 8),
-                end: DateTime(2024, 8, 10),
-                today: DateTime(2024, 7, 14),
+    final controllers = _gridControllers();
+    await tester.pumpWidget(
+      TestScaffold.app(
+        child: Row(
+          mainAxisSize: .min,
+          crossAxisAlignment: .start,
+          children: [
+            for (final controller in controllers)
+              Padding(
+                padding: const .symmetric(horizontal: 8),
+                child: FCalendar.grid(
+                  selectionControl: .managedSingle(),
+                  control: FGridCalendarControl(controller: controller),
+                ),
               ),
-            ),
-          );
+          ],
+        ),
+      ),
+    );
 
-          final gesture = await tester.createPointerGesture();
-          await tester.pump();
+    for (final controller in controllers) {
+      controller.jumpToMonthPicker();
+    }
 
-          await gesture.moveTo(tester.getCenter(find.text('12')));
-          await tester.pumpAndSettle();
+    await expectGolden(tester, 'month-grid-weeks');
+  });
 
-          await tester.tap(find.text('13'));
-          await tester.pumpAndSettle(const Duration(seconds: 1));
+  testWidgets('year grid weeks', (tester) async {
+    tester.view.physicalSize = _size;
+    addTearDown(tester.view.resetPhysicalSize);
 
-          await expectLater(
-            find.byType(TestScaffold),
-            matchesGoldenFile('calendar/${theme.name}/day-picker/hovered-selected.png'),
-          );
-        },
-        experimentalLeakTesting: LeakTesting.settings.withIgnoredAll(),
-      );
-
-      testWidgets('disabled previous icon - ${theme.name}', (tester) async {
-        await tester.pumpWidget(
-          TestScaffold(
-            theme: theme.data,
-            child: FCalendar(
-              control: .managedDates(initial: {.utc(2024, 7, 13)}),
-              start: DateTime(2024, 7),
-              end: DateTime(2024, 8, 10),
-              today: DateTime(2024, 7, 14),
-            ),
-          ),
-        );
-
-        await expectLater(
-          find.byType(TestScaffold),
-          matchesGoldenFile('calendar/${theme.name}/day-picker/disabled-previous.png'),
-        );
-      }, experimentalLeakTesting: LeakTesting.settings.withIgnoredAll());
-    });
-
-    group('month picker', () {
-      testWidgets('default - ${theme.name}', (tester) async {
-        await tester.pumpWidget(
-          TestScaffold(
-            theme: theme.data,
-            child: FCalendar(
-              control: .managedDates(initial: selected),
-              start: DateTime(1900, 1, 8),
-              end: DateTime(2024, 7, 10),
-              today: DateTime(2024, 7, 14),
-              initialType: FCalendarPickerType.yearMonth,
-            ),
-          ),
-        );
-
-        await tester.tap(find.text('2020'));
-        await tester.pumpAndSettle();
-
-        final gesture = await tester.createPointerGesture();
-        await tester.pump();
-
-        await gesture.moveTo(tester.getCenter(find.text('Feb')));
-        await tester.pumpAndSettle();
-
-        await expectLater(
-          find.byType(TestScaffold),
-          matchesGoldenFile('calendar/${theme.name}/month-picker/default.png'),
-        );
-      }, experimentalLeakTesting: LeakTesting.settings.withIgnoredAll());
-    });
-
-    group('year picker', () {
-      testWidgets('default - ${theme.name}', (tester) async {
-        await tester.pumpWidget(
-          TestScaffold(
-            theme: theme.data,
-            child: FCalendar(
-              control: .managedDates(initial: selected),
-              start: DateTime(1900, 1, 8),
-              end: DateTime(2024, 7, 10),
-              today: DateTime(2024, 7, 14),
-              initialType: FCalendarPickerType.yearMonth,
-            ),
-          ),
-        );
-
-        await expectLater(
-          find.byType(TestScaffold),
-          matchesGoldenFile('calendar/${theme.name}/year-picker/default.png'),
-        );
-      }, experimentalLeakTesting: LeakTesting.settings.withIgnoredAll());
-
-      testWidgets(
-        'initial date different from today - ${theme.name}',
-        (tester) async {
-          await tester.pumpWidget(
-            TestScaffold(
-              theme: theme.data,
-              child: FCalendar(
-                control: .managedDates(initial: selected),
-                start: DateTime(1900, 1, 8),
-                end: DateTime(2024, 7, 10),
-                today: DateTime(2024, 7, 14),
-                initialMonth: DateTime(1984, 4, 2),
-                initialType: FCalendarPickerType.yearMonth,
+    final controllers = _gridControllers();
+    await tester.pumpWidget(
+      TestScaffold.app(
+        child: Row(
+          mainAxisSize: .min,
+          crossAxisAlignment: .start,
+          children: [
+            for (final controller in controllers)
+              Padding(
+                padding: const .symmetric(horizontal: 8),
+                child: FCalendar.grid(
+                  selectionControl: .managedSingle(),
+                  control: FGridCalendarControl(controller: controller),
+                ),
               ),
-            ),
-          );
+          ],
+        ),
+      ),
+    );
+    for (final controller in controllers) {
+      controller.jumpToYearPicker();
+    }
 
-          final gesture = await tester.createPointerGesture();
-          await tester.pump();
+    await expectGolden(tester, 'year-grid-weeks');
+  });
 
-          await gesture.moveTo(tester.getCenter(find.text('1989')));
-          await tester.pumpAndSettle();
+  testWidgets('wheel weeks', (tester) async {
+    tester.view.physicalSize = _size;
+    addTearDown(tester.view.resetPhysicalSize);
 
-          await expectLater(
-            find.byType(TestScaffold),
-            matchesGoldenFile('calendar/${theme.name}/year-picker/initial-date.png'),
-          );
-        },
-        experimentalLeakTesting: LeakTesting.settings.withIgnoredAll(),
-      );
+    final controllers = _wheelControllers();
+    await tester.pumpWidget(
+      TestScaffold.app(
+        child: Row(
+          mainAxisSize: .min,
+          crossAxisAlignment: .start,
+          children: [
+            for (final controller in controllers)
+              Padding(
+                padding: const .symmetric(horizontal: 8),
+                child: FCalendar.wheel(
+                  selectionControl: .managedSingle(),
+                  control: FWheelCalendarControl(controller: controller),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
 
-      testWidgets('RTL - ${theme.name}', (tester) async {
-        await tester.pumpWidget(
-          TestScaffold(
-            textDirection: TextDirection.rtl,
-            child: FCalendar(
-              control: .managedDates(initial: selected, selectable: (date) => date != .utc(2024, 7, 2)),
-              start: DateTime(1900, 1, 8),
-              end: DateTime(2024, 7, 10),
-              today: DateTime(2024, 7, 14),
-            ),
-          ),
-        );
+    for (final controller in controllers) {
+      controller.toggleMonthYearPicker();
+    }
 
-        final gesture = await tester.createPointerGesture();
-        await tester.pump();
+    await expectGolden(tester, 'wheel-weeks');
+  });
 
-        await gesture.moveTo(tester.getCenter(find.text('8')));
-        await tester.pumpAndSettle();
+  FGridCalendarController animationController() => autoDispose(
+    FGridCalendarController(start: .utc(2020), today: .utc(2026, 2, 15), initial: .utc(2026, 2), end: .utc(2030)),
+  );
 
-        await expectLater(find.byType(TestScaffold), matchesGoldenFile('calendar/${theme.name}/day-picker/rtl.png'));
-      }, experimentalLeakTesting: LeakTesting.settings.withIgnoredAll());
-    });
-  }
+  Widget animationHarness(AnimationSheetBuilder sheet, FGridCalendarController controller) => sheet.record(
+    TestScaffold(
+      alignment: .topCenter,
+      child: FCalendar.grid(
+        selectionControl: .managedSingle(),
+        control: FGridCalendarControl(controller: controller),
+      ),
+    ),
+  );
+
+  testWidgets('day grid scroll animation', (tester) async {
+    final sheet = autoDispose(AnimationSheetBuilder(frameSize: const Size(380, 480)));
+    final controller = animationController();
+
+    final widget = animationHarness(sheet, controller);
+    await tester.pumpWidget(widget);
+
+    await tester.fling(find.byType(FCalendar), const Offset(-150, 0), 1000);
+    await tester.pumpFrames(widget, const Duration(milliseconds: 400), const Duration(milliseconds: 40));
+
+    await expectLater(sheet.collate(5), matchesGoldenFile('calendar/calendar/day-grid-scroll-animation.png'));
+  });
+
+  testWidgets('day grid programmatic animation', (tester) async {
+    final sheet = autoDispose(AnimationSheetBuilder(frameSize: const Size(380, 480)));
+    final controller = animationController();
+
+    final widget = animationHarness(sheet, controller);
+    await tester.pumpWidget(widget);
+
+    unawaited(controller.animateToDayPicker(.utc(2026, 6), const Duration(milliseconds: 600)));
+    await tester.pumpFrames(widget, const Duration(milliseconds: 650), const Duration(milliseconds: 50));
+
+    await expectLater(sheet.collate(5), matchesGoldenFile('calendar/calendar/day-grid-programmatic-animation.png'));
+  });
+
+  group('accessibility', () {
+    // Month-page navigation slides under full motion and jumps instantly under reduced and disabled motion. The page
+    // transition is a pure spatial slide with no fade fallback, so reduced drops it entirely, same as disabled.
+    for (final (name, features) in [
+      ('full', const FakeAccessibilityFeatures()),
+      ('reduced', const FakeAccessibilityFeatures(reduceMotion: true)),
+      ('disabled', const FakeAccessibilityFeatures(disableAnimations: true)),
+    ]) {
+      testWidgets('$name motion', (tester) async {
+        tester.platformDispatcher.accessibilityFeaturesTestValue = features;
+        addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+
+        final sheet = autoDispose(AnimationSheetBuilder(frameSize: const Size(380, 480)));
+        final controller = animationController();
+
+        final widget = animationHarness(sheet, controller);
+        await tester.pumpWidget(widget);
+
+        unawaited(controller.animateToDayPicker(.utc(2026, 6), const Duration(milliseconds: 600)));
+        await tester.pumpFrames(widget, const Duration(milliseconds: 650), const Duration(milliseconds: 50));
+
+        await expectLater(sheet.collate(5), matchesGoldenFile('calendar/calendar/motion-$name.png'));
+      });
+    }
+  });
 }

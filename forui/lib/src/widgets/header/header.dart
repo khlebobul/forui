@@ -9,9 +9,13 @@ import 'package:flutter/widgets.dart';
 import 'package:meta/meta.dart';
 
 import 'package:forui/forui.dart';
+import 'package:forui/src/foundation/annotations.dart';
 import 'package:forui/src/foundation/debug.dart';
 import 'package:forui/src/foundation/rendering.dart';
+import 'package:forui/src/theme/variant.dart';
 
+@Variants('FHeader', {'root': (1, 'The root header variant.'), 'nested': (1, 'The nested header variant.')})
+@SentinelValues(FHeaderStyle, {'backgroundFilter': 'Sentinels.imageFilter'})
 part 'header.design.dart';
 
 part 'header_action.dart';
@@ -22,14 +26,16 @@ part 'nested_header.dart';
 
 /// A header contains the page's title and actions.
 ///
+/// Recommended for touch devices. Prefer [FSidebar] on desktop and larger screens.
+///
 /// See:
-/// * https://forui.dev/docs/navigation/header for working examples.
+/// * https://forui.dev/docs/widgets/navigation/header for working examples.
 /// * [FHeaderStyle] for customizing a header's appearance.
 sealed class FHeader extends StatelessWidget {
   /// The title.
   final Widget title;
 
-  const FHeader._({this.title = const SizedBox(), super.key});
+  const new _({this.title = const SizedBox(), super.key});
 
   /// Creates a header whose title is aligned to the start.
   ///
@@ -41,12 +47,7 @@ sealed class FHeader extends StatelessWidget {
   /// ```shell
   /// dart run forui style create headers
   /// ```
-  const factory FHeader({
-    Widget title,
-    FHeaderStyle Function(FHeaderStyle style)? style,
-    List<Widget> suffixes,
-    Key? key,
-  }) = _FRootHeader;
+  const factory({Widget title, FHeaderStyleDelta style, List<Widget> suffixes, Key? key}) = _FRootHeader;
 
   /// Creates a nested header whose title is aligned to the center.
   ///
@@ -58,10 +59,10 @@ sealed class FHeader extends StatelessWidget {
   /// ```shell
   /// dart run forui style create headers
   /// ```
-  const factory FHeader.nested({
+  const factory nested({
     Widget title,
     AlignmentGeometry titleAlignment,
-    FHeaderStyle Function(FHeaderStyle style)? style,
+    FHeaderStyleDelta style,
     List<Widget> prefixes,
     List<Widget> suffixes,
     Key? key,
@@ -84,7 +85,7 @@ class FHeaderData extends InheritedWidget {
   final FHeaderActionStyle actionStyle;
 
   /// Creates a [FHeaderData].
-  const FHeaderData({required this.actionStyle, required super.child, super.key});
+  const new({required this.actionStyle, required super.child, super.key});
 
   @override
   bool updateShouldNotify(FHeaderData oldWidget) => actionStyle != oldWidget.actionStyle;
@@ -97,43 +98,77 @@ class FHeaderData extends InheritedWidget {
 }
 
 /// [FHeader]'s styles.
-class FHeaderStyles with Diagnosticable, _$FHeaderStylesFunctions {
-  /// The root header's style.
-  @override
-  final FHeaderStyle rootStyle;
-
-  /// The nested header's style.
-  @override
-  final FHeaderStyle nestedStyle;
-
-  /// Creates a [FHeaderStyles].
-  const FHeaderStyles({required this.rootStyle, required this.nestedStyle});
-
+extension type FHeaderStyles(FVariants<FHeaderVariantConstraint, FHeaderVariant, FHeaderStyle, FHeaderStyleDelta> _)
+    implements FVariants<FHeaderVariantConstraint, FHeaderVariant, FHeaderStyle, FHeaderStyleDelta> {
   /// Creates a [FHeaderStyles] that inherits its properties.
-  FHeaderStyles.inherit({required FColors colors, required FTypography typography, required FStyle style})
-    : rootStyle = FHeaderStyle(
-        systemOverlayStyle: colors.systemOverlayStyle,
-        titleTextStyle: typography.xl3.copyWith(color: colors.foreground, fontWeight: .w700, height: 1),
-        actionStyle: .inherit(colors: colors, style: style, size: 30),
-        padding: style.pagePadding.copyWith(bottom: 15),
+  factory inherit({
+    required FColors colors,
+    required FTypography typography,
+    required FStyle style,
+    required bool touch,
+  }) {
+    final constraints = BoxConstraints(minHeight: touch ? 62 : 54);
+    final root = FHeaderStyle(
+      systemOverlayStyle: colors.systemOverlayStyle,
+      titleTextStyle: typography.display.xl2.copyWith(color: colors.foreground, fontWeight: .w700, height: 1),
+      actionStyle: .inherit(
+        colors: colors,
+        style: style,
+        size: typography.display.xl2.fontSize ?? 30,
+        padding: const .all(7),
       ),
-      nestedStyle = FHeaderStyle(
-        systemOverlayStyle: colors.systemOverlayStyle,
-        titleTextStyle: typography.xl.copyWith(color: colors.foreground, fontWeight: .w600, height: 1),
-        actionStyle: .inherit(colors: colors, style: style, size: 25),
-        padding: style.pagePadding.copyWith(bottom: 15),
-      );
+      padding: style.pagePadding.copyWith(bottom: 10),
+      constraints: constraints,
+    );
+
+    return FHeaderStyles(
+      FVariants(
+        root,
+        variants: {
+          [.root]: root,
+          [.nested]: FHeaderStyle(
+            systemOverlayStyle: colors.systemOverlayStyle,
+            titleTextStyle: typography.display.xl.copyWith(color: colors.foreground, fontWeight: .w600, height: 1),
+            actionStyle: .inherit(
+              colors: colors,
+              style: style,
+              size: typography.display.xl.fontSize ?? 22,
+              padding: .all(touch ? 11 : 8),
+            ),
+            padding: style.pagePadding.copyWith(bottom: 10),
+            constraints: constraints,
+          ),
+        },
+      ),
+    );
+  }
+
+  /// The root header style.
+  FHeaderStyle get root => resolve({FHeaderVariant.root});
+
+  /// The nested header style.
+  FHeaderStyle get nested => resolve({FHeaderVariant.nested});
 }
 
 /// A header's style.
-class FHeaderStyle with Diagnosticable, _$FHeaderStyleFunctions {
+class const FHeaderStyle({
   /// The system overlay style.
-  @override
-  final SystemUiOverlayStyle systemOverlayStyle;
+  @override required final SystemUiOverlayStyle systemOverlayStyle,
 
-  /// The decoration.
-  @override
-  final BoxDecoration decoration;
+  /// The padding.
+  @override required final EdgeInsetsGeometry padding,
+
+  /// The title's [TextStyle].
+  @override required final TextStyle titleTextStyle,
+
+  /// The [FHeaderAction]s' style.
+  @override required final FHeaderActionStyle actionStyle,
+
+  /// The layout constraints applied to the header. Defaults to `BoxConstraints()`.
+  @override final BoxConstraints constraints = const BoxConstraints(),
+
+  /// The decoration. Defaults to `BoxDecoration()`.
+  @override final Decoration decoration = const BoxDecoration(),
 
   /// An optional background filter. This only takes effect if the [decoration] has a transparent or translucent
   /// background color.
@@ -157,33 +192,15 @@ class FHeaderStyle with Diagnosticable, _$FHeaderStyleFunctions {
   ///   inner: ColorFilter.mode(Colors.white.withValues(alpha: 0.5), BlendMode.srcOver),
   /// );
   /// ```
-  @override
-  final ImageFilter? backgroundFilter;
+  @override final ImageFilter? backgroundFilter,
 
-  /// The padding.
-  @override
-  final EdgeInsetsGeometry padding;
+  /// The spacing between [FHeaderAction]s. Defaults to 0.
+  @override final double actionSpacing = 0,
 
-  /// The spacing between [FHeaderAction]s. Defaults to 10.
+  /// Whether the actions support pressing an action and sliding to another. Defaults to true.
   @override
-  final double actionSpacing;
-
-  /// The title's [TextStyle].
-  @override
-  final TextStyle titleTextStyle;
-
-  /// The [FHeaderAction]s' style.
-  @override
-  final FHeaderActionStyle actionStyle;
-
+  final FVariants<FPlatformVariantConstraint, FPlatformVariant, bool, Delta> slidableActions = const .all(true),
+}) with Diagnosticable, _$FHeaderStyleFunctions {
   /// Creates a [FHeaderStyle].
-  const FHeaderStyle({
-    required this.systemOverlayStyle,
-    required this.titleTextStyle,
-    required this.actionStyle,
-    required this.padding,
-    this.decoration = const BoxDecoration(),
-    this.backgroundFilter,
-    this.actionSpacing = 10,
-  });
+  this;
 }

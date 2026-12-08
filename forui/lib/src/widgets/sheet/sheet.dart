@@ -1,5 +1,8 @@
+import 'dart:math';
+
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+
+import 'package:material_ui/material_ui.dart';
 
 import 'package:forui/forui.dart';
 import 'package:forui/src/widgets/sheet/gesture_detector.dart';
@@ -19,12 +22,12 @@ class Sheet extends StatefulWidget {
   final Offset? anchorPoint;
   final bool draggable;
   final bool useSafeArea;
-  final bool resizeToAvoidBottomInset;
+  final bool avoidBottomInset;
   final WidgetBuilder builder;
   final ValueChanged<Size>? onChange;
   final VoidCallback? onClosing;
 
-  const Sheet({
+  const new({
     required this.controller,
     required this.animation,
     required this.style,
@@ -34,7 +37,7 @@ class Sheet extends StatefulWidget {
     required this.anchorPoint,
     required this.draggable,
     required this.useSafeArea,
-    required this.resizeToAvoidBottomInset,
+    required this.avoidBottomInset,
     required this.builder,
     required this.onChange,
     required this.onClosing,
@@ -57,9 +60,7 @@ class Sheet extends StatefulWidget {
       ..add(DiagnosticsProperty('anchorPoint', anchorPoint))
       ..add(FlagProperty('draggable', value: draggable, ifTrue: 'draggable'))
       ..add(FlagProperty('useSafeArea', value: useSafeArea, ifTrue: 'useSafeArea'))
-      ..add(
-        FlagProperty('resizeToAvoidBottomInset', value: resizeToAvoidBottomInset, ifTrue: 'resizeToAvoidBottomInset'),
-      )
+      ..add(FlagProperty('avoidBottomInset', value: avoidBottomInset, ifTrue: 'avoidBottomInset'))
       ..add(ObjectFlagProperty.has('builder', builder))
       ..add(ObjectFlagProperty.has('onChange', onChange))
       ..add(ObjectFlagProperty.has('onClosing', onClosing));
@@ -71,6 +72,7 @@ class _SheetState extends State<Sheet> with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _animation;
   late ParametricCurve<double> _curve;
+  bool _dragging = false;
 
   @override
   void initState() {
@@ -78,12 +80,14 @@ class _SheetState extends State<Sheet> with SingleTickerProviderStateMixin {
     _controller = widget.controller ?? Sheet.createAnimationController(this, widget.style.motion);
     _animation = widget.animation ?? _controller.view;
     _curve = widget.style.motion.curve;
+    _controller.addStatusListener(_onSettle);
   }
 
   @override
   void didUpdateWidget(covariant Sheet old) {
     super.didUpdateWidget(old);
     if (widget.controller != old.controller) {
+      _controller.removeStatusListener(_onSettle);
       if (old.controller == null) {
         _controller.dispose();
       }
@@ -91,12 +95,25 @@ class _SheetState extends State<Sheet> with SingleTickerProviderStateMixin {
       _controller = widget.controller ?? Sheet.createAnimationController(this, widget.style.motion);
       _animation = widget.animation ?? _controller.view;
       _curve = widget.style.motion.curve;
+      _dragging = false;
+      _controller.addStatusListener(_onSettle);
+    }
+  }
+
+  void _onSettle(AnimationStatus status) {
+    if (_curve != Curves.linear && status == AnimationStatus.completed) {
+      _dragging = false;
+      _curve = widget.style.motion.curve;
     }
   }
 
   @override
   Widget build(BuildContext context) {
     assert(debugCheckHasMediaQuery(context));
+
+    final bottomViewInset = widget.avoidBottomInset && widget.side == .btt
+        ? MediaQuery.viewInsetsOf(context).bottom
+        : 0.0;
 
     Widget sheet = DisplayFeatureSubScreen(
       anchorPoint: widget.anchorPoint,
@@ -110,7 +127,12 @@ class _SheetState extends State<Sheet> with SingleTickerProviderStateMixin {
         heightFactor: widget.side.vertical ? 1 : null,
         widthFactor: widget.side.vertical ? null : 1,
         child: ConstrainedBox(
-          constraints: widget.constraints,
+          constraints: bottomViewInset == 0
+              ? widget.constraints
+              : widget.constraints.copyWith(
+                  minHeight: widget.constraints.minHeight + bottomViewInset,
+                  maxHeight: widget.constraints.maxHeight + bottomViewInset,
+                ),
           child: NotificationListener<DraggableScrollableNotification>(
             key: _key,
             onNotification: (notification) {
@@ -119,7 +141,7 @@ class _SheetState extends State<Sheet> with SingleTickerProviderStateMixin {
               }
               return false;
             },
-            child: widget.builder(context),
+            child: Builder(builder: widget.builder),
           ),
         ),
       ),
@@ -131,12 +153,28 @@ class _SheetState extends State<Sheet> with SingleTickerProviderStateMixin {
         // Allow the sheet to track the user's finger accurately.
         // This cannot be done inside the Sheet widget itself since doing that will interfere with the expansion and
         // collapse animations when initially entering the screen and when dismissing the sheet without dragging.
-        onStart: (_) => _curve = Curves.linear,
+        onStart: (_) {
+          _dragging = true;
+          _curve = Curves.linear;
+        },
         onUpdate: _dragUpdate,
         onEnd: _dragEnd,
         child: sheet,
       );
     }
+
+    final data = MediaQuery.of(context);
+    final bottom = max(data.viewPadding.bottom, bottomViewInset);
+    sheet = MediaQuery(
+      data: bottomViewInset == 0
+          ? data
+          : data.copyWith(
+              padding: data.padding.copyWith(bottom: bottom),
+              viewPadding: data.viewPadding.copyWith(bottom: bottom),
+              viewInsets: data.viewInsets.copyWith(bottom: 0),
+            ),
+      child: sheet,
+    );
 
     sheet = switch ((widget.side, widget.useSafeArea)) {
       (.ttb, true) => SafeArea(top: false, child: sheet),
@@ -149,27 +187,34 @@ class _SheetState extends State<Sheet> with SingleTickerProviderStateMixin {
       (.rtl, false) => MediaQuery.removePadding(context: context, removeLeft: true, child: sheet),
     };
 
+    final motion = context.accessibility.motion;
     return AnimatedBuilder(
       animation: _animation,
-      builder: (context, child) => Semantics(
-        scopesRoute: true,
-        namesRoute: true,
-        label: switch (defaultTargetPlatform) {
-          .iOS || .macOS => null,
-          _ => (FLocalizations.of(context) ?? FDefaultLocalizations()).sheetSemanticsLabel,
-        },
-        explicitChildNodes: true,
-        child: ClipRect(
-          child: ShiftedSheet(
-            side: widget.side,
-            value: _curve.transform(_animation.value),
-            bottomViewInset: widget.resizeToAvoidBottomInset ? MediaQuery.viewInsetsOf(context).bottom : 0,
-            mainAxisMaxRatio: widget.mainAxisMaxRatio,
-            onChange: widget.onChange,
-            child: child,
+      builder: (context, child) {
+        final progress = _curve.transform(_animation.value);
+
+        return Semantics(
+          scopesRoute: true,
+          namesRoute: true,
+          label: switch (defaultTargetPlatform) {
+            .iOS || .macOS => null,
+            _ => (FLocalizations.of(context) ?? FDefaultLocalizations()).sheetSemanticsLabel,
+          },
+          explicitChildNodes: true,
+          child: ClipRect(
+            child: ShiftedSheet(
+              side: widget.side,
+              // 1 is the resting position and 0 is off-screen. A drag (including a drag-to-dismiss) tracks a real
+              // translation.
+              value: !_dragging && motion != .all ? 1.0 : progress,
+              bottomViewInset: bottomViewInset,
+              mainAxisMaxRatio: widget.mainAxisMaxRatio,
+              onChange: widget.onChange,
+              child: Opacity(opacity: !_dragging && motion == .reduced ? progress : 1.0, child: child),
+            ),
           ),
-        ),
-      ),
+        );
+      },
       child: sheet,
     );
   }
@@ -241,6 +286,7 @@ class _SheetState extends State<Sheet> with SingleTickerProviderStateMixin {
 
   @override
   void dispose() {
+    _controller.removeStatusListener(_onSettle);
     if (widget.controller == null) {
       _controller.dispose();
     }
@@ -255,41 +301,41 @@ extension on GlobalKey {
 }
 
 /// A sheet's style.
-abstract class FSheetStyle {
+abstract class const FSheetStyle({
   /// The minimum velocity to initiate a fling. Defaults to 700.
   ///
   /// ## Contract
   /// Throws an [AssertionError] if the value is not positive.
-  final double flingVelocity;
+  final double flingVelocity = 700,
 
   /// The threshold for determining whether the sheet is closing. Defaults to 0.5.
   ///
   /// ## Contract
   /// Throws an [AssertionError] if the value is not in the range `[0, 1]`.
-  final double closeProgressThreshold;
-
+  final double closeProgressThreshold = 0.5,
+}) {
   /// Creates a [FSheetStyle].
-  const FSheetStyle({this.flingVelocity = 700, this.closeProgressThreshold = 0.5});
+  this;
 
   /// The motion-related properties for a sheet.
   FSheetMotion get motion;
 }
 
 /// The motion-related properties for a sheet.
-abstract class FSheetMotion {
+///
+/// When [FAccessibility.motion] is:
+/// * [FAccessibilityMotion.reduced], only fade transitions are applied.
+/// * [FAccessibilityMotion.disabled], no motion is applied.
+abstract class const FSheetMotion({
   /// The duration of the sheet's expansion animation. Defaults to 200ms.
-  final Duration expandDuration;
+  final Duration expandDuration = const Duration(milliseconds: 200),
 
   /// The duration of the sheet's collapsing animation. Defaults to 200ms.
-  final Duration collapseDuration;
+  final Duration collapseDuration = const Duration(milliseconds: 200),
 
   /// The curve of the sheet's expansion and collapse. Defaults to [Curves.easeOutCubic].
-  final Curve curve;
-
+  final Curve curve = Curves.easeOutCubic,
+}) {
   /// Creates a [FSheetMotion].
-  const FSheetMotion({
-    this.expandDuration = const Duration(milliseconds: 200),
-    this.collapseDuration = const Duration(milliseconds: 200),
-    this.curve = Curves.easeOutCubic,
-  });
+  this;
 }

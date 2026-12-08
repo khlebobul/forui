@@ -26,11 +26,12 @@ TextEditingValue _last(TextEditingValue value, int _, int last, int end, int sep
 class DateInputController extends InputController {
   @override
   final DateSelector selector;
-  final FCalendarController<DateTime?> controller;
+  final FDateSelectionController<DateTime?> controller;
   final DateFormat _format;
+  late final String _canonicalSpace;
 
-  factory DateInputController(
-    FCalendarController<DateTime?> controller,
+  factory(
+    FDateSelectionController<DateTime?> controller,
     FLocalizations localizations,
     FTextFieldStyle style,
     int initialYear,
@@ -40,12 +41,14 @@ class DateInputController extends InputController {
         .replaceAll(RegExp('M{1,2}'), 'MM')
         .replaceAll('y', 'YYYY')
         .replaceAll("'", '');
-    final text = controller.value == null ? placeholder : localizations.shortDate(controller.value!);
+    final text = controller.value == null
+        ? placeholder
+        : DateFormat.yMd(localizations.localeName).format(controller.value!);
     return .test(controller, localizations, style, placeholder, initialYear, TextEditingValue(text: text));
   }
 
   @visibleForTesting
-  DateInputController.test(
+  new test(
     this.controller,
     FLocalizations localizations,
     FTextFieldStyle style,
@@ -56,6 +59,15 @@ class DateInputController extends InputController {
       _format = .yMd(localizations.localeName),
       super(value, style, DateParser(localizations.localeName, initialYear), placeholder) {
     controller.addListener(updateFromCalendar);
+    _canonicalSpace = _format.canonicalSpace;
+  }
+
+  @override
+  set value(TextEditingValue newValue) {
+    if (_canonicalSpace != ' ' && newValue.text.contains(' ')) {
+      newValue = newValue.copyWith(text: newValue.text.replaceAll(' ', _canonicalSpace));
+    }
+    super.value = newValue;
   }
 
   @override
@@ -121,7 +133,7 @@ class DateInputController extends InputController {
         TextEditingValue(
           text: switch (controller.value) {
             null => placeholder,
-            final value => selector.localizations.shortDate(value),
+            final value => _format.format(value),
           },
         ),
       );
@@ -137,8 +149,7 @@ class DateInputController extends InputController {
 
 @internal
 class DateSelector extends Selector {
-  DateSelector(FLocalizations localizations)
-    : super(localizations, RegExp(RegExp.escape(localizations.shortDateSuffix) + r'$'));
+  new(FLocalizations localizations) : super(localizations, RegExp(RegExp.escape(localizations.shortDateSuffix) + r'$'));
 
   @override
   TextEditingValue? navigate(

@@ -5,7 +5,7 @@ import 'package:flutter/widgets.dart';
 
 /// A function type that provides text styles for the typeahead controller.
 typedef FTypeaheadControllerTextStyles =
-    (TextStyle textStyle, TextStyle composingStyle, TextStyle completionStyle) Function(BuildContext context);
+    (TextStyle textStyle, TextStyle composingStyle, TextStyle? completionStyle) Function(BuildContext context);
 
 /// A [TextEditingController] with typeahead support.
 ///
@@ -22,23 +22,12 @@ class FTypeaheadController extends TextEditingController {
   bool _disposed = false;
 
   /// Creates a [FTypeaheadController] with an optional initial text and completion.
-  FTypeaheadController({
-    required FTypeaheadControllerTextStyles textStyles,
-    List<String> suggestions = const [],
-    super.text,
-  }) : _textStyles = textStyles,
-       _suggestions = suggestions {
+  new({required this._textStyles, this._suggestions = const [], super.text}) {
     findCompletion();
   }
 
   /// Creates a [FTypeaheadController] from a [TextEditingValue].
-  FTypeaheadController.fromValue(
-    super.value, {
-    required FTypeaheadControllerTextStyles textStyles,
-    List<String> suggestions = const [],
-  }) : _textStyles = textStyles,
-       _suggestions = suggestions,
-       super.fromValue() {
+  new fromValue(super.value, {required this._textStyles, this._suggestions = const []}) : super.fromValue() {
     findCompletion();
   }
 
@@ -59,7 +48,8 @@ class FTypeaheadController extends TextEditingController {
           TextSpan(text: value.composing.textInside(value.text), style: composingStyle),
           TextSpan(text: value.composing.textAfter(value.text), style: style),
         ],
-        if (current case (:final completion, replacement: final _)) TextSpan(text: completion, style: completionStyle),
+        if (current case (:final completion, replacement: final _) when completionStyle != null)
+          TextSpan(text: completion, style: completionStyle),
       ],
     );
   }

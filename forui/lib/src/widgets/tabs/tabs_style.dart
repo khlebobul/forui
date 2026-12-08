@@ -1,7 +1,7 @@
 part of 'tabs.dart';
 
 /// Defines how the bounds of the selected tab indicator are computed.
-enum FTabBarIndicatorSize {
+enum FTabBarIndicatorSize(final TabBarIndicatorSize _value) {
   /// The tab indicator's bounds are as wide as the space occupied by the tab
   /// in the tab bar: from the right edge of the previous tab to the left edge
   /// of the next tab.
@@ -11,83 +11,60 @@ enum FTabBarIndicatorSize {
   ///
   /// This value is used to align the tab's label, typically a [Tab]
   /// widget's text or icon, with the selected tab indicator.
-  label(.label);
-
-  final TabBarIndicatorSize _value;
-
-  const FTabBarIndicatorSize(this._value);
+  label(.label),
 }
 
 /// [FTabs]'s style.
-class FTabsStyle with Diagnosticable, _$FTabsStyleFunctions {
+class FTabsStyle({
   /// The decoration.
-  @override
-  final BoxDecoration decoration;
+  @override required final Decoration decoration,
 
-  /// The padding.
-  @override
-  final EdgeInsetsGeometry padding;
-
-  /// The [TextStyle] of the label.
-  @override
-  final TextStyle selectedLabelTextStyle;
-
-  /// The [TextStyle] of the label.
-  @override
-  final TextStyle unselectedLabelTextStyle;
+  /// The label's [TextStyle].
+  @override required final FVariants<FTabVariantConstraint, FTabVariant, TextStyle, TextStyleDelta> labelTextStyle,
 
   /// The indicator.
-  @override
-  final BoxDecoration indicatorDecoration;
-
-  /// The indicator size.
-  @override
-  final FTabBarIndicatorSize indicatorSize;
-
-  /// The height.
-  @override
-  final double height;
-
-  /// The spacing between the tab bar and the views.
-  @override
-  final double spacing;
+  @override required final Decoration indicatorDecoration,
 
   /// The focused outline style.
-  @override
-  final FFocusedOutlineStyle focusedOutlineStyle;
+  @override required final FFocusedOutlineStyle focusedOutlineStyle,
 
+  /// The padding. Defaults to `EdgeInsets.all(4)`.
+  @override final EdgeInsetsGeometry padding = const .all(4),
+
+  /// The indicator size. Defaults to [FTabBarIndicatorSize.tab].
+  @override final FTabBarIndicatorSize indicatorSize = .tab,
+
+  /// The minimum height of each tab. Tabs grow to fit taller labels.
+  ///
+  /// Defaults to 36.
+  @override final double minHeight = 36,
+
+  /// The spacing between the tab bar and the views. Defaults to 10.
+  @override final double spacing = 10,
+}) with Diagnosticable, _$FTabsStyleFunctions {
   /// Creates a [FTabsStyle].
-  FTabsStyle({
-    required this.decoration,
-    required this.selectedLabelTextStyle,
-    required this.unselectedLabelTextStyle,
-    required this.indicatorDecoration,
-    required this.focusedOutlineStyle,
-    this.padding = const .all(4),
-    this.indicatorSize = .tab,
-    this.height = 35,
-    this.spacing = 10,
-  });
+  this;
 
   /// Creates a [FTabsStyle] that inherits its properties.
-  FTabsStyle.inherit({required FColors colors, required FTypography typography, required FStyle style})
+  new inherit({required FColors colors, required FTypography typography, required FStyle style})
     : this(
-        decoration: BoxDecoration(
-          border: .all(color: colors.muted),
-          borderRadius: style.borderRadius,
+        decoration: ShapeDecoration(
+          shape: RoundedSuperellipseBorder(
+            side: BorderSide(color: colors.muted, width: style.borderWidth),
+            borderRadius: style.borderRadius.md,
+          ),
           color: colors.muted,
         ),
-        selectedLabelTextStyle: typography.sm.copyWith(
-          fontWeight: .w500,
-          fontFamily: typography.defaultFontFamily,
-          color: colors.foreground,
+        labelTextStyle: FVariants.from(
+          typography.body.sm.copyWith(fontWeight: .w500, color: colors.mutedForeground),
+          variants: {
+            [.selected]: .delta(color: colors.foreground),
+          },
         ),
-        unselectedLabelTextStyle: typography.sm.copyWith(
-          fontWeight: .w500,
-          fontFamily: typography.defaultFontFamily,
-          color: colors.mutedForeground,
+        indicatorDecoration: ShapeDecoration(
+          shape: RoundedSuperellipseBorder(borderRadius: style.borderRadius.md),
+          color: colors.background,
         ),
-        indicatorDecoration: BoxDecoration(color: colors.background, borderRadius: style.borderRadius),
         focusedOutlineStyle: style.focusedOutlineStyle,
       );
 }

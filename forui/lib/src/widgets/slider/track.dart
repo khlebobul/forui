@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'dart:math';
 
+import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 
 import 'package:meta/meta.dart';
@@ -7,30 +9,89 @@ import 'package:meta/meta.dart';
 import 'package:forui/forui.dart';
 import 'package:forui/src/widgets/slider/inherited_controller.dart';
 import 'package:forui/src/widgets/slider/inherited_data.dart';
-import 'package:forui/src/widgets/slider/inherited_state.dart';
+import 'package:forui/src/widgets/slider/inherited_variants.dart';
 import 'package:forui/src/widgets/slider/thumb.dart';
 
 @internal
-class Track extends StatelessWidget {
-  const Track({super.key});
+class const Track({super.key}) extends StatefulWidget {
+  @override
+  State<Track> createState() => _TrackState();
+}
+
+class _TrackState extends State<Track> {
+  FSliderController? _controller;
+  late bool _max;
+  late String Function(FSliderValue) _semanticFormatterCallback;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _semanticFormatterCallback = InheritedData.of(context).semanticFormatterCallback;
+    final controller = InheritedController.of(context).controller;
+    if (_controller != controller) {
+      _controller = controller;
+      _max = controller.active.max && !controller.active.min;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    final InheritedData(:style, :layout, :semanticFormatterCallback) = .of(context);
-    final controller = InheritedController.of(context).controller;
+    final InheritedData(:style, :enabled, :layout, :semanticValueFormatterCallback, :onEnd) = .of(context);
     final position = layout.position;
-
+    final controller = _controller!;
     final crossAxisExtent = max(style.thumbSize, style.crossAxisExtent);
     final (height, width) = layout.vertical ? (null, crossAxisExtent) : (crossAxisExtent, null);
 
+    String? increasedValue;
+    VoidCallback? increase;
+    if (controller.value.step(min: !_max, expand: _max) case final value when controller.value != value) {
+      increasedValue = semanticValueFormatterCallback(_max ? value.max : value.min);
+      increase = () {
+        if (controller.step(min: !_max, expand: _max)) {
+          unawaited(style.tickHapticFeedback());
+        }
+        onEnd?.call(controller.value);
+      };
+    }
+
+    String? decreasedValue;
+    VoidCallback? decrease;
+    if (controller.value.step(min: !_max, expand: !_max) case final value when controller.value != value) {
+      decreasedValue = semanticValueFormatterCallback(_max ? value.max : value.min);
+      decrease = () {
+        if (controller.step(min: !_max, expand: !_max)) {
+          unawaited(style.tickHapticFeedback());
+        }
+        onEnd?.call(controller.value);
+      };
+    }
+
+    final range = controller.active.min && controller.active.max;
+    final localizations = FLocalizations.of(context) ?? FDefaultLocalizations();
     return SizedBox(
       height: height,
       width: width,
       child: Semantics(
-        container: true,
         slider: true,
-        enabled: true,
-        value: semanticFormatterCallback(controller.value),
+        enabled: enabled,
+        value: range ? _describe() : _semanticFormatterCallback(controller.value),
+        increasedValue: increasedValue,
+        decreasedValue: decreasedValue,
+        onIncrease: enabled ? increase : null,
+        onDecrease: enabled ? decrease : null,
+        // onTap + customSemanticsAction is a workaround Flutter engine's focused outlines "lagging" behind a moving
+        // focusable semantics node & causing focus to switch from a focused thumb to a background track.
+        hint: range && enabled ? localizations.sliderSwitchThumbsSemanticsHint : null,
+        onTap: range && enabled ? _toggle : null,
+        customSemanticsActions: range && enabled
+            ? {
+                CustomSemanticsAction(
+                  label: _max
+                      ? localizations.sliderSelectMinThumbSemanticsLabel
+                      : localizations.sliderSelectMaxThumbSemanticsLabel,
+                ): _toggle,
+              }
+            : null,
         child: Stack(
           alignment: .center,
           children: [
@@ -50,11 +111,20 @@ class Track extends StatelessWidget {
       ),
     );
   }
+
+  void _toggle() {
+    setState(() => _max = !_max);
+    SemanticsService.sendAnnouncement(View.of(context), _describe(), Directionality.of(context));
+  }
+
+  String _describe() {
+    final localizations = FLocalizations.of(context) ?? FDefaultLocalizations();
+    final value = _semanticFormatterCallback(_controller!.value);
+    return _max ? localizations.sliderMaxSemanticsValue(value) : localizations.sliderMinSemanticsValue(value);
+  }
 }
 
-class _GestureDetector extends StatefulWidget {
-  const _GestureDetector();
-
+class const _GestureDetector() extends StatefulWidget {
   @override
   State<_GestureDetector> createState() => _GestureDetectorState();
 }
@@ -76,7 +146,7 @@ class _GestureDetectorState extends State<_GestureDetector> {
       return track;
     }
 
-    if (FTouch.primary || trackHitRegionCrossExtent != null) {
+    if (context.platformVariant.touch || trackHitRegionCrossExtent != null) {
       final crossAxisExtent = trackHitRegionCrossExtent ?? max(style.thumbSize, style.crossAxisExtent);
       final (height, width) = layout.vertical ? (null, crossAxisExtent) : (crossAxisExtent, null);
 
@@ -100,27 +170,29 @@ class _GestureDetectorState extends State<_GestureDetector> {
 
     if (layout.vertical) {
       return GestureDetector(
-        onTapDown: _tap(controller, minTooltipController, maxTooltipController, style.thumbSize, layout),
+        excludeFromSemantics: true,
+        onTapDown: _tap(controller, style, minTooltipController, maxTooltipController, style.thumbSize, layout),
         onTapUp: (_) {
           minTooltipController?.hide();
           maxTooltipController?.hide();
           onEnd?.call(controller.value);
         },
         onVerticalDragStart: start,
-        onVerticalDragUpdate: _drag(controller, layout),
+        onVerticalDragUpdate: _drag(controller, style, layout),
         onVerticalDragEnd: end,
         child: track,
       );
     } else {
       return GestureDetector(
-        onTapDown: _tap(controller, minTooltipController, maxTooltipController, style.thumbSize, layout),
+        excludeFromSemantics: true,
+        onTapDown: _tap(controller, style, minTooltipController, maxTooltipController, style.thumbSize, layout),
         onTapUp: (_) {
           minTooltipController?.hide();
           maxTooltipController?.hide();
           onEnd?.call(controller.value);
         },
         onHorizontalDragStart: start,
-        onHorizontalDragUpdate: _drag(controller, layout),
+        onHorizontalDragUpdate: _drag(controller, style, layout),
         onHorizontalDragEnd: end,
         child: track,
       );
@@ -129,6 +201,7 @@ class _GestureDetectorState extends State<_GestureDetector> {
 
   GestureTapDownCallback? _tap(
     FSliderController controller,
+    FSliderStyle style,
     FTooltipController? min,
     FTooltipController? max,
     double thumbSize,
@@ -144,19 +217,24 @@ class _GestureDetectorState extends State<_GestureDetector> {
         final translated => translated,
       };
 
-      switch (controller.tap(offset)) {
-        case true:
+      final (:thumb, :haptic) = controller.tap(offset);
+      switch (thumb) {
+        case .min:
           min?.show();
-        case false:
+        case .max:
           max?.show();
-        default:
+        case null:
+      }
+
+      if (haptic) {
+        unawaited(style.tickHapticFeedback());
       }
     }
 
     return tappable.contains(controller.interaction) ? down : null;
   }
 
-  GestureDragUpdateCallback? _drag(FSliderController controller, FLayout layout) {
+  GestureDragUpdateCallback? _drag(FSliderController controller, FSliderStyle style, FLayout layout) {
     if (controller.interaction != FSliderInteraction.slide) {
       return null;
     }
@@ -170,18 +248,27 @@ class _GestureDetectorState extends State<_GestureDetector> {
 
     return (details) {
       final origin = controller.active.min ? _origin!.min : _origin!.max;
-      controller.slide(origin + translate(details.localPosition - _pointerOrigin!), min: controller.active.min);
+      switch (controller.slide(
+        origin + translate(details.localPosition - _pointerOrigin!),
+        min: controller.active.min,
+        velocity: (layout.vertical ? details.delta.dy : details.delta.dx).abs(),
+      )) {
+        case .tick:
+          unawaited(style.tickHapticFeedback());
+        case .collision:
+          unawaited(style.collisionHapticFeedback());
+        case null:
+          break;
+      }
     };
   }
 }
 
-class _Track extends StatelessWidget {
-  const _Track();
-
+class const _Track() extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final InheritedData(:style, :layout, :marks, :enabled) = InheritedData.of(context);
-    final states = InheritedStates.of(context).states;
+    final variants = InheritedVariants.of(context).variants;
     final crossAxisExtent = style.crossAxisExtent;
 
     final extent = InheritedController.of(
@@ -194,7 +281,10 @@ class _Track extends StatelessWidget {
     final (height, width) = layout.vertical ? (null, crossAxisExtent) : (crossAxisExtent, null);
 
     return DecoratedBox(
-      decoration: BoxDecoration(borderRadius: style.borderRadius, color: style.inactiveColor.resolve(states)),
+      decoration: ShapeDecoration(
+        shape: RoundedSuperellipseBorder(borderRadius: style.borderRadius),
+        color: style.inactiveColor.resolve(variants),
+      ),
       child: SizedBox(
         height: height,
         width: width,
@@ -206,7 +296,7 @@ class _Track extends StatelessWidget {
                 position(
                   offset: value * extent + half - ((markStyle ??= style.markStyle).tickSize / 2),
                   child: DecoratedBox(
-                    decoration: BoxDecoration(shape: BoxShape.circle, color: markStyle.tickColor.resolve(states)),
+                    decoration: BoxDecoration(shape: .circle, color: markStyle.tickColor.resolve(variants)),
                     child: SizedBox.square(dimension: markStyle.tickSize),
                   ),
                 ),
@@ -219,13 +309,11 @@ class _Track extends StatelessWidget {
 }
 
 @internal
-class ActiveTrack extends StatelessWidget {
-  const ActiveTrack({super.key});
-
+class const ActiveTrack({super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final InheritedData(:style, :layout) = .of(context);
-    final states = InheritedStates.of(context).states;
+    final variants = InheritedVariants.of(context).variants;
     final crossAxisExtent = style.crossAxisExtent;
     final pixels = InheritedController.of(context, InheritedController.pixels).controller.value.pixels;
 
@@ -235,7 +323,10 @@ class ActiveTrack extends StatelessWidget {
     return layout.position(
       offset: pixels.min,
       child: DecoratedBox(
-        decoration: BoxDecoration(borderRadius: style.borderRadius, color: style.activeColor.resolve(states)),
+        decoration: ShapeDecoration(
+          shape: RoundedSuperellipseBorder(borderRadius: style.borderRadius),
+          color: style.activeColor.resolve(variants),
+        ),
         child: SizedBox(height: height, width: width),
       ),
     );

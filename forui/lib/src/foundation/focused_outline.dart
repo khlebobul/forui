@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
@@ -12,33 +13,45 @@ part 'focused_outline.design.dart';
 
 /// An outline around a focused widget that does not affect its layout.
 ///
+/// The outline is only painted when [FAccessibility.focusHighlight] is also true.
+///
 /// See:
-/// * https://forui.dev/docs/foundation/focused-outline for working examples.
+/// * https://forui.dev/docs/widgets/foundation/focused-outline for working examples.
 /// * [FFocusedOutlineStyle] for customizing an outline.
 class FFocusedOutline extends SingleChildRenderObjectWidget {
   /// The style.
-  final FFocusedOutlineStyle Function(FFocusedOutlineStyle style)? style;
+  ///
+  /// To modify the current style:
+  /// ```dart
+  /// style: .delta(...)
+  /// ```
+  ///
+  /// To replace the style:
+  /// ```dart
+  /// style: FFocusedOutlineStyle(...)
+  /// ```
+  final FFocusedOutlineStyleDelta style;
 
-  /// True if the [child] should be outlined.
+  /// True if the [child] is focused.
   final bool focused;
 
   /// Creates a [FFocusedOutline].
-  const FFocusedOutline({required this.focused, required super.child, this.style, super.key});
+  const new({required this.focused, required super.child, this.style = const .context(), super.key});
 
   @override
   RenderObject createRenderObject(BuildContext context) => _Outline(
-    style?.call(context.theme.style.focusedOutlineStyle) ?? context.theme.style.focusedOutlineStyle,
+    style(context.theme.style.focusedOutlineStyle),
     Directionality.maybeOf(context) ?? .ltr,
-    focused: focused,
+    focused: context.accessibility.focusHighlight && focused,
   );
 
   @override
   // ignore: library_private_types_in_public_api
   void updateRenderObject(BuildContext context, _Outline outline) {
     outline
-      ..style = style?.call(context.theme.style.focusedOutlineStyle) ?? context.theme.style.focusedOutlineStyle
+      ..style = style(context.theme.style.focusedOutlineStyle)
       ..textDirection = Directionality.maybeOf(context) ?? .ltr
-      ..focused = focused;
+      ..focused = context.accessibility.focusHighlight && focused;
   }
 
   @override
@@ -55,23 +68,17 @@ class _Outline extends RenderProxyBox {
   TextDirection _textDirection;
   bool _focused;
 
-  _Outline(this._style, this._textDirection, {required bool focused}) : _focused = focused;
+  new(this._style, this._textDirection, {required this._focused});
 
   @override
   void paint(PaintingContext context, Offset offset) {
     context.paintChild(child!, offset);
     if (focused) {
-      final radius = _style.borderRadius.resolve(_textDirection);
+      final size = child!.size;
+      final spacing = math.max(_style.spacing, -math.min(size.width, size.height) / 2);
       context.canvas.drawPath(
-        Path()..addRRect(
-          .fromRectAndCorners(
-            (offset & child!.size).inflate(_style.spacing),
-            topLeft: radius.topLeft,
-            topRight: radius.topRight,
-            bottomLeft: radius.bottomLeft,
-            bottomRight: radius.bottomRight,
-          ),
-        ),
+        RoundedSuperellipseBorder(borderRadius: _style.borderRadius.resolve(_textDirection))
+            .getOuterPath((offset & size).inflate(spacing), textDirection: _textDirection),
         Paint()
           ..style = .stroke
           ..color = _style.color
@@ -121,27 +128,22 @@ class _Outline extends RenderProxyBox {
 }
 
 /// The [FFocusedOutline]'s style.
-class FFocusedOutlineStyle with Diagnosticable, _$FFocusedOutlineStyleFunctions {
+class const FFocusedOutlineStyle({
   /// The outline's color.
-  @override
-  final Color color;
+  @override required final Color color,
 
   /// The border radius.
-  @override
-  final BorderRadiusGeometry borderRadius;
+  @override required final BorderRadiusGeometry borderRadius,
 
   /// The outline's width. Defaults to 1.
   ///
   /// ## Contract
   /// Must be > 0.
-  @override
-  final double width;
+  @override final double width = 1,
 
-  /// The spacing between the outline and the outlined widget. Defaults to 3.
-  @override
-  final double spacing;
-
+  /// The spacing between the outline and the outlined widget. Can be negative. Defaults to 3.
+  @override final double spacing = 3,
+}) with Diagnosticable, _$FFocusedOutlineStyleFunctions {
   /// Creates a [FFocusedOutlineStyle].
-  const FFocusedOutlineStyle({required this.color, required this.borderRadius, this.width = 1, this.spacing = 3})
-    : assert(0 < width, 'width ($width) must be > 0.');
+  this : assert(0 < width, 'width ($width) must be > 0.');
 }

@@ -13,54 +13,6 @@ class FLocalizationsLt extends FLocalizations {
   FLocalizationsLt([String locale = 'lt']) : super(locale);
 
   @override
-  String fullDate(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMMd(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String year(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.y(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String yearMonth(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMM(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String abbreviatedMonth(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.MMM(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String day(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.d(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String shortDate(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.yMd(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
   String get barrierLabel => 'Užsklanda';
 
   @override
@@ -70,6 +22,60 @@ class FLocalizationsLt extends FLocalizations {
 
   @override
   String get autocompleteNoResults => 'Nerasta atitikmenų.';
+
+  @override
+  String autocompleteResults(int count) {
+    return 'Yra $count rezultatų';
+  }
+
+  @override
+  String autocompleteSuggestion(String suggestion) {
+    return 'Pasiūlymas: $suggestion';
+  }
+
+  @override
+  String bottomNavigationBarTabSemanticsLabel(int tabIndex, int tabCount) {
+    return '$tabIndex skirtukas iš $tabCount';
+  }
+
+  @override
+  String get breadcrumbCollapsedSemanticsLabel => 'Daugiau';
+
+  @override
+  String get calendarNextMonthSemanticsLabel => 'Kitas mėnuo';
+
+  @override
+  String get calendarNextYearSemanticsLabel => 'Kiti metai';
+
+  @override
+  String get calendarNextYearsSemanticsLabel => 'Kiti metai';
+
+  @override
+  String get calendarPreviousMonthSemanticsLabel => 'Ankstesnis mėnuo';
+
+  @override
+  String get calendarPreviousYearSemanticsLabel => 'Ankstesni metai';
+
+  @override
+  String get calendarPreviousYearsSemanticsLabel => 'Ankstesni metai';
+
+  @override
+  String get calendarShowDaysSemanticsHint => 'Rodyti dienas';
+
+  @override
+  String get calendarShowMonthPickerSemanticsHint => 'Rodyti mėnesio parinkiklį';
+
+  @override
+  String get calendarShowMonthYearPickerSemanticsHint => 'Rodyti mėnesio ir metų parinkiklį';
+
+  @override
+  String get calendarShowYearPickerSemanticsHint => 'Rodyti metų parinkiklį';
+
+  @override
+  String get calendarTodaySemanticsLabel => 'Šiandien';
+
+  @override
+  String get contextMenuSemanticsLabel => 'Kontekstinis meniu';
 
   @override
   String get dateFieldHint => 'Pasirinkti datą';
@@ -84,7 +90,21 @@ class FLocalizationsLt extends FLocalizations {
   String get shortDateSuffix => '';
 
   @override
+  String get dateTimePickerToday => 'Šiandien';
+
+  @override
   String get dialogSemanticsLabel => 'Dialogo langas';
+
+  @override
+  String get headerBackSemanticsLabel => 'Atgal';
+
+  @override
+  String get headerCloseSemanticsLabel => 'Uždaryti';
+
+  @override
+  String paginationPageSemanticsLabel(int page) {
+    return '$page puslapis';
+  }
 
   @override
   String get paginationPreviousSemanticsLabel => 'Ankstesnis';
@@ -102,6 +122,9 @@ class FLocalizationsLt extends FLocalizations {
   String get multiSelectHint => 'Pasirinkite elementus';
 
   @override
+  String get multiSelectTagSemanticsLabel => 'Pašalinti';
+
+  @override
   String get selectHint => 'Pasirinkite elementą';
 
   @override
@@ -111,6 +134,11 @@ class FLocalizationsLt extends FLocalizations {
   String get selectNoResults => 'Jokių atitinkančių rezultatų.';
 
   @override
+  String selectResults(int count) {
+    return 'Yra $count rezultatų';
+  }
+
+  @override
   String get selectScrollUpSemanticsLabel => 'Slinkti aukštyn';
 
   @override
@@ -118,6 +146,25 @@ class FLocalizationsLt extends FLocalizations {
 
   @override
   String get sheetSemanticsLabel => 'lapas';
+
+  @override
+  String get sliderSwitchThumbsSemanticsHint => 'Dukart palieskite, kad perjungtumėte šliaužiklius';
+
+  @override
+  String get sliderSelectMinThumbSemanticsLabel => 'Pasirinkti minimumo šliaužiklį';
+
+  @override
+  String get sliderSelectMaxThumbSemanticsLabel => 'Pasirinkti maksimumo šliaužiklį';
+
+  @override
+  String sliderMinSemanticsValue(String value) {
+    return 'Minimumas, $value';
+  }
+
+  @override
+  String sliderMaxSemanticsValue(String value) {
+    return 'Maksimumas, $value';
+  }
 
   @override
   String get textFieldEmailLabel => 'El. paštas';
@@ -148,4 +195,10 @@ class FLocalizationsLt extends FLocalizations {
 
   @override
   String get timeFieldInvalidDateError => 'Neteisingas laikas.';
+
+  @override
+  String get timePickerHourSemanticsLabel => 'Valandos';
+
+  @override
+  String get timePickerMinuteSemanticsLabel => 'Minutės';
 }

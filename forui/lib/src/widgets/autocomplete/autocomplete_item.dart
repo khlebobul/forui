@@ -6,22 +6,27 @@ import 'package:flutter/widgets.dart';
 import 'package:meta/meta.dart';
 
 import 'package:forui/forui.dart';
+import 'package:forui/src/foundation/annotations.dart';
+import 'package:forui/src/theme/variant.dart';
 import 'package:forui/src/widgets/autocomplete/autocomplete_content.dart';
 import 'package:forui/src/widgets/autocomplete/autocomplete_controller.dart';
 
+@Variants('FAutocompleteSection', {
+  'disabled': (2, 'The semantic variant when this widget is disabled and cannot be interacted with.'),
+})
 part 'autocomplete_item.design.dart';
 
 /// A marker interface which denotes that mixed-in widgets can be used in a [FAutocomplete].
-mixin FAutocompleteItemMixin on Widget {
+mixin FAutocompleteItemMixin<T> on Widget {
   /// {@macro forui.widgets.FAutocompleteSection.new}
   ///
   /// For more control over the appearance of individual items, use [richSection].
   ///
   /// This function is a shorthand for [FAutocompleteSection.new].
-  static FAutocompleteSection section({
+  static FAutocompleteSection<T> section<T>({
     required Widget label,
-    required List<String> items,
-    FAutocompleteSectionStyle Function(FAutocompleteSectionStyle style)? style,
+    required List<T> items,
+    FAutocompleteSectionStyleDelta style = const .context(),
     bool? enabled,
     FItemDivider divider = .none,
     Key? key,
@@ -30,10 +35,10 @@ mixin FAutocompleteItemMixin on Widget {
   /// {@macro forui.widgets.FAutocompleteSection.rich}
   ///
   /// This function is a shorthand for [FAutocompleteSection.rich].
-  static FAutocompleteSection richSection({
+  static FAutocompleteSection<T> richSection<T>({
     required Widget label,
-    required List<FAutocompleteItem> children,
-    FAutocompleteSectionStyle Function(FAutocompleteSectionStyle style)? style,
+    required List<FAutocompleteItem<T>> children,
+    FAutocompleteSectionStyleDelta style = const .context(),
     bool? enabled,
     FItemDivider divider = .none,
     Key? key,
@@ -44,9 +49,9 @@ mixin FAutocompleteItemMixin on Widget {
   /// For even more control over the item's appearance, use [rawItem].
   ///
   /// This function is a shorthand for [FAutocompleteItem.new].
-  static FAutocompleteItem item({
-    required String value,
-    FItemStyle Function(FItemStyle style)? style,
+  static FAutocompleteItem<T> item<T>({
+    required T value,
+    FItemStyleDelta style = const .context(),
     bool? enabled,
     Widget? prefix,
     Widget? title,
@@ -67,10 +72,10 @@ mixin FAutocompleteItemMixin on Widget {
   /// {@macro forui.widgets.FAutocompleteItem.raw}
   ///
   /// This function is a shorthand for [FAutocompleteItem.raw].
-  static FAutocompleteItem rawItem({
+  static FAutocompleteItem<T> rawItem<T>({
     required Widget child,
-    required String value,
-    FItemStyle Function(FItemStyle style)? style,
+    required T value,
+    FItemStyleDelta style = const .context(),
     bool? enabled,
     Widget? prefix,
     Key? key,
@@ -78,8 +83,18 @@ mixin FAutocompleteItemMixin on Widget {
 }
 
 /// A section in a [FAutocomplete] that can contain multiple [FAutocompleteItem]s.
-class FAutocompleteSection extends StatelessWidget with FAutocompleteItemMixin {
+class FAutocompleteSection<T> extends StatelessWidget with FAutocompleteItemMixin<T> {
   /// The style. Defaults to the [FAutocompleteSectionStyle] inherited from the parent [FAutocomplete].
+  ///
+  /// To modify the current style:
+  /// ```dart
+  /// style: .delta(...)
+  /// ```
+  ///
+  /// To replace the style:
+  /// ```dart
+  /// style: FAutocompleteSectionStyle(...)
+  /// ```
   ///
   /// ## CLI
   /// To generate and customize this style:
@@ -87,7 +102,7 @@ class FAutocompleteSection extends StatelessWidget with FAutocompleteItemMixin {
   /// ```shell
   /// dart run forui style create autocomplete-section
   /// ```
-  final FAutocompleteSectionStyle Function(FAutocompleteSectionStyle style)? style;
+  final FAutocompleteSectionStyleDelta style;
 
   /// True if the section is enabled. Disabled sections cannot be selected, and is skipped during traversal.
   ///
@@ -102,23 +117,23 @@ class FAutocompleteSection extends StatelessWidget with FAutocompleteItemMixin {
   final Widget label;
 
   /// The nested [FAutocompleteItem]s.
-  final List<FAutocompleteItem> children;
+  final List<FAutocompleteItem<T>> children;
 
   /// {@template forui.widgets.FAutocompleteSection.new}
   /// Creates a [FAutocompleteSection] from the given items.
   /// {@endtemplate}
   ///
   /// For more control over the appearance of individual items, use [FAutocompleteSection.rich].
-  FAutocompleteSection({
+  new({
     required Widget label,
-    required List<String> items,
-    FAutocompleteSectionStyle Function(FAutocompleteSectionStyle style)? style,
+    required List<T> items,
+    FAutocompleteSectionStyleDelta style = const .context(),
     bool? enabled,
     FItemDivider divider = .none,
     Key? key,
   }) : this.rich(
          label: label,
-         children: [for (final item in items) FAutocompleteItem.item(value: item)],
+         children: [for (final item in items) FAutocompleteItem<T>.item(value: item)],
          style: style,
          enabled: enabled,
          divider: divider,
@@ -128,10 +143,10 @@ class FAutocompleteSection extends StatelessWidget with FAutocompleteItemMixin {
   /// {@template forui.widgets.FAutocompleteSection.rich}
   /// Creates a [FAutocompleteSection] with the given [children].
   /// {@endtemplate}
-  const FAutocompleteSection.rich({
+  const new rich({
     required this.label,
     required this.children,
-    this.style,
+    this.style = const .context(),
     this.enabled,
     this.divider = .none,
     super.key,
@@ -141,8 +156,7 @@ class FAutocompleteSection extends StatelessWidget with FAutocompleteItemMixin {
   Widget build(BuildContext context) {
     final content = ContentData.of(context);
     final enabled = this.enabled ?? content.enabled;
-    final style = this.style?.call(content.style) ?? content.style;
-    final itemStyle = style.itemStyle;
+    final style = this.style(content.style);
 
     return ContentData(
       style: style,
@@ -152,7 +166,7 @@ class FAutocompleteSection extends StatelessWidget with FAutocompleteItemMixin {
         crossAxisAlignment: .start,
         children: [
           DefaultTextStyle.merge(
-            style: style.labelTextStyle.resolve({if (!enabled) .disabled}),
+            style: style.labelTextStyle.resolve({if (!enabled) FAutocompleteSectionVariant.disabled}),
             child: Padding(padding: style.labelPadding, child: label),
           ),
           if (children.firstOrNull case final first?)
@@ -160,7 +174,7 @@ class FAutocompleteSection extends StatelessWidget with FAutocompleteItemMixin {
               style: style,
               enabled: enabled,
               child: FInheritedItemData.merge(
-                style: itemStyle,
+                styles: .all(style.itemStyle),
                 divider: divider,
                 index: 0,
                 last: children.length == 1,
@@ -169,12 +183,13 @@ class FAutocompleteSection extends StatelessWidget with FAutocompleteItemMixin {
             ),
           for (final (i, child) in children.indexed.skip(1))
             FInheritedItemData.merge(
-              style: itemStyle,
+              styles: .all(style.itemStyle),
               divider: divider,
               index: i,
               last: i == children.length - 1,
               child: child,
             ),
+          if (style.spacing > 0) SizedBox(height: style.spacing),
         ],
       ),
     );
@@ -191,106 +206,100 @@ class FAutocompleteSection extends StatelessWidget with FAutocompleteItemMixin {
 }
 
 /// A [FAutocompleteSection]'s style.
-class FAutocompleteSectionStyle with Diagnosticable, _$FAutocompleteSectionStyleFunctions {
+class FAutocompleteSectionStyle({
   /// The enabled label's text style.
-  ///
-  /// Supported states:
-  /// * [WidgetState.disabled]
   @override
-  final FWidgetStateMap<TextStyle> labelTextStyle;
+  required final FVariants<
+    FAutocompleteSectionVariantConstraint,
+    FAutocompleteSectionVariant,
+    TextStyle,
+    TextStyleDelta
+  >
+  labelTextStyle,
 
-  /// The padding around the label. Defaults to `EdgeInsetsDirectional.only(start: 15, top: 7.5, bottom: 7.5, end: 10)`.
-  @override
-  final EdgeInsetsGeometry labelPadding;
+  /// The color of the divider between items in this section.
+  @override required final FVariants<FItemGroupVariantConstraint, FItemGroupVariant, Color, Delta> dividerColor,
 
-  /// The divider's style.
-  ///
-  /// Supported states:
-  /// * [WidgetState.disabled]
-  @override
-  final FWidgetStateMap<Color> dividerColor;
-
-  /// The divider's width.
-  @override
-  final double dividerWidth;
+  /// The width of the divider between items in this section.
+  @override required final double dividerWidth,
 
   /// The section's items' style.
-  @override
-  final FItemStyle itemStyle;
+  @override required final FItemStyle itemStyle,
 
+  /// The padding around the label. Defaults to `EdgeInsetsDirectional.only(start: 14, top: 6, bottom: 6, end: 10)`.
+  @override final EdgeInsetsGeometry labelPadding = const .directional(start: 14, top: 6, bottom: 6, end: 10),
+
+  /// The spacing below the section. Defaults to 4.
+  ///
+  /// ## Contract
+  /// Throws [AssertionError] if [spacing] is negative.
+  @override final double spacing = 4,
+}) with Diagnosticable, _$FAutocompleteSectionStyleFunctions {
   /// Creates a [FAutocompleteSectionStyle].
-  FAutocompleteSectionStyle({
-    required this.labelTextStyle,
-    required this.dividerColor,
-    required this.dividerWidth,
-    required this.itemStyle,
-    this.labelPadding = const .directional(start: 15, top: 7.5, bottom: 7.5, end: 10),
-  });
+  this : assert(0 <= spacing, 'spacing ($spacing) must be >= 0');
 
   /// Creates a [FAutocompleteSectionStyle] that inherits its properties.
-  factory FAutocompleteSectionStyle.inherit({
+  factory inherit({
     required FColors colors,
     required FStyle style,
     required FTypography typography,
-  }) {
-    const padding = EdgeInsetsDirectional.only(start: 11, top: 7.5, bottom: 7.5, end: 6);
-    final iconStyle = FWidgetStateMap({
-      WidgetState.disabled: IconThemeData(color: colors.disable(colors.primary), size: 15),
-      WidgetState.any: IconThemeData(color: colors.primary, size: 15),
-    });
-    final textStyle = FWidgetStateMap({
-      WidgetState.disabled: typography.sm.copyWith(color: colors.disable(colors.primary)),
-      WidgetState.any: typography.sm.copyWith(color: colors.primary),
-    });
-
-    return .new(
-      labelTextStyle: FWidgetStateMap({
-        WidgetState.disabled: typography.sm.copyWith(
-          color: colors.disable(colors.primary),
-          fontWeight: FontWeight.w600,
-        ),
-        WidgetState.any: typography.sm.copyWith(color: colors.primary, fontWeight: FontWeight.w600),
-      }),
-      dividerColor: .all(colors.border),
-      dividerWidth: style.borderWidth,
-      itemStyle: FItemStyle(
-        backgroundColor: .all(null),
-        decoration: FWidgetStateMap({
-          ~WidgetState.disabled & (WidgetState.focused | WidgetState.hovered | WidgetState.pressed): BoxDecoration(
+    required bool touch,
+  }) => .new(
+    labelTextStyle: .from(
+      typography.body.xs.copyWith(color: colors.mutedForeground),
+      variants: {
+        [.disabled]: .delta(color: colors.disable(colors.mutedForeground)),
+      },
+    ),
+    dividerColor: .all(colors.border),
+    dividerWidth: style.borderWidth,
+    itemStyle: FItemStyle(
+      backgroundColor: const .all(null),
+      contentDecoration: .from(
+        const ShapeDecoration(shape: RoundedSuperellipseBorder()),
+        variants: {
+          [.focused, .hovered, .pressed]: .shapeDelta(
+            shape: RoundedSuperellipseBorder(borderRadius: style.borderRadius.md),
             color: colors.secondary,
-            borderRadius: style.borderRadius,
           ),
-        }),
-        contentStyle: .inherit(colors: colors, typography: typography).copyWith(
-          padding: padding,
-          prefixIconStyle: iconStyle,
-          prefixIconSpacing: 10,
-          titleTextStyle: textStyle,
-          titleSpacing: 4,
-          subtitleTextStyle: FWidgetStateMap({
-            WidgetState.disabled: typography.xs.copyWith(color: colors.disable(colors.mutedForeground)),
-            WidgetState.any: typography.xs.copyWith(color: colors.mutedForeground),
-          }),
-          suffixIconStyle: FWidgetStateMap({
-            WidgetState.disabled: IconThemeData(color: colors.disable(colors.primary), size: 15),
-            WidgetState.any: IconThemeData(color: colors.primary, size: 15),
-          }),
-        ),
-        rawItemContentStyle: FRawItemContentStyle(
-          padding: padding,
-          prefixIconStyle: iconStyle,
-          childTextStyle: textStyle,
-        ),
-        tappableStyle: style.tappableStyle.copyWith(motion: FTappableMotion.none),
-        focusedOutlineStyle: null,
+          //
+          [.disabled]: const .shapeDelta(),
+        },
       ),
-    );
-  }
+      contentStyle: .inherit(
+        colors: colors,
+        typography: typography,
+        prefix: colors.foreground,
+        foreground: colors.foreground,
+        mutedForeground: colors.mutedForeground,
+        touch: touch,
+      ),
+      rawContentStyle: .inherit(
+        colors: colors,
+        typography: typography,
+        prefix: colors.foreground,
+        color: colors.foreground,
+        touch: touch,
+      ),
+      tappableStyle: style.tappableStyle.copyWith(motion: FTappableMotion.none),
+      focusedOutlineStyle: null,
+    ),
+  );
 }
 
 /// A suggestion in a [FAutocomplete] that can optionally be nested in a [FAutocompleteSection].
-abstract class FAutocompleteItem extends StatelessWidget with FAutocompleteItemMixin {
+abstract class FAutocompleteItem<T> extends StatelessWidget with FAutocompleteItemMixin<T> {
   /// The style. Defaults to the [FItemStyle] inherited from the parent [FAutocompleteSection] or [FAutocomplete].
+  ///
+  /// To modify the current style:
+  /// ```dart
+  /// style: .delta(...)
+  /// ```
+  ///
+  /// To replace the style:
+  /// ```dart
+  /// style: FItemStyle(...)
+  /// ```
   ///
   /// ## CLI
   /// To generate and customize this style:
@@ -298,10 +307,10 @@ abstract class FAutocompleteItem extends StatelessWidget with FAutocompleteItemM
   /// ```shell
   /// dart run forui style create autocomplete-section
   /// ```
-  final FItemStyle Function(FItemStyle style)? style;
+  final FItemStyleDelta style;
 
   /// The value.
-  final String value;
+  final T value;
 
   /// True if the item is enabled. Disabled items cannot be selected, and is skipped during traversal.
   ///
@@ -316,16 +325,16 @@ abstract class FAutocompleteItem extends StatelessWidget with FAutocompleteItemM
   ///
   /// For even more control over the item's appearance, use [FAutocompleteItem.raw].
   /// {@endtemplate}
-  factory FAutocompleteItem({
-    required String value,
-    FItemStyle Function(FItemStyle style)? style,
+  factory({
+    required T value,
+    FItemStyleDelta style,
     bool? enabled,
     Widget? prefix,
     Widget? title,
     Widget? subtitle,
     Widget? suffix,
     Key? key,
-  }) = _AutocompleteItem;
+  }) = _AutocompleteItem<T>;
 
   /// Creates a [FAutocompleteItem] with a custom [title] and value.
   ///
@@ -333,16 +342,16 @@ abstract class FAutocompleteItem extends StatelessWidget with FAutocompleteItemM
   /// members when using dot-shorthands.
   ///
   /// For even more control over the item's appearance, use [FAutocompleteItem.raw].
-  factory FAutocompleteItem.item({
-    required String value,
-    FItemStyle Function(FItemStyle style)? style,
+  factory item({
+    required T value,
+    FItemStyleDelta style,
     bool? enabled,
     Widget? prefix,
     Widget? title,
     Widget? subtitle,
     Widget? suffix,
     Key? key,
-  }) = FAutocompleteItem;
+  }) = FAutocompleteItem<T>;
 
   /// {@template forui.widgets.FAutocompleteItem.raw}
   /// Creates a [FAutocompleteItem] with raw layout that delegates to [FItem.raw].
@@ -350,16 +359,16 @@ abstract class FAutocompleteItem extends StatelessWidget with FAutocompleteItemM
   /// This provides full control over the item's layout without the structured
   /// title/subtitle/prefix/suffix layout of the default constructor.
   /// {@endtemplate}
-  factory FAutocompleteItem.raw({
+  factory raw({
     required Widget child,
-    required String value,
-    FItemStyle Function(FItemStyle style)? style,
+    required T value,
+    FItemStyleDelta style,
     bool? enabled,
     Widget? prefix,
     Key? key,
-  }) = _RawAutocompleteItem;
+  }) = _RawAutocompleteItem<T>;
 
-  const FAutocompleteItem._({required this.value, this.style, this.enabled, this.prefix, super.key});
+  const new _({required this.value, this.style = const .context(), this.enabled, this.prefix, super.key});
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -371,33 +380,31 @@ abstract class FAutocompleteItem extends StatelessWidget with FAutocompleteItemM
   }
 }
 
-class _AutocompleteItem extends FAutocompleteItem {
+class _AutocompleteItem<T> extends FAutocompleteItem<T> {
   final Widget? subtitle;
-  final Widget title;
+  final Widget? title;
   final Widget? suffix;
 
-  _AutocompleteItem({
+  const new({
     required super.value,
     super.style,
     super.enabled,
     super.prefix,
     this.subtitle,
     this.suffix,
-    Widget? title,
+    this.title,
     super.key,
-  }) : title = title ?? Text(value),
-       super._();
+  }) : super._();
 
   @override
   Widget build(BuildContext context) {
-    final InheritedAutocompleteController(:popover, :onPress, :onFocus) = .of(context);
+    final InheritedAutocompleteController<T>(:popover, :format, :onPress, :onFocus) = .of<T>(context);
     final content = ContentData.of(context);
 
     final enabled = this.enabled ?? content.enabled;
-    final style = this.style?.call(content.style.itemStyle);
 
     return FItem(
-      style: style?.call,
+      style: style,
       enabled: enabled,
       onPress: () => onPress(value),
       onFocusChange: (focused) {
@@ -406,35 +413,28 @@ class _AutocompleteItem extends FAutocompleteItem {
         }
       },
       prefix: prefix,
-      title: title,
+      title: title ?? Text(format(value)),
       subtitle: subtitle,
       suffix: suffix,
     );
   }
 }
 
-class _RawAutocompleteItem extends FAutocompleteItem {
+class _RawAutocompleteItem<T> extends FAutocompleteItem<T> {
   final Widget child;
 
-  const _RawAutocompleteItem({
-    required this.child,
-    required super.value,
-    super.style,
-    super.enabled,
-    super.prefix,
-    super.key,
-  }) : super._();
+  const new({required this.child, required super.value, super.style, super.enabled, super.prefix, super.key})
+    : super._();
 
   @override
   Widget build(BuildContext context) {
-    final InheritedAutocompleteController(:popover, :onPress, :onFocus) = .of(context);
+    final InheritedAutocompleteController<T>(:popover, :onPress, :onFocus) = .of<T>(context);
     final content = ContentData.of(context);
 
     final enabled = this.enabled ?? content.enabled;
-    final style = this.style?.call(content.style.itemStyle);
 
     return FItem.raw(
-      style: style?.call,
+      style: style,
       enabled: enabled,
       onPress: () => onPress(value),
       onFocusChange: (focused) {

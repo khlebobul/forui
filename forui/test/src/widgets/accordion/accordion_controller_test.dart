@@ -4,13 +4,14 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:forui/src/widgets/accordion/accordion_controller.dart';
+
 import '../../test_scaffold.dart';
 
 void main() {
   late FAccordionController controller;
   late AnimationController first;
   late AnimationController second;
-  int count = 0;
+  var count = 0;
 
   setUp(() {
     count = 0;

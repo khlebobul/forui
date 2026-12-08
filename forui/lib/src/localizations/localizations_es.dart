@@ -13,54 +13,6 @@ class FLocalizationsEs extends FLocalizations {
   FLocalizationsEs([String locale = 'es']) : super(locale);
 
   @override
-  String fullDate(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMMd(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String year(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.y(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String yearMonth(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMM(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String abbreviatedMonth(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.MMM(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String day(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.d(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String shortDate(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.yMd(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
   String get barrierLabel => 'Sombreado';
 
   @override
@@ -70,6 +22,60 @@ class FLocalizationsEs extends FLocalizations {
 
   @override
   String get autocompleteNoResults => 'No se encontraron coincidencias.';
+
+  @override
+  String autocompleteResults(int count) {
+    return '$count resultados disponibles';
+  }
+
+  @override
+  String autocompleteSuggestion(String suggestion) {
+    return 'Sugerencia: $suggestion';
+  }
+
+  @override
+  String bottomNavigationBarTabSemanticsLabel(int tabIndex, int tabCount) {
+    return 'Pestaña $tabIndex de $tabCount';
+  }
+
+  @override
+  String get breadcrumbCollapsedSemanticsLabel => 'Más';
+
+  @override
+  String get calendarNextMonthSemanticsLabel => 'Mes siguiente';
+
+  @override
+  String get calendarNextYearSemanticsLabel => 'Año siguiente';
+
+  @override
+  String get calendarNextYearsSemanticsLabel => 'Años siguientes';
+
+  @override
+  String get calendarPreviousMonthSemanticsLabel => 'Mes anterior';
+
+  @override
+  String get calendarPreviousYearSemanticsLabel => 'Año anterior';
+
+  @override
+  String get calendarPreviousYearsSemanticsLabel => 'Años anteriores';
+
+  @override
+  String get calendarShowDaysSemanticsHint => 'Mostrar los días';
+
+  @override
+  String get calendarShowMonthPickerSemanticsHint => 'Mostrar el selector de mes';
+
+  @override
+  String get calendarShowMonthYearPickerSemanticsHint => 'Mostrar el selector de mes y año';
+
+  @override
+  String get calendarShowYearPickerSemanticsHint => 'Mostrar el selector de año';
+
+  @override
+  String get calendarTodaySemanticsLabel => 'Hoy';
+
+  @override
+  String get contextMenuSemanticsLabel => 'Menú contextual';
 
   @override
   String get dateFieldHint => 'Seleccionar fecha';
@@ -84,7 +90,21 @@ class FLocalizationsEs extends FLocalizations {
   String get shortDateSuffix => '';
 
   @override
+  String get dateTimePickerToday => 'Hoy';
+
+  @override
   String get dialogSemanticsLabel => 'Cuadro de diálogo';
+
+  @override
+  String get headerBackSemanticsLabel => 'Atrás';
+
+  @override
+  String get headerCloseSemanticsLabel => 'Cerrar';
+
+  @override
+  String paginationPageSemanticsLabel(int page) {
+    return 'Página $page';
+  }
 
   @override
   String get paginationPreviousSemanticsLabel => 'Previous';
@@ -102,6 +122,9 @@ class FLocalizationsEs extends FLocalizations {
   String get multiSelectHint => 'Seleccionar elementos';
 
   @override
+  String get multiSelectTagSemanticsLabel => 'Quitar';
+
+  @override
   String get selectHint => 'Seleccione un elemento';
 
   @override
@@ -111,6 +134,11 @@ class FLocalizationsEs extends FLocalizations {
   String get selectNoResults => 'No matches found.';
 
   @override
+  String selectResults(int count) {
+    return '$count resultados disponibles';
+  }
+
+  @override
   String get selectScrollUpSemanticsLabel => 'Desplazarse hacia arriba';
 
   @override
@@ -118,6 +146,25 @@ class FLocalizationsEs extends FLocalizations {
 
   @override
   String get sheetSemanticsLabel => 'Hoja';
+
+  @override
+  String get sliderSwitchThumbsSemanticsHint => 'Pulsa dos veces para cambiar de tirador';
+
+  @override
+  String get sliderSelectMinThumbSemanticsLabel => 'Seleccionar el tirador mínimo';
+
+  @override
+  String get sliderSelectMaxThumbSemanticsLabel => 'Seleccionar el tirador máximo';
+
+  @override
+  String sliderMinSemanticsValue(String value) {
+    return 'Mínimo, $value';
+  }
+
+  @override
+  String sliderMaxSemanticsValue(String value) {
+    return 'Máximo, $value';
+  }
 
   @override
   String get textFieldEmailLabel => 'Correo electrónico';
@@ -148,6 +195,12 @@ class FLocalizationsEs extends FLocalizations {
 
   @override
   String get timeFieldInvalidDateError => 'Hora no válida.';
+
+  @override
+  String get timePickerHourSemanticsLabel => 'Hora';
+
+  @override
+  String get timePickerMinuteSemanticsLabel => 'Minuto';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -166,6 +219,60 @@ class FLocalizationsEs419 extends FLocalizationsEs {
   String get autocompleteNoResults => 'No se encontraron coincidencias.';
 
   @override
+  String autocompleteResults(int count) {
+    return '$count resultados disponibles';
+  }
+
+  @override
+  String autocompleteSuggestion(String suggestion) {
+    return 'Sugerencia: $suggestion';
+  }
+
+  @override
+  String bottomNavigationBarTabSemanticsLabel(int tabIndex, int tabCount) {
+    return 'Pestaña $tabIndex de $tabCount';
+  }
+
+  @override
+  String get breadcrumbCollapsedSemanticsLabel => 'Más';
+
+  @override
+  String get calendarNextMonthSemanticsLabel => 'Mes siguiente';
+
+  @override
+  String get calendarNextYearSemanticsLabel => 'Año siguiente';
+
+  @override
+  String get calendarNextYearsSemanticsLabel => 'Años siguientes';
+
+  @override
+  String get calendarPreviousMonthSemanticsLabel => 'Mes anterior';
+
+  @override
+  String get calendarPreviousYearSemanticsLabel => 'Año anterior';
+
+  @override
+  String get calendarPreviousYearsSemanticsLabel => 'Años anteriores';
+
+  @override
+  String get calendarShowDaysSemanticsHint => 'Mostrar los días';
+
+  @override
+  String get calendarShowMonthPickerSemanticsHint => 'Mostrar el selector de mes';
+
+  @override
+  String get calendarShowMonthYearPickerSemanticsHint => 'Mostrar el selector de mes y año';
+
+  @override
+  String get calendarShowYearPickerSemanticsHint => 'Mostrar el selector de año';
+
+  @override
+  String get calendarTodaySemanticsLabel => 'Hoy';
+
+  @override
+  String get contextMenuSemanticsLabel => 'Menú contextual';
+
+  @override
   String get dateFieldHint => 'Seleccionar fecha';
 
   @override
@@ -178,7 +285,21 @@ class FLocalizationsEs419 extends FLocalizationsEs {
   String get shortDateSuffix => '';
 
   @override
+  String get dateTimePickerToday => 'Hoy';
+
+  @override
   String get dialogSemanticsLabel => 'Diálogo';
+
+  @override
+  String get headerBackSemanticsLabel => 'Atrás';
+
+  @override
+  String get headerCloseSemanticsLabel => 'Cerrar';
+
+  @override
+  String paginationPageSemanticsLabel(int page) {
+    return 'Página $page';
+  }
 
   @override
   String get popoverSemanticsLabel => 'Ventana emergente';
@@ -190,10 +311,18 @@ class FLocalizationsEs419 extends FLocalizationsEs {
   String get multiSelectHint => 'Seleccionar elementos';
 
   @override
+  String get multiSelectTagSemanticsLabel => 'Quitar';
+
+  @override
   String get selectHint => 'Seleccione un elemento';
 
   @override
   String get selectSearchHint => 'Buscar';
+
+  @override
+  String selectResults(int count) {
+    return '$count resultados disponibles';
+  }
 
   @override
   String get selectScrollUpSemanticsLabel => 'Desplazarse hacia arriba';
@@ -203,6 +332,25 @@ class FLocalizationsEs419 extends FLocalizationsEs {
 
   @override
   String get sheetSemanticsLabel => 'Hoja';
+
+  @override
+  String get sliderSwitchThumbsSemanticsHint => 'Presiona dos veces para cambiar de tirador';
+
+  @override
+  String get sliderSelectMinThumbSemanticsLabel => 'Seleccionar el tirador mínimo';
+
+  @override
+  String get sliderSelectMaxThumbSemanticsLabel => 'Seleccionar el tirador máximo';
+
+  @override
+  String sliderMinSemanticsValue(String value) {
+    return 'Mínimo, $value';
+  }
+
+  @override
+  String sliderMaxSemanticsValue(String value) {
+    return 'Máximo, $value';
+  }
 
   @override
   String get textFieldEmailLabel => 'Correo electrónico';
@@ -230,6 +378,12 @@ class FLocalizationsEs419 extends FLocalizationsEs {
 
   @override
   String get timeFieldInvalidDateError => 'Hora inválida.';
+
+  @override
+  String get timePickerHourSemanticsLabel => 'Hora';
+
+  @override
+  String get timePickerMinuteSemanticsLabel => 'Minuto';
 }
 
 /// The translations for Spanish Castilian, as used in Argentina (`es_AR`).
@@ -248,6 +402,60 @@ class FLocalizationsEsAr extends FLocalizationsEs {
   String get autocompleteNoResults => 'No se encontraron coincidencias.';
 
   @override
+  String autocompleteResults(int count) {
+    return '$count resultados disponibles';
+  }
+
+  @override
+  String autocompleteSuggestion(String suggestion) {
+    return 'Sugerencia: $suggestion';
+  }
+
+  @override
+  String bottomNavigationBarTabSemanticsLabel(int tabIndex, int tabCount) {
+    return 'Pestaña $tabIndex de $tabCount';
+  }
+
+  @override
+  String get breadcrumbCollapsedSemanticsLabel => 'Más';
+
+  @override
+  String get calendarNextMonthSemanticsLabel => 'Mes siguiente';
+
+  @override
+  String get calendarNextYearSemanticsLabel => 'Año siguiente';
+
+  @override
+  String get calendarNextYearsSemanticsLabel => 'Años siguientes';
+
+  @override
+  String get calendarPreviousMonthSemanticsLabel => 'Mes anterior';
+
+  @override
+  String get calendarPreviousYearSemanticsLabel => 'Año anterior';
+
+  @override
+  String get calendarPreviousYearsSemanticsLabel => 'Años anteriores';
+
+  @override
+  String get calendarShowDaysSemanticsHint => 'Mostrar los días';
+
+  @override
+  String get calendarShowMonthPickerSemanticsHint => 'Mostrar el selector de mes';
+
+  @override
+  String get calendarShowMonthYearPickerSemanticsHint => 'Mostrar el selector de mes y año';
+
+  @override
+  String get calendarShowYearPickerSemanticsHint => 'Mostrar el selector de año';
+
+  @override
+  String get calendarTodaySemanticsLabel => 'Hoy';
+
+  @override
+  String get contextMenuSemanticsLabel => 'Menú contextual';
+
+  @override
   String get dateFieldHint => 'Seleccionar fecha';
 
   @override
@@ -260,7 +468,21 @@ class FLocalizationsEsAr extends FLocalizationsEs {
   String get shortDateSuffix => '';
 
   @override
+  String get dateTimePickerToday => 'Hoy';
+
+  @override
   String get dialogSemanticsLabel => 'Diálogo';
+
+  @override
+  String get headerBackSemanticsLabel => 'Atrás';
+
+  @override
+  String get headerCloseSemanticsLabel => 'Cerrar';
+
+  @override
+  String paginationPageSemanticsLabel(int page) {
+    return 'Página $page';
+  }
 
   @override
   String get popoverSemanticsLabel => 'Ventana emergente';
@@ -272,10 +494,18 @@ class FLocalizationsEsAr extends FLocalizationsEs {
   String get multiSelectHint => 'Seleccionar elementos';
 
   @override
+  String get multiSelectTagSemanticsLabel => 'Quitar';
+
+  @override
   String get selectHint => 'Seleccione un elemento';
 
   @override
   String get selectSearchHint => 'Buscar';
+
+  @override
+  String selectResults(int count) {
+    return '$count resultados disponibles';
+  }
 
   @override
   String get selectScrollUpSemanticsLabel => 'Desplazarse hacia arriba';
@@ -285,6 +515,25 @@ class FLocalizationsEsAr extends FLocalizationsEs {
 
   @override
   String get sheetSemanticsLabel => 'Hoja';
+
+  @override
+  String get sliderSwitchThumbsSemanticsHint => 'Presiona dos veces para cambiar de tirador';
+
+  @override
+  String get sliderSelectMinThumbSemanticsLabel => 'Seleccionar el tirador mínimo';
+
+  @override
+  String get sliderSelectMaxThumbSemanticsLabel => 'Seleccionar el tirador máximo';
+
+  @override
+  String sliderMinSemanticsValue(String value) {
+    return 'Mínimo, $value';
+  }
+
+  @override
+  String sliderMaxSemanticsValue(String value) {
+    return 'Máximo, $value';
+  }
 
   @override
   String get textFieldEmailLabel => 'Correo electrónico';
@@ -312,6 +561,12 @@ class FLocalizationsEsAr extends FLocalizationsEs {
 
   @override
   String get timeFieldInvalidDateError => 'Hora inválida.';
+
+  @override
+  String get timePickerHourSemanticsLabel => 'Hora';
+
+  @override
+  String get timePickerMinuteSemanticsLabel => 'Minuto';
 }
 
 /// The translations for Spanish Castilian, as used in Bolivia (`es_BO`).
@@ -330,6 +585,60 @@ class FLocalizationsEsBo extends FLocalizationsEs {
   String get autocompleteNoResults => 'No se encontraron coincidencias.';
 
   @override
+  String autocompleteResults(int count) {
+    return '$count resultados disponibles';
+  }
+
+  @override
+  String autocompleteSuggestion(String suggestion) {
+    return 'Sugerencia: $suggestion';
+  }
+
+  @override
+  String bottomNavigationBarTabSemanticsLabel(int tabIndex, int tabCount) {
+    return 'Pestaña $tabIndex de $tabCount';
+  }
+
+  @override
+  String get breadcrumbCollapsedSemanticsLabel => 'Más';
+
+  @override
+  String get calendarNextMonthSemanticsLabel => 'Mes siguiente';
+
+  @override
+  String get calendarNextYearSemanticsLabel => 'Año siguiente';
+
+  @override
+  String get calendarNextYearsSemanticsLabel => 'Años siguientes';
+
+  @override
+  String get calendarPreviousMonthSemanticsLabel => 'Mes anterior';
+
+  @override
+  String get calendarPreviousYearSemanticsLabel => 'Año anterior';
+
+  @override
+  String get calendarPreviousYearsSemanticsLabel => 'Años anteriores';
+
+  @override
+  String get calendarShowDaysSemanticsHint => 'Mostrar los días';
+
+  @override
+  String get calendarShowMonthPickerSemanticsHint => 'Mostrar el selector de mes';
+
+  @override
+  String get calendarShowMonthYearPickerSemanticsHint => 'Mostrar el selector de mes y año';
+
+  @override
+  String get calendarShowYearPickerSemanticsHint => 'Mostrar el selector de año';
+
+  @override
+  String get calendarTodaySemanticsLabel => 'Hoy';
+
+  @override
+  String get contextMenuSemanticsLabel => 'Menú contextual';
+
+  @override
   String get dateFieldHint => 'Seleccionar fecha';
 
   @override
@@ -342,7 +651,21 @@ class FLocalizationsEsBo extends FLocalizationsEs {
   String get shortDateSuffix => '';
 
   @override
+  String get dateTimePickerToday => 'Hoy';
+
+  @override
   String get dialogSemanticsLabel => 'Diálogo';
+
+  @override
+  String get headerBackSemanticsLabel => 'Atrás';
+
+  @override
+  String get headerCloseSemanticsLabel => 'Cerrar';
+
+  @override
+  String paginationPageSemanticsLabel(int page) {
+    return 'Página $page';
+  }
 
   @override
   String get popoverSemanticsLabel => 'Ventana emergente';
@@ -354,10 +677,18 @@ class FLocalizationsEsBo extends FLocalizationsEs {
   String get multiSelectHint => 'Seleccionar elementos';
 
   @override
+  String get multiSelectTagSemanticsLabel => 'Quitar';
+
+  @override
   String get selectHint => 'Seleccione un elemento';
 
   @override
   String get selectSearchHint => 'Buscar';
+
+  @override
+  String selectResults(int count) {
+    return '$count resultados disponibles';
+  }
 
   @override
   String get selectScrollUpSemanticsLabel => 'Desplazarse hacia arriba';
@@ -367,6 +698,25 @@ class FLocalizationsEsBo extends FLocalizationsEs {
 
   @override
   String get sheetSemanticsLabel => 'Hoja';
+
+  @override
+  String get sliderSwitchThumbsSemanticsHint => 'Presiona dos veces para cambiar de tirador';
+
+  @override
+  String get sliderSelectMinThumbSemanticsLabel => 'Seleccionar el tirador mínimo';
+
+  @override
+  String get sliderSelectMaxThumbSemanticsLabel => 'Seleccionar el tirador máximo';
+
+  @override
+  String sliderMinSemanticsValue(String value) {
+    return 'Mínimo, $value';
+  }
+
+  @override
+  String sliderMaxSemanticsValue(String value) {
+    return 'Máximo, $value';
+  }
 
   @override
   String get textFieldEmailLabel => 'Correo electrónico';
@@ -394,6 +744,12 @@ class FLocalizationsEsBo extends FLocalizationsEs {
 
   @override
   String get timeFieldInvalidDateError => 'Hora inválida.';
+
+  @override
+  String get timePickerHourSemanticsLabel => 'Hora';
+
+  @override
+  String get timePickerMinuteSemanticsLabel => 'Minuto';
 }
 
 /// The translations for Spanish Castilian, as used in Chile (`es_CL`).
@@ -412,6 +768,60 @@ class FLocalizationsEsCl extends FLocalizationsEs {
   String get autocompleteNoResults => 'No se encontraron coincidencias.';
 
   @override
+  String autocompleteResults(int count) {
+    return '$count resultados disponibles';
+  }
+
+  @override
+  String autocompleteSuggestion(String suggestion) {
+    return 'Sugerencia: $suggestion';
+  }
+
+  @override
+  String bottomNavigationBarTabSemanticsLabel(int tabIndex, int tabCount) {
+    return 'Pestaña $tabIndex de $tabCount';
+  }
+
+  @override
+  String get breadcrumbCollapsedSemanticsLabel => 'Más';
+
+  @override
+  String get calendarNextMonthSemanticsLabel => 'Mes siguiente';
+
+  @override
+  String get calendarNextYearSemanticsLabel => 'Año siguiente';
+
+  @override
+  String get calendarNextYearsSemanticsLabel => 'Años siguientes';
+
+  @override
+  String get calendarPreviousMonthSemanticsLabel => 'Mes anterior';
+
+  @override
+  String get calendarPreviousYearSemanticsLabel => 'Año anterior';
+
+  @override
+  String get calendarPreviousYearsSemanticsLabel => 'Años anteriores';
+
+  @override
+  String get calendarShowDaysSemanticsHint => 'Mostrar los días';
+
+  @override
+  String get calendarShowMonthPickerSemanticsHint => 'Mostrar el selector de mes';
+
+  @override
+  String get calendarShowMonthYearPickerSemanticsHint => 'Mostrar el selector de mes y año';
+
+  @override
+  String get calendarShowYearPickerSemanticsHint => 'Mostrar el selector de año';
+
+  @override
+  String get calendarTodaySemanticsLabel => 'Hoy';
+
+  @override
+  String get contextMenuSemanticsLabel => 'Menú contextual';
+
+  @override
   String get dateFieldHint => 'Seleccionar fecha';
 
   @override
@@ -424,7 +834,21 @@ class FLocalizationsEsCl extends FLocalizationsEs {
   String get shortDateSuffix => '';
 
   @override
+  String get dateTimePickerToday => 'Hoy';
+
+  @override
   String get dialogSemanticsLabel => 'Diálogo';
+
+  @override
+  String get headerBackSemanticsLabel => 'Atrás';
+
+  @override
+  String get headerCloseSemanticsLabel => 'Cerrar';
+
+  @override
+  String paginationPageSemanticsLabel(int page) {
+    return 'Página $page';
+  }
 
   @override
   String get popoverSemanticsLabel => 'Ventana emergente';
@@ -436,10 +860,18 @@ class FLocalizationsEsCl extends FLocalizationsEs {
   String get multiSelectHint => 'Seleccionar elementos';
 
   @override
+  String get multiSelectTagSemanticsLabel => 'Quitar';
+
+  @override
   String get selectHint => 'Seleccione un elemento';
 
   @override
   String get selectSearchHint => 'Buscar';
+
+  @override
+  String selectResults(int count) {
+    return '$count resultados disponibles';
+  }
 
   @override
   String get selectScrollUpSemanticsLabel => 'Desplazarse hacia arriba';
@@ -449,6 +881,25 @@ class FLocalizationsEsCl extends FLocalizationsEs {
 
   @override
   String get sheetSemanticsLabel => 'Hoja';
+
+  @override
+  String get sliderSwitchThumbsSemanticsHint => 'Presiona dos veces para cambiar de tirador';
+
+  @override
+  String get sliderSelectMinThumbSemanticsLabel => 'Seleccionar el tirador mínimo';
+
+  @override
+  String get sliderSelectMaxThumbSemanticsLabel => 'Seleccionar el tirador máximo';
+
+  @override
+  String sliderMinSemanticsValue(String value) {
+    return 'Mínimo, $value';
+  }
+
+  @override
+  String sliderMaxSemanticsValue(String value) {
+    return 'Máximo, $value';
+  }
 
   @override
   String get textFieldEmailLabel => 'Correo electrónico';
@@ -476,6 +927,12 @@ class FLocalizationsEsCl extends FLocalizationsEs {
 
   @override
   String get timeFieldInvalidDateError => 'Hora inválida.';
+
+  @override
+  String get timePickerHourSemanticsLabel => 'Hora';
+
+  @override
+  String get timePickerMinuteSemanticsLabel => 'Minuto';
 }
 
 /// The translations for Spanish Castilian, as used in Colombia (`es_CO`).
@@ -494,6 +951,60 @@ class FLocalizationsEsCo extends FLocalizationsEs {
   String get autocompleteNoResults => 'No se encontraron coincidencias.';
 
   @override
+  String autocompleteResults(int count) {
+    return '$count resultados disponibles';
+  }
+
+  @override
+  String autocompleteSuggestion(String suggestion) {
+    return 'Sugerencia: $suggestion';
+  }
+
+  @override
+  String bottomNavigationBarTabSemanticsLabel(int tabIndex, int tabCount) {
+    return 'Pestaña $tabIndex de $tabCount';
+  }
+
+  @override
+  String get breadcrumbCollapsedSemanticsLabel => 'Más';
+
+  @override
+  String get calendarNextMonthSemanticsLabel => 'Mes siguiente';
+
+  @override
+  String get calendarNextYearSemanticsLabel => 'Año siguiente';
+
+  @override
+  String get calendarNextYearsSemanticsLabel => 'Años siguientes';
+
+  @override
+  String get calendarPreviousMonthSemanticsLabel => 'Mes anterior';
+
+  @override
+  String get calendarPreviousYearSemanticsLabel => 'Año anterior';
+
+  @override
+  String get calendarPreviousYearsSemanticsLabel => 'Años anteriores';
+
+  @override
+  String get calendarShowDaysSemanticsHint => 'Mostrar los días';
+
+  @override
+  String get calendarShowMonthPickerSemanticsHint => 'Mostrar el selector de mes';
+
+  @override
+  String get calendarShowMonthYearPickerSemanticsHint => 'Mostrar el selector de mes y año';
+
+  @override
+  String get calendarShowYearPickerSemanticsHint => 'Mostrar el selector de año';
+
+  @override
+  String get calendarTodaySemanticsLabel => 'Hoy';
+
+  @override
+  String get contextMenuSemanticsLabel => 'Menú contextual';
+
+  @override
   String get dateFieldHint => 'Seleccionar fecha';
 
   @override
@@ -506,7 +1017,21 @@ class FLocalizationsEsCo extends FLocalizationsEs {
   String get shortDateSuffix => '';
 
   @override
+  String get dateTimePickerToday => 'Hoy';
+
+  @override
   String get dialogSemanticsLabel => 'Diálogo';
+
+  @override
+  String get headerBackSemanticsLabel => 'Atrás';
+
+  @override
+  String get headerCloseSemanticsLabel => 'Cerrar';
+
+  @override
+  String paginationPageSemanticsLabel(int page) {
+    return 'Página $page';
+  }
 
   @override
   String get popoverSemanticsLabel => 'Ventana emergente';
@@ -518,10 +1043,18 @@ class FLocalizationsEsCo extends FLocalizationsEs {
   String get multiSelectHint => 'Seleccionar elementos';
 
   @override
+  String get multiSelectTagSemanticsLabel => 'Quitar';
+
+  @override
   String get selectHint => 'Seleccione un elemento';
 
   @override
   String get selectSearchHint => 'Buscar';
+
+  @override
+  String selectResults(int count) {
+    return '$count resultados disponibles';
+  }
 
   @override
   String get selectScrollUpSemanticsLabel => 'Desplazarse hacia arriba';
@@ -531,6 +1064,25 @@ class FLocalizationsEsCo extends FLocalizationsEs {
 
   @override
   String get sheetSemanticsLabel => 'Hoja';
+
+  @override
+  String get sliderSwitchThumbsSemanticsHint => 'Presiona dos veces para cambiar de tirador';
+
+  @override
+  String get sliderSelectMinThumbSemanticsLabel => 'Seleccionar el tirador mínimo';
+
+  @override
+  String get sliderSelectMaxThumbSemanticsLabel => 'Seleccionar el tirador máximo';
+
+  @override
+  String sliderMinSemanticsValue(String value) {
+    return 'Mínimo, $value';
+  }
+
+  @override
+  String sliderMaxSemanticsValue(String value) {
+    return 'Máximo, $value';
+  }
 
   @override
   String get textFieldEmailLabel => 'Correo electrónico';
@@ -558,6 +1110,12 @@ class FLocalizationsEsCo extends FLocalizationsEs {
 
   @override
   String get timeFieldInvalidDateError => 'Hora inválida.';
+
+  @override
+  String get timePickerHourSemanticsLabel => 'Hora';
+
+  @override
+  String get timePickerMinuteSemanticsLabel => 'Minuto';
 }
 
 /// The translations for Spanish Castilian, as used in Costa Rica (`es_CR`).
@@ -576,6 +1134,60 @@ class FLocalizationsEsCr extends FLocalizationsEs {
   String get autocompleteNoResults => 'No se encontraron coincidencias.';
 
   @override
+  String autocompleteResults(int count) {
+    return '$count resultados disponibles';
+  }
+
+  @override
+  String autocompleteSuggestion(String suggestion) {
+    return 'Sugerencia: $suggestion';
+  }
+
+  @override
+  String bottomNavigationBarTabSemanticsLabel(int tabIndex, int tabCount) {
+    return 'Pestaña $tabIndex de $tabCount';
+  }
+
+  @override
+  String get breadcrumbCollapsedSemanticsLabel => 'Más';
+
+  @override
+  String get calendarNextMonthSemanticsLabel => 'Mes siguiente';
+
+  @override
+  String get calendarNextYearSemanticsLabel => 'Año siguiente';
+
+  @override
+  String get calendarNextYearsSemanticsLabel => 'Años siguientes';
+
+  @override
+  String get calendarPreviousMonthSemanticsLabel => 'Mes anterior';
+
+  @override
+  String get calendarPreviousYearSemanticsLabel => 'Año anterior';
+
+  @override
+  String get calendarPreviousYearsSemanticsLabel => 'Años anteriores';
+
+  @override
+  String get calendarShowDaysSemanticsHint => 'Mostrar los días';
+
+  @override
+  String get calendarShowMonthPickerSemanticsHint => 'Mostrar el selector de mes';
+
+  @override
+  String get calendarShowMonthYearPickerSemanticsHint => 'Mostrar el selector de mes y año';
+
+  @override
+  String get calendarShowYearPickerSemanticsHint => 'Mostrar el selector de año';
+
+  @override
+  String get calendarTodaySemanticsLabel => 'Hoy';
+
+  @override
+  String get contextMenuSemanticsLabel => 'Menú contextual';
+
+  @override
   String get dateFieldHint => 'Seleccionar fecha';
 
   @override
@@ -588,7 +1200,21 @@ class FLocalizationsEsCr extends FLocalizationsEs {
   String get shortDateSuffix => '';
 
   @override
+  String get dateTimePickerToday => 'Hoy';
+
+  @override
   String get dialogSemanticsLabel => 'Diálogo';
+
+  @override
+  String get headerBackSemanticsLabel => 'Atrás';
+
+  @override
+  String get headerCloseSemanticsLabel => 'Cerrar';
+
+  @override
+  String paginationPageSemanticsLabel(int page) {
+    return 'Página $page';
+  }
 
   @override
   String get popoverSemanticsLabel => 'Ventana emergente';
@@ -600,10 +1226,18 @@ class FLocalizationsEsCr extends FLocalizationsEs {
   String get multiSelectHint => 'Seleccionar elementos';
 
   @override
+  String get multiSelectTagSemanticsLabel => 'Quitar';
+
+  @override
   String get selectHint => 'Seleccione un elemento';
 
   @override
   String get selectSearchHint => 'Buscar';
+
+  @override
+  String selectResults(int count) {
+    return '$count resultados disponibles';
+  }
 
   @override
   String get selectScrollUpSemanticsLabel => 'Desplazarse hacia arriba';
@@ -613,6 +1247,25 @@ class FLocalizationsEsCr extends FLocalizationsEs {
 
   @override
   String get sheetSemanticsLabel => 'Hoja';
+
+  @override
+  String get sliderSwitchThumbsSemanticsHint => 'Presiona dos veces para cambiar de tirador';
+
+  @override
+  String get sliderSelectMinThumbSemanticsLabel => 'Seleccionar el tirador mínimo';
+
+  @override
+  String get sliderSelectMaxThumbSemanticsLabel => 'Seleccionar el tirador máximo';
+
+  @override
+  String sliderMinSemanticsValue(String value) {
+    return 'Mínimo, $value';
+  }
+
+  @override
+  String sliderMaxSemanticsValue(String value) {
+    return 'Máximo, $value';
+  }
 
   @override
   String get textFieldEmailLabel => 'Correo electrónico';
@@ -640,6 +1293,12 @@ class FLocalizationsEsCr extends FLocalizationsEs {
 
   @override
   String get timeFieldInvalidDateError => 'Hora inválida.';
+
+  @override
+  String get timePickerHourSemanticsLabel => 'Hora';
+
+  @override
+  String get timePickerMinuteSemanticsLabel => 'Minuto';
 }
 
 /// The translations for Spanish Castilian, as used in the Dominican Republic (`es_DO`).
@@ -658,6 +1317,60 @@ class FLocalizationsEsDo extends FLocalizationsEs {
   String get autocompleteNoResults => 'No se encontraron coincidencias.';
 
   @override
+  String autocompleteResults(int count) {
+    return '$count resultados disponibles';
+  }
+
+  @override
+  String autocompleteSuggestion(String suggestion) {
+    return 'Sugerencia: $suggestion';
+  }
+
+  @override
+  String bottomNavigationBarTabSemanticsLabel(int tabIndex, int tabCount) {
+    return 'Pestaña $tabIndex de $tabCount';
+  }
+
+  @override
+  String get breadcrumbCollapsedSemanticsLabel => 'Más';
+
+  @override
+  String get calendarNextMonthSemanticsLabel => 'Mes siguiente';
+
+  @override
+  String get calendarNextYearSemanticsLabel => 'Año siguiente';
+
+  @override
+  String get calendarNextYearsSemanticsLabel => 'Años siguientes';
+
+  @override
+  String get calendarPreviousMonthSemanticsLabel => 'Mes anterior';
+
+  @override
+  String get calendarPreviousYearSemanticsLabel => 'Año anterior';
+
+  @override
+  String get calendarPreviousYearsSemanticsLabel => 'Años anteriores';
+
+  @override
+  String get calendarShowDaysSemanticsHint => 'Mostrar los días';
+
+  @override
+  String get calendarShowMonthPickerSemanticsHint => 'Mostrar el selector de mes';
+
+  @override
+  String get calendarShowMonthYearPickerSemanticsHint => 'Mostrar el selector de mes y año';
+
+  @override
+  String get calendarShowYearPickerSemanticsHint => 'Mostrar el selector de año';
+
+  @override
+  String get calendarTodaySemanticsLabel => 'Hoy';
+
+  @override
+  String get contextMenuSemanticsLabel => 'Menú contextual';
+
+  @override
   String get dateFieldHint => 'Seleccionar fecha';
 
   @override
@@ -670,7 +1383,21 @@ class FLocalizationsEsDo extends FLocalizationsEs {
   String get shortDateSuffix => '';
 
   @override
+  String get dateTimePickerToday => 'Hoy';
+
+  @override
   String get dialogSemanticsLabel => 'Diálogo';
+
+  @override
+  String get headerBackSemanticsLabel => 'Atrás';
+
+  @override
+  String get headerCloseSemanticsLabel => 'Cerrar';
+
+  @override
+  String paginationPageSemanticsLabel(int page) {
+    return 'Página $page';
+  }
 
   @override
   String get popoverSemanticsLabel => 'Ventana emergente';
@@ -682,10 +1409,18 @@ class FLocalizationsEsDo extends FLocalizationsEs {
   String get multiSelectHint => 'Seleccionar elementos';
 
   @override
+  String get multiSelectTagSemanticsLabel => 'Quitar';
+
+  @override
   String get selectHint => 'Seleccione un elemento';
 
   @override
   String get selectSearchHint => 'Buscar';
+
+  @override
+  String selectResults(int count) {
+    return '$count resultados disponibles';
+  }
 
   @override
   String get selectScrollUpSemanticsLabel => 'Desplazarse hacia arriba';
@@ -695,6 +1430,25 @@ class FLocalizationsEsDo extends FLocalizationsEs {
 
   @override
   String get sheetSemanticsLabel => 'Hoja';
+
+  @override
+  String get sliderSwitchThumbsSemanticsHint => 'Presiona dos veces para cambiar de tirador';
+
+  @override
+  String get sliderSelectMinThumbSemanticsLabel => 'Seleccionar el tirador mínimo';
+
+  @override
+  String get sliderSelectMaxThumbSemanticsLabel => 'Seleccionar el tirador máximo';
+
+  @override
+  String sliderMinSemanticsValue(String value) {
+    return 'Mínimo, $value';
+  }
+
+  @override
+  String sliderMaxSemanticsValue(String value) {
+    return 'Máximo, $value';
+  }
 
   @override
   String get textFieldEmailLabel => 'Correo electrónico';
@@ -722,6 +1476,12 @@ class FLocalizationsEsDo extends FLocalizationsEs {
 
   @override
   String get timeFieldInvalidDateError => 'Hora inválida.';
+
+  @override
+  String get timePickerHourSemanticsLabel => 'Hora';
+
+  @override
+  String get timePickerMinuteSemanticsLabel => 'Minuto';
 }
 
 /// The translations for Spanish Castilian, as used in Ecuador (`es_EC`).
@@ -740,6 +1500,60 @@ class FLocalizationsEsEc extends FLocalizationsEs {
   String get autocompleteNoResults => 'No se encontraron coincidencias.';
 
   @override
+  String autocompleteResults(int count) {
+    return '$count resultados disponibles';
+  }
+
+  @override
+  String autocompleteSuggestion(String suggestion) {
+    return 'Sugerencia: $suggestion';
+  }
+
+  @override
+  String bottomNavigationBarTabSemanticsLabel(int tabIndex, int tabCount) {
+    return 'Pestaña $tabIndex de $tabCount';
+  }
+
+  @override
+  String get breadcrumbCollapsedSemanticsLabel => 'Más';
+
+  @override
+  String get calendarNextMonthSemanticsLabel => 'Mes siguiente';
+
+  @override
+  String get calendarNextYearSemanticsLabel => 'Año siguiente';
+
+  @override
+  String get calendarNextYearsSemanticsLabel => 'Años siguientes';
+
+  @override
+  String get calendarPreviousMonthSemanticsLabel => 'Mes anterior';
+
+  @override
+  String get calendarPreviousYearSemanticsLabel => 'Año anterior';
+
+  @override
+  String get calendarPreviousYearsSemanticsLabel => 'Años anteriores';
+
+  @override
+  String get calendarShowDaysSemanticsHint => 'Mostrar los días';
+
+  @override
+  String get calendarShowMonthPickerSemanticsHint => 'Mostrar el selector de mes';
+
+  @override
+  String get calendarShowMonthYearPickerSemanticsHint => 'Mostrar el selector de mes y año';
+
+  @override
+  String get calendarShowYearPickerSemanticsHint => 'Mostrar el selector de año';
+
+  @override
+  String get calendarTodaySemanticsLabel => 'Hoy';
+
+  @override
+  String get contextMenuSemanticsLabel => 'Menú contextual';
+
+  @override
   String get dateFieldHint => 'Seleccionar fecha';
 
   @override
@@ -752,7 +1566,21 @@ class FLocalizationsEsEc extends FLocalizationsEs {
   String get shortDateSuffix => '';
 
   @override
+  String get dateTimePickerToday => 'Hoy';
+
+  @override
   String get dialogSemanticsLabel => 'Diálogo';
+
+  @override
+  String get headerBackSemanticsLabel => 'Atrás';
+
+  @override
+  String get headerCloseSemanticsLabel => 'Cerrar';
+
+  @override
+  String paginationPageSemanticsLabel(int page) {
+    return 'Página $page';
+  }
 
   @override
   String get popoverSemanticsLabel => 'Ventana emergente';
@@ -764,10 +1592,18 @@ class FLocalizationsEsEc extends FLocalizationsEs {
   String get multiSelectHint => 'Seleccionar elementos';
 
   @override
+  String get multiSelectTagSemanticsLabel => 'Quitar';
+
+  @override
   String get selectHint => 'Seleccione un elemento';
 
   @override
   String get selectSearchHint => 'Buscar';
+
+  @override
+  String selectResults(int count) {
+    return '$count resultados disponibles';
+  }
 
   @override
   String get selectScrollUpSemanticsLabel => 'Desplazarse hacia arriba';
@@ -777,6 +1613,25 @@ class FLocalizationsEsEc extends FLocalizationsEs {
 
   @override
   String get sheetSemanticsLabel => 'Hoja';
+
+  @override
+  String get sliderSwitchThumbsSemanticsHint => 'Presiona dos veces para cambiar de tirador';
+
+  @override
+  String get sliderSelectMinThumbSemanticsLabel => 'Seleccionar el tirador mínimo';
+
+  @override
+  String get sliderSelectMaxThumbSemanticsLabel => 'Seleccionar el tirador máximo';
+
+  @override
+  String sliderMinSemanticsValue(String value) {
+    return 'Mínimo, $value';
+  }
+
+  @override
+  String sliderMaxSemanticsValue(String value) {
+    return 'Máximo, $value';
+  }
 
   @override
   String get textFieldEmailLabel => 'Correo electrónico';
@@ -804,6 +1659,12 @@ class FLocalizationsEsEc extends FLocalizationsEs {
 
   @override
   String get timeFieldInvalidDateError => 'Hora inválida.';
+
+  @override
+  String get timePickerHourSemanticsLabel => 'Hora';
+
+  @override
+  String get timePickerMinuteSemanticsLabel => 'Minuto';
 }
 
 /// The translations for Spanish Castilian, as used in Guatemala (`es_GT`).
@@ -822,6 +1683,60 @@ class FLocalizationsEsGt extends FLocalizationsEs {
   String get autocompleteNoResults => 'No se encontraron coincidencias.';
 
   @override
+  String autocompleteResults(int count) {
+    return '$count resultados disponibles';
+  }
+
+  @override
+  String autocompleteSuggestion(String suggestion) {
+    return 'Sugerencia: $suggestion';
+  }
+
+  @override
+  String bottomNavigationBarTabSemanticsLabel(int tabIndex, int tabCount) {
+    return 'Pestaña $tabIndex de $tabCount';
+  }
+
+  @override
+  String get breadcrumbCollapsedSemanticsLabel => 'Más';
+
+  @override
+  String get calendarNextMonthSemanticsLabel => 'Mes siguiente';
+
+  @override
+  String get calendarNextYearSemanticsLabel => 'Año siguiente';
+
+  @override
+  String get calendarNextYearsSemanticsLabel => 'Años siguientes';
+
+  @override
+  String get calendarPreviousMonthSemanticsLabel => 'Mes anterior';
+
+  @override
+  String get calendarPreviousYearSemanticsLabel => 'Año anterior';
+
+  @override
+  String get calendarPreviousYearsSemanticsLabel => 'Años anteriores';
+
+  @override
+  String get calendarShowDaysSemanticsHint => 'Mostrar los días';
+
+  @override
+  String get calendarShowMonthPickerSemanticsHint => 'Mostrar el selector de mes';
+
+  @override
+  String get calendarShowMonthYearPickerSemanticsHint => 'Mostrar el selector de mes y año';
+
+  @override
+  String get calendarShowYearPickerSemanticsHint => 'Mostrar el selector de año';
+
+  @override
+  String get calendarTodaySemanticsLabel => 'Hoy';
+
+  @override
+  String get contextMenuSemanticsLabel => 'Menú contextual';
+
+  @override
   String get dateFieldHint => 'Seleccionar fecha';
 
   @override
@@ -834,7 +1749,21 @@ class FLocalizationsEsGt extends FLocalizationsEs {
   String get shortDateSuffix => '';
 
   @override
+  String get dateTimePickerToday => 'Hoy';
+
+  @override
   String get dialogSemanticsLabel => 'Diálogo';
+
+  @override
+  String get headerBackSemanticsLabel => 'Atrás';
+
+  @override
+  String get headerCloseSemanticsLabel => 'Cerrar';
+
+  @override
+  String paginationPageSemanticsLabel(int page) {
+    return 'Página $page';
+  }
 
   @override
   String get popoverSemanticsLabel => 'Ventana emergente';
@@ -846,10 +1775,18 @@ class FLocalizationsEsGt extends FLocalizationsEs {
   String get multiSelectHint => 'Seleccionar elementos';
 
   @override
+  String get multiSelectTagSemanticsLabel => 'Quitar';
+
+  @override
   String get selectHint => 'Seleccione un elemento';
 
   @override
   String get selectSearchHint => 'Buscar';
+
+  @override
+  String selectResults(int count) {
+    return '$count resultados disponibles';
+  }
 
   @override
   String get selectScrollUpSemanticsLabel => 'Desplazarse hacia arriba';
@@ -859,6 +1796,25 @@ class FLocalizationsEsGt extends FLocalizationsEs {
 
   @override
   String get sheetSemanticsLabel => 'Hoja';
+
+  @override
+  String get sliderSwitchThumbsSemanticsHint => 'Presiona dos veces para cambiar de tirador';
+
+  @override
+  String get sliderSelectMinThumbSemanticsLabel => 'Seleccionar el tirador mínimo';
+
+  @override
+  String get sliderSelectMaxThumbSemanticsLabel => 'Seleccionar el tirador máximo';
+
+  @override
+  String sliderMinSemanticsValue(String value) {
+    return 'Mínimo, $value';
+  }
+
+  @override
+  String sliderMaxSemanticsValue(String value) {
+    return 'Máximo, $value';
+  }
 
   @override
   String get textFieldEmailLabel => 'Correo electrónico';
@@ -886,6 +1842,12 @@ class FLocalizationsEsGt extends FLocalizationsEs {
 
   @override
   String get timeFieldInvalidDateError => 'Hora inválida.';
+
+  @override
+  String get timePickerHourSemanticsLabel => 'Hora';
+
+  @override
+  String get timePickerMinuteSemanticsLabel => 'Minuto';
 }
 
 /// The translations for Spanish Castilian, as used in Honduras (`es_HN`).
@@ -904,6 +1866,60 @@ class FLocalizationsEsHn extends FLocalizationsEs {
   String get autocompleteNoResults => 'No se encontraron coincidencias.';
 
   @override
+  String autocompleteResults(int count) {
+    return '$count resultados disponibles';
+  }
+
+  @override
+  String autocompleteSuggestion(String suggestion) {
+    return 'Sugerencia: $suggestion';
+  }
+
+  @override
+  String bottomNavigationBarTabSemanticsLabel(int tabIndex, int tabCount) {
+    return 'Pestaña $tabIndex de $tabCount';
+  }
+
+  @override
+  String get breadcrumbCollapsedSemanticsLabel => 'Más';
+
+  @override
+  String get calendarNextMonthSemanticsLabel => 'Mes siguiente';
+
+  @override
+  String get calendarNextYearSemanticsLabel => 'Año siguiente';
+
+  @override
+  String get calendarNextYearsSemanticsLabel => 'Años siguientes';
+
+  @override
+  String get calendarPreviousMonthSemanticsLabel => 'Mes anterior';
+
+  @override
+  String get calendarPreviousYearSemanticsLabel => 'Año anterior';
+
+  @override
+  String get calendarPreviousYearsSemanticsLabel => 'Años anteriores';
+
+  @override
+  String get calendarShowDaysSemanticsHint => 'Mostrar los días';
+
+  @override
+  String get calendarShowMonthPickerSemanticsHint => 'Mostrar el selector de mes';
+
+  @override
+  String get calendarShowMonthYearPickerSemanticsHint => 'Mostrar el selector de mes y año';
+
+  @override
+  String get calendarShowYearPickerSemanticsHint => 'Mostrar el selector de año';
+
+  @override
+  String get calendarTodaySemanticsLabel => 'Hoy';
+
+  @override
+  String get contextMenuSemanticsLabel => 'Menú contextual';
+
+  @override
   String get dateFieldHint => 'Seleccionar fecha';
 
   @override
@@ -916,7 +1932,21 @@ class FLocalizationsEsHn extends FLocalizationsEs {
   String get shortDateSuffix => '';
 
   @override
+  String get dateTimePickerToday => 'Hoy';
+
+  @override
   String get dialogSemanticsLabel => 'Diálogo';
+
+  @override
+  String get headerBackSemanticsLabel => 'Atrás';
+
+  @override
+  String get headerCloseSemanticsLabel => 'Cerrar';
+
+  @override
+  String paginationPageSemanticsLabel(int page) {
+    return 'Página $page';
+  }
 
   @override
   String get popoverSemanticsLabel => 'Ventana emergente';
@@ -928,10 +1958,18 @@ class FLocalizationsEsHn extends FLocalizationsEs {
   String get multiSelectHint => 'Seleccionar elementos';
 
   @override
+  String get multiSelectTagSemanticsLabel => 'Quitar';
+
+  @override
   String get selectHint => 'Seleccione un elemento';
 
   @override
   String get selectSearchHint => 'Buscar';
+
+  @override
+  String selectResults(int count) {
+    return '$count resultados disponibles';
+  }
 
   @override
   String get selectScrollUpSemanticsLabel => 'Desplazarse hacia arriba';
@@ -941,6 +1979,25 @@ class FLocalizationsEsHn extends FLocalizationsEs {
 
   @override
   String get sheetSemanticsLabel => 'Hoja';
+
+  @override
+  String get sliderSwitchThumbsSemanticsHint => 'Presiona dos veces para cambiar de tirador';
+
+  @override
+  String get sliderSelectMinThumbSemanticsLabel => 'Seleccionar el tirador mínimo';
+
+  @override
+  String get sliderSelectMaxThumbSemanticsLabel => 'Seleccionar el tirador máximo';
+
+  @override
+  String sliderMinSemanticsValue(String value) {
+    return 'Mínimo, $value';
+  }
+
+  @override
+  String sliderMaxSemanticsValue(String value) {
+    return 'Máximo, $value';
+  }
 
   @override
   String get textFieldEmailLabel => 'Correo electrónico';
@@ -968,6 +2025,12 @@ class FLocalizationsEsHn extends FLocalizationsEs {
 
   @override
   String get timeFieldInvalidDateError => 'Hora inválida.';
+
+  @override
+  String get timePickerHourSemanticsLabel => 'Hora';
+
+  @override
+  String get timePickerMinuteSemanticsLabel => 'Minuto';
 }
 
 /// The translations for Spanish Castilian, as used in Mexico (`es_MX`).
@@ -986,6 +2049,60 @@ class FLocalizationsEsMx extends FLocalizationsEs {
   String get autocompleteNoResults => 'No se encontraron coincidencias.';
 
   @override
+  String autocompleteResults(int count) {
+    return '$count resultados disponibles';
+  }
+
+  @override
+  String autocompleteSuggestion(String suggestion) {
+    return 'Sugerencia: $suggestion';
+  }
+
+  @override
+  String bottomNavigationBarTabSemanticsLabel(int tabIndex, int tabCount) {
+    return 'Pestaña $tabIndex de $tabCount';
+  }
+
+  @override
+  String get breadcrumbCollapsedSemanticsLabel => 'Más';
+
+  @override
+  String get calendarNextMonthSemanticsLabel => 'Mes siguiente';
+
+  @override
+  String get calendarNextYearSemanticsLabel => 'Año siguiente';
+
+  @override
+  String get calendarNextYearsSemanticsLabel => 'Años siguientes';
+
+  @override
+  String get calendarPreviousMonthSemanticsLabel => 'Mes anterior';
+
+  @override
+  String get calendarPreviousYearSemanticsLabel => 'Año anterior';
+
+  @override
+  String get calendarPreviousYearsSemanticsLabel => 'Años anteriores';
+
+  @override
+  String get calendarShowDaysSemanticsHint => 'Mostrar los días';
+
+  @override
+  String get calendarShowMonthPickerSemanticsHint => 'Mostrar el selector de mes';
+
+  @override
+  String get calendarShowMonthYearPickerSemanticsHint => 'Mostrar el selector de mes y año';
+
+  @override
+  String get calendarShowYearPickerSemanticsHint => 'Mostrar el selector de año';
+
+  @override
+  String get calendarTodaySemanticsLabel => 'Hoy';
+
+  @override
+  String get contextMenuSemanticsLabel => 'Menú contextual';
+
+  @override
   String get dateFieldHint => 'Seleccionar fecha';
 
   @override
@@ -998,7 +2115,21 @@ class FLocalizationsEsMx extends FLocalizationsEs {
   String get shortDateSuffix => '';
 
   @override
+  String get dateTimePickerToday => 'Hoy';
+
+  @override
   String get dialogSemanticsLabel => 'Diálogo';
+
+  @override
+  String get headerBackSemanticsLabel => 'Atrás';
+
+  @override
+  String get headerCloseSemanticsLabel => 'Cerrar';
+
+  @override
+  String paginationPageSemanticsLabel(int page) {
+    return 'Página $page';
+  }
 
   @override
   String get popoverSemanticsLabel => 'Ventana emergente';
@@ -1010,10 +2141,18 @@ class FLocalizationsEsMx extends FLocalizationsEs {
   String get multiSelectHint => 'Seleccionar elementos';
 
   @override
+  String get multiSelectTagSemanticsLabel => 'Quitar';
+
+  @override
   String get selectHint => 'Seleccione un elemento';
 
   @override
   String get selectSearchHint => 'Buscar';
+
+  @override
+  String selectResults(int count) {
+    return '$count resultados disponibles';
+  }
 
   @override
   String get selectScrollUpSemanticsLabel => 'Desplazarse hacia arriba';
@@ -1023,6 +2162,25 @@ class FLocalizationsEsMx extends FLocalizationsEs {
 
   @override
   String get sheetSemanticsLabel => 'Hoja';
+
+  @override
+  String get sliderSwitchThumbsSemanticsHint => 'Presiona dos veces para cambiar de tirador';
+
+  @override
+  String get sliderSelectMinThumbSemanticsLabel => 'Seleccionar el tirador mínimo';
+
+  @override
+  String get sliderSelectMaxThumbSemanticsLabel => 'Seleccionar el tirador máximo';
+
+  @override
+  String sliderMinSemanticsValue(String value) {
+    return 'Mínimo, $value';
+  }
+
+  @override
+  String sliderMaxSemanticsValue(String value) {
+    return 'Máximo, $value';
+  }
 
   @override
   String get textFieldEmailLabel => 'Correo electrónico';
@@ -1050,6 +2208,12 @@ class FLocalizationsEsMx extends FLocalizationsEs {
 
   @override
   String get timeFieldInvalidDateError => 'Hora inválida.';
+
+  @override
+  String get timePickerHourSemanticsLabel => 'Hora';
+
+  @override
+  String get timePickerMinuteSemanticsLabel => 'Minuto';
 }
 
 /// The translations for Spanish Castilian, as used in Nicaragua (`es_NI`).
@@ -1068,6 +2232,60 @@ class FLocalizationsEsNi extends FLocalizationsEs {
   String get autocompleteNoResults => 'No se encontraron coincidencias.';
 
   @override
+  String autocompleteResults(int count) {
+    return '$count resultados disponibles';
+  }
+
+  @override
+  String autocompleteSuggestion(String suggestion) {
+    return 'Sugerencia: $suggestion';
+  }
+
+  @override
+  String bottomNavigationBarTabSemanticsLabel(int tabIndex, int tabCount) {
+    return 'Pestaña $tabIndex de $tabCount';
+  }
+
+  @override
+  String get breadcrumbCollapsedSemanticsLabel => 'Más';
+
+  @override
+  String get calendarNextMonthSemanticsLabel => 'Mes siguiente';
+
+  @override
+  String get calendarNextYearSemanticsLabel => 'Año siguiente';
+
+  @override
+  String get calendarNextYearsSemanticsLabel => 'Años siguientes';
+
+  @override
+  String get calendarPreviousMonthSemanticsLabel => 'Mes anterior';
+
+  @override
+  String get calendarPreviousYearSemanticsLabel => 'Año anterior';
+
+  @override
+  String get calendarPreviousYearsSemanticsLabel => 'Años anteriores';
+
+  @override
+  String get calendarShowDaysSemanticsHint => 'Mostrar los días';
+
+  @override
+  String get calendarShowMonthPickerSemanticsHint => 'Mostrar el selector de mes';
+
+  @override
+  String get calendarShowMonthYearPickerSemanticsHint => 'Mostrar el selector de mes y año';
+
+  @override
+  String get calendarShowYearPickerSemanticsHint => 'Mostrar el selector de año';
+
+  @override
+  String get calendarTodaySemanticsLabel => 'Hoy';
+
+  @override
+  String get contextMenuSemanticsLabel => 'Menú contextual';
+
+  @override
   String get dateFieldHint => 'Seleccionar fecha';
 
   @override
@@ -1080,7 +2298,21 @@ class FLocalizationsEsNi extends FLocalizationsEs {
   String get shortDateSuffix => '';
 
   @override
+  String get dateTimePickerToday => 'Hoy';
+
+  @override
   String get dialogSemanticsLabel => 'Diálogo';
+
+  @override
+  String get headerBackSemanticsLabel => 'Atrás';
+
+  @override
+  String get headerCloseSemanticsLabel => 'Cerrar';
+
+  @override
+  String paginationPageSemanticsLabel(int page) {
+    return 'Página $page';
+  }
 
   @override
   String get popoverSemanticsLabel => 'Ventana emergente';
@@ -1092,10 +2324,18 @@ class FLocalizationsEsNi extends FLocalizationsEs {
   String get multiSelectHint => 'Seleccionar elementos';
 
   @override
+  String get multiSelectTagSemanticsLabel => 'Quitar';
+
+  @override
   String get selectHint => 'Seleccione un elemento';
 
   @override
   String get selectSearchHint => 'Buscar';
+
+  @override
+  String selectResults(int count) {
+    return '$count resultados disponibles';
+  }
 
   @override
   String get selectScrollUpSemanticsLabel => 'Desplazarse hacia arriba';
@@ -1105,6 +2345,25 @@ class FLocalizationsEsNi extends FLocalizationsEs {
 
   @override
   String get sheetSemanticsLabel => 'Hoja';
+
+  @override
+  String get sliderSwitchThumbsSemanticsHint => 'Presiona dos veces para cambiar de tirador';
+
+  @override
+  String get sliderSelectMinThumbSemanticsLabel => 'Seleccionar el tirador mínimo';
+
+  @override
+  String get sliderSelectMaxThumbSemanticsLabel => 'Seleccionar el tirador máximo';
+
+  @override
+  String sliderMinSemanticsValue(String value) {
+    return 'Mínimo, $value';
+  }
+
+  @override
+  String sliderMaxSemanticsValue(String value) {
+    return 'Máximo, $value';
+  }
 
   @override
   String get textFieldEmailLabel => 'Correo electrónico';
@@ -1132,6 +2391,12 @@ class FLocalizationsEsNi extends FLocalizationsEs {
 
   @override
   String get timeFieldInvalidDateError => 'Hora inválida.';
+
+  @override
+  String get timePickerHourSemanticsLabel => 'Hora';
+
+  @override
+  String get timePickerMinuteSemanticsLabel => 'Minuto';
 }
 
 /// The translations for Spanish Castilian, as used in Panama (`es_PA`).
@@ -1150,6 +2415,60 @@ class FLocalizationsEsPa extends FLocalizationsEs {
   String get autocompleteNoResults => 'No se encontraron coincidencias.';
 
   @override
+  String autocompleteResults(int count) {
+    return '$count resultados disponibles';
+  }
+
+  @override
+  String autocompleteSuggestion(String suggestion) {
+    return 'Sugerencia: $suggestion';
+  }
+
+  @override
+  String bottomNavigationBarTabSemanticsLabel(int tabIndex, int tabCount) {
+    return 'Pestaña $tabIndex de $tabCount';
+  }
+
+  @override
+  String get breadcrumbCollapsedSemanticsLabel => 'Más';
+
+  @override
+  String get calendarNextMonthSemanticsLabel => 'Mes siguiente';
+
+  @override
+  String get calendarNextYearSemanticsLabel => 'Año siguiente';
+
+  @override
+  String get calendarNextYearsSemanticsLabel => 'Años siguientes';
+
+  @override
+  String get calendarPreviousMonthSemanticsLabel => 'Mes anterior';
+
+  @override
+  String get calendarPreviousYearSemanticsLabel => 'Año anterior';
+
+  @override
+  String get calendarPreviousYearsSemanticsLabel => 'Años anteriores';
+
+  @override
+  String get calendarShowDaysSemanticsHint => 'Mostrar los días';
+
+  @override
+  String get calendarShowMonthPickerSemanticsHint => 'Mostrar el selector de mes';
+
+  @override
+  String get calendarShowMonthYearPickerSemanticsHint => 'Mostrar el selector de mes y año';
+
+  @override
+  String get calendarShowYearPickerSemanticsHint => 'Mostrar el selector de año';
+
+  @override
+  String get calendarTodaySemanticsLabel => 'Hoy';
+
+  @override
+  String get contextMenuSemanticsLabel => 'Menú contextual';
+
+  @override
   String get dateFieldHint => 'Seleccionar fecha';
 
   @override
@@ -1162,7 +2481,21 @@ class FLocalizationsEsPa extends FLocalizationsEs {
   String get shortDateSuffix => '';
 
   @override
+  String get dateTimePickerToday => 'Hoy';
+
+  @override
   String get dialogSemanticsLabel => 'Diálogo';
+
+  @override
+  String get headerBackSemanticsLabel => 'Atrás';
+
+  @override
+  String get headerCloseSemanticsLabel => 'Cerrar';
+
+  @override
+  String paginationPageSemanticsLabel(int page) {
+    return 'Página $page';
+  }
 
   @override
   String get popoverSemanticsLabel => 'Ventana emergente';
@@ -1174,10 +2507,18 @@ class FLocalizationsEsPa extends FLocalizationsEs {
   String get multiSelectHint => 'Seleccionar elementos';
 
   @override
+  String get multiSelectTagSemanticsLabel => 'Quitar';
+
+  @override
   String get selectHint => 'Seleccione un elemento';
 
   @override
   String get selectSearchHint => 'Buscar';
+
+  @override
+  String selectResults(int count) {
+    return '$count resultados disponibles';
+  }
 
   @override
   String get selectScrollUpSemanticsLabel => 'Desplazarse hacia arriba';
@@ -1187,6 +2528,25 @@ class FLocalizationsEsPa extends FLocalizationsEs {
 
   @override
   String get sheetSemanticsLabel => 'Hoja';
+
+  @override
+  String get sliderSwitchThumbsSemanticsHint => 'Presiona dos veces para cambiar de tirador';
+
+  @override
+  String get sliderSelectMinThumbSemanticsLabel => 'Seleccionar el tirador mínimo';
+
+  @override
+  String get sliderSelectMaxThumbSemanticsLabel => 'Seleccionar el tirador máximo';
+
+  @override
+  String sliderMinSemanticsValue(String value) {
+    return 'Mínimo, $value';
+  }
+
+  @override
+  String sliderMaxSemanticsValue(String value) {
+    return 'Máximo, $value';
+  }
 
   @override
   String get textFieldEmailLabel => 'Correo electrónico';
@@ -1214,6 +2574,12 @@ class FLocalizationsEsPa extends FLocalizationsEs {
 
   @override
   String get timeFieldInvalidDateError => 'Hora inválida.';
+
+  @override
+  String get timePickerHourSemanticsLabel => 'Hora';
+
+  @override
+  String get timePickerMinuteSemanticsLabel => 'Minuto';
 }
 
 /// The translations for Spanish Castilian, as used in Peru (`es_PE`).
@@ -1232,6 +2598,60 @@ class FLocalizationsEsPe extends FLocalizationsEs {
   String get autocompleteNoResults => 'No se encontraron coincidencias.';
 
   @override
+  String autocompleteResults(int count) {
+    return '$count resultados disponibles';
+  }
+
+  @override
+  String autocompleteSuggestion(String suggestion) {
+    return 'Sugerencia: $suggestion';
+  }
+
+  @override
+  String bottomNavigationBarTabSemanticsLabel(int tabIndex, int tabCount) {
+    return 'Pestaña $tabIndex de $tabCount';
+  }
+
+  @override
+  String get breadcrumbCollapsedSemanticsLabel => 'Más';
+
+  @override
+  String get calendarNextMonthSemanticsLabel => 'Mes siguiente';
+
+  @override
+  String get calendarNextYearSemanticsLabel => 'Año siguiente';
+
+  @override
+  String get calendarNextYearsSemanticsLabel => 'Años siguientes';
+
+  @override
+  String get calendarPreviousMonthSemanticsLabel => 'Mes anterior';
+
+  @override
+  String get calendarPreviousYearSemanticsLabel => 'Año anterior';
+
+  @override
+  String get calendarPreviousYearsSemanticsLabel => 'Años anteriores';
+
+  @override
+  String get calendarShowDaysSemanticsHint => 'Mostrar los días';
+
+  @override
+  String get calendarShowMonthPickerSemanticsHint => 'Mostrar el selector de mes';
+
+  @override
+  String get calendarShowMonthYearPickerSemanticsHint => 'Mostrar el selector de mes y año';
+
+  @override
+  String get calendarShowYearPickerSemanticsHint => 'Mostrar el selector de año';
+
+  @override
+  String get calendarTodaySemanticsLabel => 'Hoy';
+
+  @override
+  String get contextMenuSemanticsLabel => 'Menú contextual';
+
+  @override
   String get dateFieldHint => 'Seleccionar fecha';
 
   @override
@@ -1244,7 +2664,21 @@ class FLocalizationsEsPe extends FLocalizationsEs {
   String get shortDateSuffix => '';
 
   @override
+  String get dateTimePickerToday => 'Hoy';
+
+  @override
   String get dialogSemanticsLabel => 'Diálogo';
+
+  @override
+  String get headerBackSemanticsLabel => 'Atrás';
+
+  @override
+  String get headerCloseSemanticsLabel => 'Cerrar';
+
+  @override
+  String paginationPageSemanticsLabel(int page) {
+    return 'Página $page';
+  }
 
   @override
   String get popoverSemanticsLabel => 'Ventana emergente';
@@ -1256,10 +2690,18 @@ class FLocalizationsEsPe extends FLocalizationsEs {
   String get multiSelectHint => 'Seleccionar elementos';
 
   @override
+  String get multiSelectTagSemanticsLabel => 'Quitar';
+
+  @override
   String get selectHint => 'Seleccione un elemento';
 
   @override
   String get selectSearchHint => 'Buscar';
+
+  @override
+  String selectResults(int count) {
+    return '$count resultados disponibles';
+  }
 
   @override
   String get selectScrollUpSemanticsLabel => 'Desplazarse hacia arriba';
@@ -1269,6 +2711,25 @@ class FLocalizationsEsPe extends FLocalizationsEs {
 
   @override
   String get sheetSemanticsLabel => 'Hoja';
+
+  @override
+  String get sliderSwitchThumbsSemanticsHint => 'Presiona dos veces para cambiar de tirador';
+
+  @override
+  String get sliderSelectMinThumbSemanticsLabel => 'Seleccionar el tirador mínimo';
+
+  @override
+  String get sliderSelectMaxThumbSemanticsLabel => 'Seleccionar el tirador máximo';
+
+  @override
+  String sliderMinSemanticsValue(String value) {
+    return 'Mínimo, $value';
+  }
+
+  @override
+  String sliderMaxSemanticsValue(String value) {
+    return 'Máximo, $value';
+  }
 
   @override
   String get textFieldEmailLabel => 'Correo electrónico';
@@ -1296,6 +2757,12 @@ class FLocalizationsEsPe extends FLocalizationsEs {
 
   @override
   String get timeFieldInvalidDateError => 'Hora inválida.';
+
+  @override
+  String get timePickerHourSemanticsLabel => 'Hora';
+
+  @override
+  String get timePickerMinuteSemanticsLabel => 'Minuto';
 }
 
 /// The translations for Spanish Castilian, as used in Puerto Rico (`es_PR`).
@@ -1314,6 +2781,60 @@ class FLocalizationsEsPr extends FLocalizationsEs {
   String get autocompleteNoResults => 'No se encontraron coincidencias.';
 
   @override
+  String autocompleteResults(int count) {
+    return '$count resultados disponibles';
+  }
+
+  @override
+  String autocompleteSuggestion(String suggestion) {
+    return 'Sugerencia: $suggestion';
+  }
+
+  @override
+  String bottomNavigationBarTabSemanticsLabel(int tabIndex, int tabCount) {
+    return 'Pestaña $tabIndex de $tabCount';
+  }
+
+  @override
+  String get breadcrumbCollapsedSemanticsLabel => 'Más';
+
+  @override
+  String get calendarNextMonthSemanticsLabel => 'Mes siguiente';
+
+  @override
+  String get calendarNextYearSemanticsLabel => 'Año siguiente';
+
+  @override
+  String get calendarNextYearsSemanticsLabel => 'Años siguientes';
+
+  @override
+  String get calendarPreviousMonthSemanticsLabel => 'Mes anterior';
+
+  @override
+  String get calendarPreviousYearSemanticsLabel => 'Año anterior';
+
+  @override
+  String get calendarPreviousYearsSemanticsLabel => 'Años anteriores';
+
+  @override
+  String get calendarShowDaysSemanticsHint => 'Mostrar los días';
+
+  @override
+  String get calendarShowMonthPickerSemanticsHint => 'Mostrar el selector de mes';
+
+  @override
+  String get calendarShowMonthYearPickerSemanticsHint => 'Mostrar el selector de mes y año';
+
+  @override
+  String get calendarShowYearPickerSemanticsHint => 'Mostrar el selector de año';
+
+  @override
+  String get calendarTodaySemanticsLabel => 'Hoy';
+
+  @override
+  String get contextMenuSemanticsLabel => 'Menú contextual';
+
+  @override
   String get dateFieldHint => 'Seleccionar fecha';
 
   @override
@@ -1326,7 +2847,21 @@ class FLocalizationsEsPr extends FLocalizationsEs {
   String get shortDateSuffix => '';
 
   @override
+  String get dateTimePickerToday => 'Hoy';
+
+  @override
   String get dialogSemanticsLabel => 'Diálogo';
+
+  @override
+  String get headerBackSemanticsLabel => 'Atrás';
+
+  @override
+  String get headerCloseSemanticsLabel => 'Cerrar';
+
+  @override
+  String paginationPageSemanticsLabel(int page) {
+    return 'Página $page';
+  }
 
   @override
   String get popoverSemanticsLabel => 'Ventana emergente';
@@ -1338,10 +2873,18 @@ class FLocalizationsEsPr extends FLocalizationsEs {
   String get multiSelectHint => 'Seleccionar elementos';
 
   @override
+  String get multiSelectTagSemanticsLabel => 'Quitar';
+
+  @override
   String get selectHint => 'Seleccione un elemento';
 
   @override
   String get selectSearchHint => 'Buscar';
+
+  @override
+  String selectResults(int count) {
+    return '$count resultados disponibles';
+  }
 
   @override
   String get selectScrollUpSemanticsLabel => 'Desplazarse hacia arriba';
@@ -1351,6 +2894,25 @@ class FLocalizationsEsPr extends FLocalizationsEs {
 
   @override
   String get sheetSemanticsLabel => 'Hoja';
+
+  @override
+  String get sliderSwitchThumbsSemanticsHint => 'Presiona dos veces para cambiar de tirador';
+
+  @override
+  String get sliderSelectMinThumbSemanticsLabel => 'Seleccionar el tirador mínimo';
+
+  @override
+  String get sliderSelectMaxThumbSemanticsLabel => 'Seleccionar el tirador máximo';
+
+  @override
+  String sliderMinSemanticsValue(String value) {
+    return 'Mínimo, $value';
+  }
+
+  @override
+  String sliderMaxSemanticsValue(String value) {
+    return 'Máximo, $value';
+  }
 
   @override
   String get textFieldEmailLabel => 'Correo electrónico';
@@ -1378,6 +2940,12 @@ class FLocalizationsEsPr extends FLocalizationsEs {
 
   @override
   String get timeFieldInvalidDateError => 'Hora inválida.';
+
+  @override
+  String get timePickerHourSemanticsLabel => 'Hora';
+
+  @override
+  String get timePickerMinuteSemanticsLabel => 'Minuto';
 }
 
 /// The translations for Spanish Castilian, as used in Paraguay (`es_PY`).
@@ -1396,6 +2964,60 @@ class FLocalizationsEsPy extends FLocalizationsEs {
   String get autocompleteNoResults => 'No se encontraron coincidencias.';
 
   @override
+  String autocompleteResults(int count) {
+    return '$count resultados disponibles';
+  }
+
+  @override
+  String autocompleteSuggestion(String suggestion) {
+    return 'Sugerencia: $suggestion';
+  }
+
+  @override
+  String bottomNavigationBarTabSemanticsLabel(int tabIndex, int tabCount) {
+    return 'Pestaña $tabIndex de $tabCount';
+  }
+
+  @override
+  String get breadcrumbCollapsedSemanticsLabel => 'Más';
+
+  @override
+  String get calendarNextMonthSemanticsLabel => 'Mes siguiente';
+
+  @override
+  String get calendarNextYearSemanticsLabel => 'Año siguiente';
+
+  @override
+  String get calendarNextYearsSemanticsLabel => 'Años siguientes';
+
+  @override
+  String get calendarPreviousMonthSemanticsLabel => 'Mes anterior';
+
+  @override
+  String get calendarPreviousYearSemanticsLabel => 'Año anterior';
+
+  @override
+  String get calendarPreviousYearsSemanticsLabel => 'Años anteriores';
+
+  @override
+  String get calendarShowDaysSemanticsHint => 'Mostrar los días';
+
+  @override
+  String get calendarShowMonthPickerSemanticsHint => 'Mostrar el selector de mes';
+
+  @override
+  String get calendarShowMonthYearPickerSemanticsHint => 'Mostrar el selector de mes y año';
+
+  @override
+  String get calendarShowYearPickerSemanticsHint => 'Mostrar el selector de año';
+
+  @override
+  String get calendarTodaySemanticsLabel => 'Hoy';
+
+  @override
+  String get contextMenuSemanticsLabel => 'Menú contextual';
+
+  @override
   String get dateFieldHint => 'Seleccionar fecha';
 
   @override
@@ -1408,7 +3030,21 @@ class FLocalizationsEsPy extends FLocalizationsEs {
   String get shortDateSuffix => '';
 
   @override
+  String get dateTimePickerToday => 'Hoy';
+
+  @override
   String get dialogSemanticsLabel => 'Diálogo';
+
+  @override
+  String get headerBackSemanticsLabel => 'Atrás';
+
+  @override
+  String get headerCloseSemanticsLabel => 'Cerrar';
+
+  @override
+  String paginationPageSemanticsLabel(int page) {
+    return 'Página $page';
+  }
 
   @override
   String get popoverSemanticsLabel => 'Ventana emergente';
@@ -1420,10 +3056,18 @@ class FLocalizationsEsPy extends FLocalizationsEs {
   String get multiSelectHint => 'Seleccionar elementos';
 
   @override
+  String get multiSelectTagSemanticsLabel => 'Quitar';
+
+  @override
   String get selectHint => 'Seleccione un elemento';
 
   @override
   String get selectSearchHint => 'Buscar';
+
+  @override
+  String selectResults(int count) {
+    return '$count resultados disponibles';
+  }
 
   @override
   String get selectScrollUpSemanticsLabel => 'Desplazarse hacia arriba';
@@ -1433,6 +3077,25 @@ class FLocalizationsEsPy extends FLocalizationsEs {
 
   @override
   String get sheetSemanticsLabel => 'inferior';
+
+  @override
+  String get sliderSwitchThumbsSemanticsHint => 'Presiona dos veces para cambiar de tirador';
+
+  @override
+  String get sliderSelectMinThumbSemanticsLabel => 'Seleccionar el tirador mínimo';
+
+  @override
+  String get sliderSelectMaxThumbSemanticsLabel => 'Seleccionar el tirador máximo';
+
+  @override
+  String sliderMinSemanticsValue(String value) {
+    return 'Mínimo, $value';
+  }
+
+  @override
+  String sliderMaxSemanticsValue(String value) {
+    return 'Máximo, $value';
+  }
 
   @override
   String get textFieldEmailLabel => 'Correo electrónico';
@@ -1460,6 +3123,12 @@ class FLocalizationsEsPy extends FLocalizationsEs {
 
   @override
   String get timeFieldInvalidDateError => 'Hora inválida.';
+
+  @override
+  String get timePickerHourSemanticsLabel => 'Hora';
+
+  @override
+  String get timePickerMinuteSemanticsLabel => 'Minuto';
 }
 
 /// The translations for Spanish Castilian, as used in El Salvador (`es_SV`).
@@ -1478,6 +3147,60 @@ class FLocalizationsEsSv extends FLocalizationsEs {
   String get autocompleteNoResults => 'No se encontraron coincidencias.';
 
   @override
+  String autocompleteResults(int count) {
+    return '$count resultados disponibles';
+  }
+
+  @override
+  String autocompleteSuggestion(String suggestion) {
+    return 'Sugerencia: $suggestion';
+  }
+
+  @override
+  String bottomNavigationBarTabSemanticsLabel(int tabIndex, int tabCount) {
+    return 'Pestaña $tabIndex de $tabCount';
+  }
+
+  @override
+  String get breadcrumbCollapsedSemanticsLabel => 'Más';
+
+  @override
+  String get calendarNextMonthSemanticsLabel => 'Mes siguiente';
+
+  @override
+  String get calendarNextYearSemanticsLabel => 'Año siguiente';
+
+  @override
+  String get calendarNextYearsSemanticsLabel => 'Años siguientes';
+
+  @override
+  String get calendarPreviousMonthSemanticsLabel => 'Mes anterior';
+
+  @override
+  String get calendarPreviousYearSemanticsLabel => 'Año anterior';
+
+  @override
+  String get calendarPreviousYearsSemanticsLabel => 'Años anteriores';
+
+  @override
+  String get calendarShowDaysSemanticsHint => 'Mostrar los días';
+
+  @override
+  String get calendarShowMonthPickerSemanticsHint => 'Mostrar el selector de mes';
+
+  @override
+  String get calendarShowMonthYearPickerSemanticsHint => 'Mostrar el selector de mes y año';
+
+  @override
+  String get calendarShowYearPickerSemanticsHint => 'Mostrar el selector de año';
+
+  @override
+  String get calendarTodaySemanticsLabel => 'Hoy';
+
+  @override
+  String get contextMenuSemanticsLabel => 'Menú contextual';
+
+  @override
   String get dateFieldHint => 'Seleccionar fecha';
 
   @override
@@ -1490,7 +3213,21 @@ class FLocalizationsEsSv extends FLocalizationsEs {
   String get shortDateSuffix => '';
 
   @override
+  String get dateTimePickerToday => 'Hoy';
+
+  @override
   String get dialogSemanticsLabel => 'Diálogo';
+
+  @override
+  String get headerBackSemanticsLabel => 'Atrás';
+
+  @override
+  String get headerCloseSemanticsLabel => 'Cerrar';
+
+  @override
+  String paginationPageSemanticsLabel(int page) {
+    return 'Página $page';
+  }
 
   @override
   String get popoverSemanticsLabel => 'Ventana emergente';
@@ -1502,10 +3239,18 @@ class FLocalizationsEsSv extends FLocalizationsEs {
   String get multiSelectHint => 'Seleccionar elementos';
 
   @override
+  String get multiSelectTagSemanticsLabel => 'Quitar';
+
+  @override
   String get selectHint => 'Seleccione un elemento';
 
   @override
   String get selectSearchHint => 'Buscar';
+
+  @override
+  String selectResults(int count) {
+    return '$count resultados disponibles';
+  }
 
   @override
   String get selectScrollUpSemanticsLabel => 'Desplazarse hacia arriba';
@@ -1515,6 +3260,25 @@ class FLocalizationsEsSv extends FLocalizationsEs {
 
   @override
   String get sheetSemanticsLabel => 'Hoja';
+
+  @override
+  String get sliderSwitchThumbsSemanticsHint => 'Presiona dos veces para cambiar de tirador';
+
+  @override
+  String get sliderSelectMinThumbSemanticsLabel => 'Seleccionar el tirador mínimo';
+
+  @override
+  String get sliderSelectMaxThumbSemanticsLabel => 'Seleccionar el tirador máximo';
+
+  @override
+  String sliderMinSemanticsValue(String value) {
+    return 'Mínimo, $value';
+  }
+
+  @override
+  String sliderMaxSemanticsValue(String value) {
+    return 'Máximo, $value';
+  }
 
   @override
   String get textFieldEmailLabel => 'Correo electrónico';
@@ -1542,6 +3306,12 @@ class FLocalizationsEsSv extends FLocalizationsEs {
 
   @override
   String get timeFieldInvalidDateError => 'Hora inválida.';
+
+  @override
+  String get timePickerHourSemanticsLabel => 'Hora';
+
+  @override
+  String get timePickerMinuteSemanticsLabel => 'Minuto';
 }
 
 /// The translations for Spanish Castilian, as used in the United States (`es_US`).
@@ -1560,6 +3330,60 @@ class FLocalizationsEsUs extends FLocalizationsEs {
   String get autocompleteNoResults => 'No se encontraron coincidencias.';
 
   @override
+  String autocompleteResults(int count) {
+    return '$count resultados disponibles';
+  }
+
+  @override
+  String autocompleteSuggestion(String suggestion) {
+    return 'Sugerencia: $suggestion';
+  }
+
+  @override
+  String bottomNavigationBarTabSemanticsLabel(int tabIndex, int tabCount) {
+    return 'Pestaña $tabIndex de $tabCount';
+  }
+
+  @override
+  String get breadcrumbCollapsedSemanticsLabel => 'Más';
+
+  @override
+  String get calendarNextMonthSemanticsLabel => 'Mes siguiente';
+
+  @override
+  String get calendarNextYearSemanticsLabel => 'Año siguiente';
+
+  @override
+  String get calendarNextYearsSemanticsLabel => 'Años siguientes';
+
+  @override
+  String get calendarPreviousMonthSemanticsLabel => 'Mes anterior';
+
+  @override
+  String get calendarPreviousYearSemanticsLabel => 'Año anterior';
+
+  @override
+  String get calendarPreviousYearsSemanticsLabel => 'Años anteriores';
+
+  @override
+  String get calendarShowDaysSemanticsHint => 'Mostrar los días';
+
+  @override
+  String get calendarShowMonthPickerSemanticsHint => 'Mostrar el selector de mes';
+
+  @override
+  String get calendarShowMonthYearPickerSemanticsHint => 'Mostrar el selector de mes y año';
+
+  @override
+  String get calendarShowYearPickerSemanticsHint => 'Mostrar el selector de año';
+
+  @override
+  String get calendarTodaySemanticsLabel => 'Hoy';
+
+  @override
+  String get contextMenuSemanticsLabel => 'Menú contextual';
+
+  @override
   String get dateFieldHint => 'Seleccionar fecha';
 
   @override
@@ -1572,7 +3396,21 @@ class FLocalizationsEsUs extends FLocalizationsEs {
   String get shortDateSuffix => '';
 
   @override
+  String get dateTimePickerToday => 'Hoy';
+
+  @override
   String get dialogSemanticsLabel => 'Diálogo';
+
+  @override
+  String get headerBackSemanticsLabel => 'Atrás';
+
+  @override
+  String get headerCloseSemanticsLabel => 'Cerrar';
+
+  @override
+  String paginationPageSemanticsLabel(int page) {
+    return 'Página $page';
+  }
 
   @override
   String get popoverSemanticsLabel => 'Ventana emergente';
@@ -1584,10 +3422,18 @@ class FLocalizationsEsUs extends FLocalizationsEs {
   String get multiSelectHint => 'Seleccionar elementos';
 
   @override
+  String get multiSelectTagSemanticsLabel => 'Quitar';
+
+  @override
   String get selectHint => 'Seleccione un elemento';
 
   @override
   String get selectSearchHint => 'Buscar';
+
+  @override
+  String selectResults(int count) {
+    return '$count resultados disponibles';
+  }
 
   @override
   String get selectScrollUpSemanticsLabel => 'Desplazarse hacia arriba';
@@ -1597,6 +3443,25 @@ class FLocalizationsEsUs extends FLocalizationsEs {
 
   @override
   String get sheetSemanticsLabel => 'Hoja';
+
+  @override
+  String get sliderSwitchThumbsSemanticsHint => 'Presiona dos veces para cambiar de tirador';
+
+  @override
+  String get sliderSelectMinThumbSemanticsLabel => 'Seleccionar el tirador mínimo';
+
+  @override
+  String get sliderSelectMaxThumbSemanticsLabel => 'Seleccionar el tirador máximo';
+
+  @override
+  String sliderMinSemanticsValue(String value) {
+    return 'Mínimo, $value';
+  }
+
+  @override
+  String sliderMaxSemanticsValue(String value) {
+    return 'Máximo, $value';
+  }
 
   @override
   String get textFieldEmailLabel => 'Correo electrónico';
@@ -1614,7 +3479,7 @@ class FLocalizationsEsUs extends FLocalizationsEs {
   String get timeFieldTimeSeparator => ':';
 
   @override
-  String get timeFieldPeriodSeparator => ' ';
+  String get timeFieldPeriodSeparator => ' ';
 
   @override
   String get timeFieldSuffix => '';
@@ -1624,6 +3489,12 @@ class FLocalizationsEsUs extends FLocalizationsEs {
 
   @override
   String get timeFieldInvalidDateError => 'Hora inválida.';
+
+  @override
+  String get timePickerHourSemanticsLabel => 'Hora';
+
+  @override
+  String get timePickerMinuteSemanticsLabel => 'Minuto';
 }
 
 /// The translations for Spanish Castilian, as used in Uruguay (`es_UY`).
@@ -1642,6 +3513,60 @@ class FLocalizationsEsUy extends FLocalizationsEs {
   String get autocompleteNoResults => 'No se encontraron coincidencias.';
 
   @override
+  String autocompleteResults(int count) {
+    return '$count resultados disponibles';
+  }
+
+  @override
+  String autocompleteSuggestion(String suggestion) {
+    return 'Sugerencia: $suggestion';
+  }
+
+  @override
+  String bottomNavigationBarTabSemanticsLabel(int tabIndex, int tabCount) {
+    return 'Pestaña $tabIndex de $tabCount';
+  }
+
+  @override
+  String get breadcrumbCollapsedSemanticsLabel => 'Más';
+
+  @override
+  String get calendarNextMonthSemanticsLabel => 'Mes siguiente';
+
+  @override
+  String get calendarNextYearSemanticsLabel => 'Año siguiente';
+
+  @override
+  String get calendarNextYearsSemanticsLabel => 'Años siguientes';
+
+  @override
+  String get calendarPreviousMonthSemanticsLabel => 'Mes anterior';
+
+  @override
+  String get calendarPreviousYearSemanticsLabel => 'Año anterior';
+
+  @override
+  String get calendarPreviousYearsSemanticsLabel => 'Años anteriores';
+
+  @override
+  String get calendarShowDaysSemanticsHint => 'Mostrar los días';
+
+  @override
+  String get calendarShowMonthPickerSemanticsHint => 'Mostrar el selector de mes';
+
+  @override
+  String get calendarShowMonthYearPickerSemanticsHint => 'Mostrar el selector de mes y año';
+
+  @override
+  String get calendarShowYearPickerSemanticsHint => 'Mostrar el selector de año';
+
+  @override
+  String get calendarTodaySemanticsLabel => 'Hoy';
+
+  @override
+  String get contextMenuSemanticsLabel => 'Menú contextual';
+
+  @override
   String get dateFieldHint => 'Seleccionar fecha';
 
   @override
@@ -1654,7 +3579,21 @@ class FLocalizationsEsUy extends FLocalizationsEs {
   String get shortDateSuffix => '';
 
   @override
+  String get dateTimePickerToday => 'Hoy';
+
+  @override
   String get dialogSemanticsLabel => 'Diálogo';
+
+  @override
+  String get headerBackSemanticsLabel => 'Atrás';
+
+  @override
+  String get headerCloseSemanticsLabel => 'Cerrar';
+
+  @override
+  String paginationPageSemanticsLabel(int page) {
+    return 'Página $page';
+  }
 
   @override
   String get popoverSemanticsLabel => 'Ventana emergente';
@@ -1666,10 +3605,18 @@ class FLocalizationsEsUy extends FLocalizationsEs {
   String get multiSelectHint => 'Seleccionar elementos';
 
   @override
+  String get multiSelectTagSemanticsLabel => 'Quitar';
+
+  @override
   String get selectHint => 'Seleccione un elemento';
 
   @override
   String get selectSearchHint => 'Buscar';
+
+  @override
+  String selectResults(int count) {
+    return '$count resultados disponibles';
+  }
 
   @override
   String get selectScrollUpSemanticsLabel => 'Desplazarse hacia arriba';
@@ -1679,6 +3626,25 @@ class FLocalizationsEsUy extends FLocalizationsEs {
 
   @override
   String get sheetSemanticsLabel => 'Hoja';
+
+  @override
+  String get sliderSwitchThumbsSemanticsHint => 'Presiona dos veces para cambiar de tirador';
+
+  @override
+  String get sliderSelectMinThumbSemanticsLabel => 'Seleccionar el tirador mínimo';
+
+  @override
+  String get sliderSelectMaxThumbSemanticsLabel => 'Seleccionar el tirador máximo';
+
+  @override
+  String sliderMinSemanticsValue(String value) {
+    return 'Mínimo, $value';
+  }
+
+  @override
+  String sliderMaxSemanticsValue(String value) {
+    return 'Máximo, $value';
+  }
 
   @override
   String get textFieldEmailLabel => 'Correo electrónico';
@@ -1706,6 +3672,12 @@ class FLocalizationsEsUy extends FLocalizationsEs {
 
   @override
   String get timeFieldInvalidDateError => 'Hora inválida.';
+
+  @override
+  String get timePickerHourSemanticsLabel => 'Hora';
+
+  @override
+  String get timePickerMinuteSemanticsLabel => 'Minuto';
 }
 
 /// The translations for Spanish Castilian, as used in Venezuela (`es_VE`).
@@ -1724,6 +3696,60 @@ class FLocalizationsEsVe extends FLocalizationsEs {
   String get autocompleteNoResults => 'No se encontraron coincidencias.';
 
   @override
+  String autocompleteResults(int count) {
+    return '$count resultados disponibles';
+  }
+
+  @override
+  String autocompleteSuggestion(String suggestion) {
+    return 'Sugerencia: $suggestion';
+  }
+
+  @override
+  String bottomNavigationBarTabSemanticsLabel(int tabIndex, int tabCount) {
+    return 'Pestaña $tabIndex de $tabCount';
+  }
+
+  @override
+  String get breadcrumbCollapsedSemanticsLabel => 'Más';
+
+  @override
+  String get calendarNextMonthSemanticsLabel => 'Mes siguiente';
+
+  @override
+  String get calendarNextYearSemanticsLabel => 'Año siguiente';
+
+  @override
+  String get calendarNextYearsSemanticsLabel => 'Años siguientes';
+
+  @override
+  String get calendarPreviousMonthSemanticsLabel => 'Mes anterior';
+
+  @override
+  String get calendarPreviousYearSemanticsLabel => 'Año anterior';
+
+  @override
+  String get calendarPreviousYearsSemanticsLabel => 'Años anteriores';
+
+  @override
+  String get calendarShowDaysSemanticsHint => 'Mostrar los días';
+
+  @override
+  String get calendarShowMonthPickerSemanticsHint => 'Mostrar el selector de mes';
+
+  @override
+  String get calendarShowMonthYearPickerSemanticsHint => 'Mostrar el selector de mes y año';
+
+  @override
+  String get calendarShowYearPickerSemanticsHint => 'Mostrar el selector de año';
+
+  @override
+  String get calendarTodaySemanticsLabel => 'Hoy';
+
+  @override
+  String get contextMenuSemanticsLabel => 'Menú contextual';
+
+  @override
   String get dateFieldHint => 'Seleccionar fecha';
 
   @override
@@ -1736,7 +3762,21 @@ class FLocalizationsEsVe extends FLocalizationsEs {
   String get shortDateSuffix => '';
 
   @override
+  String get dateTimePickerToday => 'Hoy';
+
+  @override
   String get dialogSemanticsLabel => 'Diálogo';
+
+  @override
+  String get headerBackSemanticsLabel => 'Atrás';
+
+  @override
+  String get headerCloseSemanticsLabel => 'Cerrar';
+
+  @override
+  String paginationPageSemanticsLabel(int page) {
+    return 'Página $page';
+  }
 
   @override
   String get popoverSemanticsLabel => 'Ventana emergente';
@@ -1748,10 +3788,18 @@ class FLocalizationsEsVe extends FLocalizationsEs {
   String get multiSelectHint => 'Seleccionar elementos';
 
   @override
+  String get multiSelectTagSemanticsLabel => 'Quitar';
+
+  @override
   String get selectHint => 'Seleccione un elemento';
 
   @override
   String get selectSearchHint => 'Buscar';
+
+  @override
+  String selectResults(int count) {
+    return '$count resultados disponibles';
+  }
 
   @override
   String get selectScrollUpSemanticsLabel => 'Desplazarse hacia arriba';
@@ -1761,6 +3809,25 @@ class FLocalizationsEsVe extends FLocalizationsEs {
 
   @override
   String get sheetSemanticsLabel => 'Hoja';
+
+  @override
+  String get sliderSwitchThumbsSemanticsHint => 'Presiona dos veces para cambiar de tirador';
+
+  @override
+  String get sliderSelectMinThumbSemanticsLabel => 'Seleccionar el tirador mínimo';
+
+  @override
+  String get sliderSelectMaxThumbSemanticsLabel => 'Seleccionar el tirador máximo';
+
+  @override
+  String sliderMinSemanticsValue(String value) {
+    return 'Mínimo, $value';
+  }
+
+  @override
+  String sliderMaxSemanticsValue(String value) {
+    return 'Máximo, $value';
+  }
 
   @override
   String get textFieldEmailLabel => 'Correo electrónico';
@@ -1788,4 +3855,10 @@ class FLocalizationsEsVe extends FLocalizationsEs {
 
   @override
   String get timeFieldInvalidDateError => 'Hora inválida.';
+
+  @override
+  String get timePickerHourSemanticsLabel => 'Hora';
+
+  @override
+  String get timePickerMinuteSemanticsLabel => 'Minuto';
 }

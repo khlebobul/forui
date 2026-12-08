@@ -21,7 +21,7 @@ class ContentData extends InheritedWidget {
   final FAutocompleteSectionStyle style;
   final bool enabled;
 
-  const ContentData({required this.style, required this.enabled, required super.child, super.key});
+  const new({required this.style, required this.enabled, required super.child, super.key});
 
   @override
   bool updateShouldNotify(ContentData old) => style != old.style || enabled != old.enabled;
@@ -36,20 +36,21 @@ class ContentData extends InheritedWidget {
 }
 
 @internal
-class Content extends StatelessWidget {
+class Content<T> extends StatelessWidget {
   final FAutocompleteController controller;
   final FAutocompleteContentStyle style;
   final bool enabled;
   final ScrollController? scrollController;
   final ScrollPhysics physics;
   final FItemDivider divider;
-  final FutureOr<Iterable<String>> data;
+  final FutureOr<Iterable<T>> data;
   final Widget Function(BuildContext context, FAutocompleteContentStyle style) loadingBuilder;
-  final FAutoCompleteContentBuilder builder;
+  final FAutocompleteContentBuilder<T> builder;
   final Widget Function(BuildContext context, FAutocompleteContentStyle style) emptyBuilder;
-  final Widget Function(BuildContext context, Object? error, StackTrace stackTrace)? errorBuilder;
+  final Widget Function(BuildContext context, FAutocompleteContentStyle style, Object? error, StackTrace stackTrace)
+  errorBuilder;
 
-  const Content({
+  const new({
     required this.controller,
     required this.style,
     required this.enabled,
@@ -69,16 +70,12 @@ class Content extends StatelessWidget {
     mainAxisSize: .min,
     children: [
       switch (data) {
-        final Iterable<String> data => _content(context, data),
-        final Future<Iterable<String>> future => FutureBuilder(
+        final Iterable<T> data => _content(context, data),
+        final Future<Iterable<T>> future => FutureBuilder(
           future: future,
           builder: (context, snapshot) => switch (snapshot.connectionState) {
-            ConnectionState.waiting => Center(child: loadingBuilder(context, style)),
-            _ when snapshot.hasError && errorBuilder != null => errorBuilder!.call(
-              context,
-              snapshot.error,
-              snapshot.stackTrace!,
-            ),
+            .waiting => Center(child: loadingBuilder(context, style)),
+            _ when snapshot.hasError => errorBuilder(context, style, snapshot.error, snapshot.stackTrace!),
             _ => _content(context, snapshot.data ?? []),
           },
         ),
@@ -86,7 +83,7 @@ class Content extends StatelessWidget {
     ],
   );
 
-  Widget _content(BuildContext context, Iterable<String> values) {
+  Widget _content(BuildContext context, Iterable<T> values) {
     final children = builder(context, controller.text, values);
     if (children.isEmpty) {
       return Center(child: emptyBuilder(context, style));
@@ -110,7 +107,7 @@ class Content extends StatelessWidget {
               for (final (i, child) in children.indexed)
                 FInheritedItemData(
                   data: FItemData(
-                    style: itemStyle,
+                    styles: .all(itemStyle),
                     dividerColor: sectionStyle.dividerColor,
                     dividerWidth: sectionStyle.dividerWidth,
                     divider: i == children.length - 1 ? FItemDivider.none : divider,
@@ -147,40 +144,35 @@ class Content extends StatelessWidget {
 }
 
 /// An [FAutocomplete]'s content style.
-class FAutocompleteContentStyle extends FPopoverStyle with Diagnosticable, _$FAutocompleteContentStyleFunctions {
+class FAutocompleteContentStyle({
   /// The default text style when there are no results.
-  @override
-  final TextStyle emptyTextStyle;
-
-  /// The padding surrounding the content. Defaults to `const EdgeInsets.symmetric(vertical: 5)`.
-  @override
-  final EdgeInsetsGeometry padding;
+  @override required final TextStyle emptyTextStyle,
 
   /// The loading progress's style.
-  @override
-  final FCircularProgressStyle progressStyle;
+  @override required final FCircularProgressStyle progressStyle,
 
   /// The section's style.
-  @override
-  final FAutocompleteSectionStyle sectionStyle;
+  @override required final FAutocompleteSectionStyle sectionStyle,
+  required super.decoration,
 
+  /// The padding surrounding the content. Defaults to `const EdgeInsets.symmetric(vertical: 6)`.
+  @override final EdgeInsetsGeometry padding = const .symmetric(vertical: 6),
+  super.barrierFilter,
+  super.backgroundFilter,
+  super.popoverPadding,
+  super.arrowStyle,
+  super.motion,
+}) extends FPopoverStyle with Diagnosticable, _$FAutocompleteContentStyleFunctions {
   /// Creates an [FAutocompleteContentStyle].
-  FAutocompleteContentStyle({
-    required this.emptyTextStyle,
-    required this.progressStyle,
-    required this.sectionStyle,
-    required super.decoration,
-    this.padding = const .symmetric(vertical: 5),
-    super.barrierFilter,
-    super.backgroundFilter,
-    super.viewInsets,
-  });
+  this;
 
   /// Creates a [FAutocompleteContentStyle] that inherits its properties.
-  FAutocompleteContentStyle.inherit({required super.colors, required FTypography typography, required super.style})
-    : emptyTextStyle = typography.sm,
-      progressStyle = .inherit(colors: colors),
-      sectionStyle = .inherit(colors: colors, style: style, typography: typography),
-      padding = const .symmetric(vertical: 5),
-      super.inherit();
+  new inherit({required FColors colors, required FTypography typography, required FStyle style, required bool touch})
+    : this(
+        emptyTextStyle: typography.body.sm,
+        progressStyle: .inherit(colors: colors),
+        sectionStyle: .inherit(colors: colors, style: style, typography: typography, touch: touch),
+        padding: const .symmetric(vertical: 6),
+        decoration: FPopoverStyle.inherit(colors: colors, style: style).decoration,
+      );
 }

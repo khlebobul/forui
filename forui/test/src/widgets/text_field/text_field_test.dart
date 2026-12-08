@@ -1,34 +1,43 @@
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'dart:io';
 
+import 'package:flutter/semantics.dart';
+
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:forui/forui.dart';
+
 import '../../test_scaffold.dart';
 
 void main() {
   group('lifted', () {
     testWidgets('lifted', (tester) async {
       var value = const TextEditingValue(text: 'initial');
-      TextEditingValue? received;
+      late StateSetter setState;
 
-      Widget buildWidget() => TestScaffold.app(
-        child: FTextField(
-          control: .lifted(value: value, onChange: (v) => received = v),
+      await tester.pumpWidget(
+        TestScaffold.app(
+          child: StatefulBuilder(
+            builder: (context, set) {
+              setState = set;
+              return FTextField(
+                control: .lifted(value: value, onChange: (v) => set(() => value = v)),
+              );
+            },
+          ),
         ),
       );
-
-      await tester.pumpWidget(buildWidget());
 
       expect(find.text('initial'), findsOneWidget);
 
       await tester.enterText(find.byType(EditableText), 'typed');
       await tester.pumpAndSettle();
-      expect(received?.text, 'typed');
+      expect(value.text, 'typed');
+      expect(find.text('typed'), findsOneWidget);
 
-      value = const TextEditingValue(text: 'external');
-      await tester.pumpWidget(buildWidget());
+      // The field is focused and the external value has no selection.
+      setState(() => value = const TextEditingValue(text: 'external'));
       await tester.pumpAndSettle();
       expect(find.text('external'), findsOneWidget);
     });
@@ -79,7 +88,7 @@ void main() {
             DefaultCupertinoLocalizations.delegate,
             DefaultWidgetsLocalizations.delegate,
           ],
-          child: TestScaffold(theme: FThemes.zinc.light, child: const FTextField()),
+          child: TestScaffold(theme: FTheme.neutral.light.touch, child: const FTextField()),
         ),
       );
 
@@ -91,7 +100,7 @@ void main() {
     testWidgets('no icon when clearable return false', (tester) async {
       await tester.pumpWidget(
         TestScaffold.app(
-          theme: FThemes.zinc.light,
+          theme: FTheme.neutral.light.touch,
           child: FTextField(clearable: (_) => false),
         ),
       );
@@ -102,7 +111,7 @@ void main() {
     testWidgets('no icon when disabled', (tester) async {
       await tester.pumpWidget(
         TestScaffold.app(
-          theme: FThemes.zinc.light,
+          theme: FTheme.neutral.light.touch,
           child: FTextField(enabled: false, clearable: (_) => true),
         ),
       );
@@ -114,7 +123,7 @@ void main() {
     testWidgets('suffix & no icon when disabled', (tester) async {
       await tester.pumpWidget(
         TestScaffold.app(
-          theme: FThemes.zinc.light,
+          theme: FTheme.neutral.light.touch,
           child: FTextField(enabled: false, clearable: (_) => true, suffixBuilder: (_, _, _) => const SizedBox()),
         ),
       );
@@ -126,7 +135,7 @@ void main() {
     testWidgets('clears text-field', (tester) async {
       await tester.pumpWidget(
         TestScaffold.app(
-          theme: FThemes.zinc.light,
+          theme: FTheme.neutral.light.touch,
           child: FTextField(
             control: const .managed(initial: TextEditingValue(text: 'Testing')),
             clearable: (value) => value.text.isNotEmpty,
@@ -142,10 +151,37 @@ void main() {
       expect(find.text('Testing'), findsNothing);
     });
 
+    testWidgets('shows clear icon when controller text changes while focused', (tester) async {
+      final controller = TextEditingController();
+      addTearDown(controller.dispose);
+
+      await tester.pumpWidget(
+        TestScaffold.app(
+          theme: FTheme.neutral.light.touch,
+          child: FTextField(
+            control: .managed(controller: controller),
+            clearable: (value) => value.text.isNotEmpty,
+          ),
+        ),
+      );
+
+      // Focus the field first
+      await tester.tap(find.byType(EditableText));
+      await tester.pumpAndSettle();
+
+      expect(find.bySemanticsLabel('Clear'), findsNothing);
+
+      // Programmatically set text while already focused
+      controller.text = 'hello';
+      await tester.pumpAndSettle();
+
+      expect(find.bySemanticsLabel('Clear'), findsOneWidget);
+    });
+
     testWidgets('suffix & clears text-field', (tester) async {
       await tester.pumpWidget(
         TestScaffold.app(
-          theme: FThemes.zinc.light,
+          theme: FTheme.neutral.light.touch,
           child: FTextField(
             control: const .managed(initial: TextEditingValue(text: 'Testing')),
             clearable: (value) => value.text.isNotEmpty,
@@ -175,26 +211,44 @@ void main() {
     expect(find.text('密码'), findsOneWidget);
   });
 
+  group('obscureText', () {
+    testWidgets('disables contextual alternates', (tester) async {
+      await tester.pumpWidget(TestScaffold.app(child: const FTextField(obscureText: true)));
+
+      final style = tester.widget<EditableText>(find.byType(EditableText)).style;
+      expect(style.fontFeatures, contains(const FontFeature.disable('calt')));
+    });
+
+    testWidgets('preserves other font features', (tester) async {
+      await tester.pumpWidget(
+        TestScaffold.app(
+          child: FTextField(
+            obscureText: true,
+            style: .delta(
+              contentTextStyle: .delta([
+                .all(const .delta(fontFeatures: [FontFeature.tabularFigures(), FontFeature.enable('calt')])),
+              ]),
+            ),
+          ),
+        ),
+      );
+
+      final style = tester.widget<EditableText>(find.byType(EditableText)).style;
+      expect(style.fontFeatures, [const FontFeature.disable('calt'), const FontFeature.tabularFigures()]);
+    });
+
+    testWidgets('does not modify font features when not obscured', (tester) async {
+      await tester.pumpWidget(TestScaffold.app(child: const FTextField()));
+
+      final style = tester.widget<EditableText>(find.byType(EditableText)).style;
+      expect(style.fontFeatures, isNot(contains(const FontFeature.disable('calt'))));
+    });
+  });
+
   testWidgets('expands', (tester) async {
     await tester.pumpWidget(TestScaffold.app(child: const FTextField(maxLines: null, expands: true)));
 
     expect(tester.takeException(), null);
-  });
-
-  testWidgets('height does not change due to visual density on different platforms', (tester) async {
-    debugDefaultTargetPlatformOverride = .macOS;
-    await tester.pumpWidget(TestScaffold.app(theme: FThemes.zinc.light, child: const FTextField()));
-    final macos = tester.getSize(find.byType(FTextField)).height;
-
-    await tester.pumpWidget(const SizedBox());
-
-    debugDefaultTargetPlatformOverride = .iOS;
-    await tester.pumpWidget(TestScaffold.app(theme: FThemes.zinc.light, child: const FTextField()));
-    final ios = tester.getSize(find.byType(FTextField)).height;
-
-    expect(macos, ios);
-
-    debugDefaultTargetPlatformOverride = null;
   });
 
   testWidgets('error does not cause overlay to fail', (tester) async {
@@ -225,5 +279,136 @@ void main() {
     );
 
     expect(tester.takeException(), null);
+  });
+
+  testWidgets('updates error when error changes', (tester) async {
+    await tester.pumpWidget(TestScaffold.app(child: const FTextField(error: Text('Error A'))));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Error A'), findsOneWidget);
+    expect(find.text('Error B'), findsNothing);
+
+    await tester.pumpWidget(TestScaffold.app(child: const FTextField(error: Text('Error B'))));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Error A'), findsNothing);
+    expect(find.text('Error B'), findsOneWidget);
+  });
+
+  group('design system', skip: !Platform.isMacOS, () {
+    for (final (theme, themeName, sizes) in [
+      (
+        FTheme.neutral.light.desktop,
+        'desktop',
+        [
+          (FTextFieldSizeVariant.sm, 'sm', FTheme.neutral.light.desktop.style.sizes.field.sm),
+          (FTextFieldSizeVariant.md, 'md', FTheme.neutral.light.desktop.style.sizes.field.md),
+          (FTextFieldSizeVariant.lg, 'lg', FTheme.neutral.light.desktop.style.sizes.field.lg),
+        ],
+      ),
+      (
+        FTheme.neutral.light.touch,
+        'touch',
+        [
+          (FTextFieldSizeVariant.sm, 'sm', FTheme.neutral.light.touch.style.sizes.field.sm),
+          (FTextFieldSizeVariant.md, 'md', FTheme.neutral.light.touch.style.sizes.field.md),
+          (FTextFieldSizeVariant.lg, 'lg', FTheme.neutral.light.touch.style.sizes.field.lg),
+        ],
+      ),
+    ]) {
+      for (final (size, name, height) in sizes) {
+        testWidgets('$themeName $name default text field has consistent height ($height)', (tester) async {
+          await tester.pumpWidget(
+            TestScaffold.app(
+              theme: theme,
+              child: FTextField(size: size),
+            ),
+          );
+
+          expect(tester.getSize(find.byType(FTextField)).height, closeTo(height, 0.001));
+        });
+
+        testWidgets('$themeName $name email text field has consistent height ($height)', (tester) async {
+          await tester.pumpWidget(
+            TestScaffold.app(
+              theme: theme,
+              child: FTextField.email(size: size, label: null),
+            ),
+          );
+
+          expect(tester.getSize(find.byType(FTextField)).height, closeTo(height, 0.001));
+        });
+
+        testWidgets('$themeName $name password text field has consistent height ($height)', (tester) async {
+          await tester.pumpWidget(
+            TestScaffold.app(
+              theme: theme,
+              child: FTextField.password(size: size, label: null, key: const Key('password')),
+            ),
+          );
+
+          expect(tester.getSize(find.byKey(const Key('password'))).height, closeTo(height, 0.001));
+        });
+      }
+    }
+  });
+
+  testWidgets('forwards focus to label', (tester) async {
+    final focus = autoDispose(FocusNode());
+    bool focused() => tester
+        .widget<FLabel>(find.ancestor(of: find.text('Label'), matching: find.byType(FLabel)))
+        .variants
+        .contains(FFormFieldVariant.focused);
+
+    await tester.pumpWidget(
+      TestScaffold.app(
+        child: FTextField(focusNode: focus, label: const Text('Label')),
+      ),
+    );
+    expect(focused(), false);
+
+    focus.requestFocus();
+
+    await tester.pumpAndSettle();
+
+    expect(focused(), true);
+  });
+
+  group('accessibility', () {
+    testWidgets('merges label, description and error into the text field node', (tester) async {
+      final semantics = tester.ensureSemantics();
+
+      await tester.pumpWidget(
+        TestScaffold.app(
+          child: FTextField(
+            label: const Text('Email'),
+            description: const Text('Work email'),
+            error: const Text('Invalid'),
+            clearable: (_) => true,
+            control: const .managed(initial: TextEditingValue(text: 'abc')),
+            prefixBuilder: (_, _, _) => const Text('@', semanticsLabel: 'at'),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.bySemanticsLabel('Work email'), findsNothing);
+      expect(find.bySemanticsLabel('Invalid'), findsNothing);
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Email')),
+        isSemantics(
+          label: 'Email',
+          hint: 'Work email\nInvalid',
+          value: 'abc',
+          isTextField: true,
+          validationResult: SemanticsValidationResult.invalid,
+        ),
+      );
+      // Affixes stay separate so they remain independently focusable.
+      expect(tester.getSemantics(find.bySemanticsLabel('at')), isSemantics(label: 'at', isTextField: false));
+      expect(tester.getSemantics(find.bySemanticsLabel('Clear')), isSemantics(label: 'Clear', isButton: true));
+
+      semantics.dispose();
+    });
   });
 }

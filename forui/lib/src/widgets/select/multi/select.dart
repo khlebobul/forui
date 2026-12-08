@@ -1,12 +1,10 @@
 import 'dart:async';
-import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'package:collection/collection.dart';
-import 'package:meta/meta.dart';
 
 import 'package:forui/forui.dart';
 import 'package:forui/src/foundation/form/multi_value_form_field.dart';
@@ -15,22 +13,29 @@ import 'package:forui/src/widgets/popover/popover_controller.dart';
 import 'package:forui/src/widgets/select/content/content.dart';
 import 'package:forui/src/widgets/select/content/inherited_controller.dart';
 import 'package:forui/src/widgets/select/content/search_content.dart';
+import 'package:forui/src/widgets/select/multi/hint_semantics.dart';
 
 part 'basic_select.dart';
 
 part 'search_select.dart';
 
-part 'select.design.dart';
+/// A builder that wraps [FMultiSelect]'s popover content.
+typedef FMultiSelectPopoverBuilder<T> = Widget Function(
+  BuildContext context,
+  FMultiValueNotifier<T> controller,
+  FPopoverController popoverController,
+  Widget content,
+);
 
 /// A function that builds a tag in a [FMultiSelect].
-typedef FMultiSelectTagBuilder<T> =
-    Widget Function(
-      BuildContext context,
-      FMultiValueNotifier<T> controller,
-      FMultiSelectStyle style,
-      T value,
-      Widget label,
-    );
+typedef FMultiSelectTagBuilder<T> = Widget Function(
+  BuildContext context,
+  bool enabled,
+  FMultiValueNotifier<T> controller,
+  FMultiSelectFieldStyle style,
+  T value,
+  Widget label,
+);
 
 /// A multi-select displays a list of options for the user to pick from.
 ///
@@ -41,24 +46,46 @@ typedef FMultiSelectTagBuilder<T> =
 /// `FMultiSelect`, `FSelectSection`, and `FSelectItem` (e.g., `FMultiSelect<MyType>`).
 ///
 /// See:
-/// * https://forui.dev/docs/form/multi-select for working examples.
+/// * https://forui.dev/docs/widgets/form/multi-select for working examples.
 /// * [FMultiValueNotifier] for customizing the behavior of a select.
 /// * [FMultiSelectStyle] for customizing the appearance of a select.
 abstract class FMultiSelect<T> extends StatefulWidget {
   /// The default suffix builder that shows a upward and downward facing chevron icon.
-  static Widget defaultIconBuilder(BuildContext _, FMultiSelectStyle style, Set<WidgetState> states) => Padding(
+  static Widget defaultIconBuilder(
+    BuildContext context,
+    FMultiSelectFieldStyle style,
+    Set<FTextFieldVariant> variants,
+  ) => Padding(
     padding: const .directional(start: 4),
-    child: IconTheme(data: style.fieldStyle.iconStyle, child: const Icon(FIcons.chevronDown)),
+    child: IconTheme(data: style.iconStyle.resolve(variants), child: context.theme.icons.chevronDown(context)),
   );
 
   /// The default tag builder that builds a [FMultiSelectTag] with the given value.
   static Widget defaultTagBuilder<T>(
     BuildContext context,
+    bool enabled,
     FMultiValueNotifier<T> controller,
-    FMultiSelectStyle style,
+    FMultiSelectFieldStyle style,
     T value,
     Widget label,
-  ) => FMultiSelectTag(style: style.tagStyle, label: label, onPress: () => controller.update(value, add: false));
+  ) => FMultiSelectTag(
+    style: style.tagStyle,
+    label: label,
+    onPress: enabled ? () => controller.update(value, add: false) : null,
+  );
+
+  /// The default clear icon builder that shows a clear button.
+  static Widget defaultClearIconBuilder(BuildContext context, FMultiSelectFieldStyle style, VoidCallback clear) {
+    final localizations = FLocalizations.of(context) ?? FDefaultLocalizations();
+    return Padding(
+      padding: style.clearButtonPadding,
+      child: FButton.icon(
+        style: style.clearButtonStyle,
+        onPress: clear,
+        child: style.clearIcon(context, semanticsLabel: localizations.textFieldClearButtonSemanticsLabel),
+      ),
+    );
+  }
 
   /// The default loading builder that shows a spinner when an asynchronous search is pending.
   static Widget defaultContentLoadingBuilder(BuildContext _, FSelectSearchStyle style) => Padding(
@@ -75,8 +102,6 @@ abstract class FMultiSelect<T> extends StatefulWidget {
     );
   }
 
-  static String? _defaultValidator(Object? _) => null;
-
   /// The control that manages the multi-select's state.
   ///
   /// Defaults to [FMultiValueControl.managed] if not provided.
@@ -87,7 +112,20 @@ abstract class FMultiSelect<T> extends StatefulWidget {
   /// Defaults to [FPopoverControl.managed].
   final FPopoverControl popoverControl;
 
+  /// {@macro forui.text_field.size}
+  final FTextFieldSizeVariant size;
+
   /// The style.
+  ///
+  /// To modify the current style:
+  /// ```dart
+  /// style: .delta(...)
+  /// ```
+  ///
+  /// To replace the style:
+  /// ```dart
+  /// style: FMultiSelectStyle(...)
+  /// ```
   ///
   /// ## CLI
   /// To generate and customize this style:
@@ -95,7 +133,7 @@ abstract class FMultiSelect<T> extends StatefulWidget {
   /// ```shell
   /// dart run forui style create multi-select
   /// ```
-  final FMultiSelectStyle Function(FMultiSelectStyle style)? style;
+  final FMultiSelectStyleDelta style;
 
   /// {@macro forui.foundation.doc_templates.autofocus}
   final bool autofocus;
@@ -104,10 +142,10 @@ abstract class FMultiSelect<T> extends StatefulWidget {
   final FocusNode? focusNode;
 
   /// Builds a widget at the start of the select that can be pressed to toggle the popover. Defaults to no icon.
-  final FFieldIconBuilder<FMultiSelectStyle>? prefixBuilder;
+  final FFieldIconBuilder<FMultiSelectFieldStyle>? prefixBuilder;
 
   /// Builds a widget at the end of the select that can be pressed to toggle the popover. Defaults to [defaultIconBuilder].
-  final FFieldIconBuilder<FMultiSelectStyle>? suffixBuilder;
+  final FFieldIconBuilder<FMultiSelectFieldStyle>? suffixBuilder;
 
   /// The label.
   final Widget? label;
@@ -160,10 +198,20 @@ abstract class FMultiSelect<T> extends StatefulWidget {
   /// True if a clear button should be shown. Defaults to false.
   final bool clearable;
 
-  /// The alignment point on the popover. Defaults to [AlignmentDirectional.topStart].
+  /// Builds the clear button shown when [clearable] is true.
+  ///
+  /// Defaults to [defaultClearIconBuilder].
+  final FFieldClearIconBuilder<FMultiSelectFieldStyle> clearIconBuilder;
+
+  /// A builder that wraps the entire popover content with arbitrary widgets.
+  ///
+  /// Defaults to returning the content as-is.
+  final FMultiSelectPopoverBuilder<T> popoverBuilder;
+
+  /// The alignment point on the popover. Defaults to [AlignmentGeometry.topStart].
   final AlignmentGeometry contentAnchor;
 
-  /// The alignment point on the select's field. Defaults to [AlignmentDirectional.bottomStart].
+  /// The alignment point on the select's field. Defaults to [AlignmentGeometry.bottomStart].
   final AlignmentGeometry fieldAnchor;
 
   /// The constraints to apply to the popover. Defaults to `const FAutoWidthPortalConstraints(maxHeight: 300)`.
@@ -175,6 +223,21 @@ abstract class FMultiSelect<T> extends StatefulWidget {
   /// {@macro forui.widgets.FPopover.overflow}
   final FPortalOverflow contentOverflow;
 
+  /// {@macro forui.foundation.FPortal.useViewPadding}
+  ///
+  /// Defaults to true.
+  final bool contentUseViewPadding;
+
+  /// {@macro forui.foundation.FPortal.useViewInsets}
+  ///
+  /// Defaults to true.
+  final bool contentUseViewInsets;
+
+  /// {@macro forui.foundation.FPortal.overlayLocation}
+  ///
+  /// Defaults to [OverlayChildLocation.nearestOverlay].
+  final OverlayChildLocation contentOverlayLocation;
+
   /// {@macro forui.widgets.FPopover.offset}
   final Offset contentOffset;
 
@@ -183,6 +246,12 @@ abstract class FMultiSelect<T> extends StatefulWidget {
 
   /// {@macro forui.widgets.FPopover.groupId}
   final Object? contentGroupId;
+
+  /// {@macro forui.widgets.FPopover.cutout}
+  final bool contentCutout;
+
+  /// {@macro forui.widgets.FPopover.cutoutBuilder}
+  final void Function(Path path, Rect bounds) contentCutoutBuilder;
 
   /// The builder that is called when the select is empty. Defaults to [FSelect.defaultContentEmptyBuilder].
   final Widget Function(BuildContext context, FMultiSelectStyle style) contentEmptyBuilder;
@@ -199,6 +268,9 @@ abstract class FMultiSelect<T> extends StatefulWidget {
   /// The divider used to separate the content items. Defaults to [FItemDivider.none].
   final FItemDivider contentDivider;
 
+  /// {@macro forui.foundation.doc_templates.formFieldKey}
+  final Key? formFieldKey;
+
   /// Creates a [FMultiSelect] from the given [items].
   ///
   /// For more control over the appearance of items, use [FMultiSelect.rich].
@@ -206,15 +278,16 @@ abstract class FMultiSelect<T> extends StatefulWidget {
   /// ## Contract
   /// Each key in [items] must map to a unique value. Having multiple keys map to the same value will result in
   /// undefined behavior.
-  factory FMultiSelect({
+  factory({
     required Map<String, T> items,
     FMultiValueControl<T>? control,
     FPopoverControl popoverControl = const .managed(),
-    FMultiSelectStyle Function(FMultiSelectStyle style)? style,
+    FTextFieldSizeVariant size = .md,
+    FMultiSelectStyleDelta style = const .context(),
     bool autofocus = false,
     FocusNode? focusNode,
-    FFieldIconBuilder<FMultiSelectStyle>? prefixBuilder,
-    FFieldIconBuilder<FMultiSelectStyle>? suffixBuilder = defaultIconBuilder,
+    FFieldIconBuilder<FMultiSelectFieldStyle>? prefixBuilder,
+    FFieldIconBuilder<FMultiSelectFieldStyle>? suffixBuilder = defaultIconBuilder,
     Widget? label,
     Widget? description,
     bool enabled = true,
@@ -222,42 +295,44 @@ abstract class FMultiSelect<T> extends StatefulWidget {
     VoidCallback? onReset,
     AutovalidateMode autovalidateMode = .onUnfocus,
     String? forceErrorText,
-    String? Function(Set<T> values) validator = _defaultValidator,
+    String? Function(Set<T> values) validator = FFormFieldProperties.defaultValidator,
     Widget Function(BuildContext context, String message) errorBuilder = FFormFieldProperties.defaultErrorBuilder,
     Widget? hint,
     bool keepHint = true,
     int Function(T a, T b)? sort,
-    Widget Function(
-      BuildContext context,
-      FMultiValueNotifier<T> controller,
-      FMultiSelectStyle style,
-      T value,
-      Widget label,
-    )?
-    tagBuilder,
+    FMultiSelectTagBuilder<T>? tagBuilder,
     TextAlign textAlign = .start,
     TextDirection? textDirection,
     bool clearable = false,
-    AlignmentGeometry contentAnchor = AlignmentDirectional.topStart,
-    AlignmentGeometry fieldAnchor = AlignmentDirectional.bottomStart,
+    FFieldClearIconBuilder<FMultiSelectFieldStyle> clearIconBuilder = defaultClearIconBuilder,
+    FMultiSelectPopoverBuilder<T> popoverBuilder = FPopover.defaultPopoverBuilder,
+    AlignmentGeometry contentAnchor = .topStart,
+    AlignmentGeometry fieldAnchor = .bottomStart,
     FPortalConstraints contentConstraints = const FAutoWidthPortalConstraints(maxHeight: 300),
     FPortalSpacing contentSpacing = const .spacing(4),
     FPortalOverflow contentOverflow = .flip,
-    Offset contentOffset = Offset.zero,
+    bool contentUseViewPadding = true,
+    bool contentUseViewInsets = true,
+    OverlayChildLocation contentOverlayLocation = .nearestOverlay,
+    Offset contentOffset = .zero,
     FPopoverHideRegion contentHideRegion = .excludeChild,
     Object? contentGroupId,
+    bool contentCutout = true,
+    void Function(Path path, Rect bounds) contentCutoutBuilder = FModalBarrier.defaultCutoutBuilder,
     Widget Function(BuildContext context, FMultiSelectStyle style) contentEmptyBuilder =
         FMultiSelect.defaultContentEmptyBuilder,
     ScrollController? contentScrollController,
     bool contentScrollHandles = false,
     ScrollPhysics contentPhysics = const ClampingScrollPhysics(),
     FItemDivider contentDivider = .none,
+    Key? formFieldKey,
     Key? key,
   }) {
     final inverse = {for (final MapEntry(:key, :value) in items.entries) value: key};
     return .rich(
       control: control,
       popoverControl: popoverControl,
+      size: size,
       style: style,
       autofocus: autofocus,
       focusNode: focusNode,
@@ -280,35 +355,44 @@ abstract class FMultiSelect<T> extends StatefulWidget {
       textAlign: textAlign,
       textDirection: textDirection,
       clearable: clearable,
+      clearIconBuilder: clearIconBuilder,
+      popoverBuilder: popoverBuilder,
       contentAnchor: contentAnchor,
       fieldAnchor: fieldAnchor,
       contentConstraints: contentConstraints,
       contentSpacing: contentSpacing,
       contentOverflow: contentOverflow,
+      contentUseViewPadding: contentUseViewPadding,
+      contentUseViewInsets: contentUseViewInsets,
+      contentOverlayLocation: contentOverlayLocation,
       contentOffset: contentOffset,
       contentHideRegion: contentHideRegion,
       contentGroupId: contentGroupId,
+      contentCutout: contentCutout,
+      contentCutoutBuilder: contentCutoutBuilder,
       contentEmptyBuilder: contentEmptyBuilder,
       contentScrollController: contentScrollController,
       contentScrollHandles: contentScrollHandles,
       contentPhysics: contentPhysics,
       contentDivider: contentDivider,
+      formFieldKey: formFieldKey,
       key: key,
       children: [for (final MapEntry(:key, :value) in items.entries) .item(title: Text(key), value: value)],
     );
   }
 
   /// Creates a [FMultiSelect] with the given [children].
-  const factory FMultiSelect.rich({
+  const factory rich({
     required Widget Function(T value) format,
     required List<FSelectItemMixin> children,
     FMultiValueControl<T>? control,
     FPopoverControl popoverControl,
-    FMultiSelectStyle Function(FMultiSelectStyle style)? style,
+    FTextFieldSizeVariant size,
+    FMultiSelectStyleDelta style,
     bool autofocus,
     FocusNode? focusNode,
-    FFieldIconBuilder<FMultiSelectStyle>? prefixBuilder,
-    FFieldIconBuilder<FMultiSelectStyle>? suffixBuilder,
+    FFieldIconBuilder<FMultiSelectFieldStyle>? prefixBuilder,
+    FFieldIconBuilder<FMultiSelectFieldStyle>? suffixBuilder,
     Widget? label,
     Widget? description,
     bool enabled,
@@ -325,19 +409,27 @@ abstract class FMultiSelect<T> extends StatefulWidget {
     TextAlign textAlign,
     TextDirection? textDirection,
     bool clearable,
+    FFieldClearIconBuilder<FMultiSelectFieldStyle> clearIconBuilder,
+    FMultiSelectPopoverBuilder<T> popoverBuilder,
     AlignmentGeometry contentAnchor,
     AlignmentGeometry fieldAnchor,
     FPortalConstraints contentConstraints,
     FPortalSpacing contentSpacing,
     FPortalOverflow contentOverflow,
+    bool contentUseViewPadding,
+    bool contentUseViewInsets,
+    OverlayChildLocation contentOverlayLocation,
     Offset contentOffset,
     FPopoverHideRegion contentHideRegion,
     Object? contentGroupId,
+    bool contentCutout,
+    void Function(Path path, Rect bounds) contentCutoutBuilder,
     Widget Function(BuildContext context, FMultiSelectStyle style) contentEmptyBuilder,
     ScrollController? contentScrollController,
     bool contentScrollHandles,
     ScrollPhysics contentPhysics,
     FItemDivider contentDivider,
+    Key? formFieldKey,
     Key? key,
   }) = _BasicSelect<T>;
 
@@ -356,7 +448,7 @@ abstract class FMultiSelect<T> extends StatefulWidget {
   /// ## Contract
   /// Each key in [items] must map to a unique value. Having multiple keys map to the same value will result in
   /// undefined behavior.
-  factory FMultiSelect.search(
+  factory search(
     Map<String, T> items, {
     FutureOr<Iterable<T>> Function(String query)? filter,
     FSelectSearchFieldProperties searchFieldProperties = const FSelectSearchFieldProperties(),
@@ -365,11 +457,12 @@ abstract class FMultiSelect<T> extends StatefulWidget {
     Widget Function(BuildContext context, Object? error, StackTrace stackTrace)? contentErrorBuilder,
     FMultiValueControl<T>? control,
     FPopoverControl popoverControl = const .managed(),
-    FMultiSelectStyle Function(FMultiSelectStyle style)? style,
+    FTextFieldSizeVariant size = .md,
+    FMultiSelectStyleDelta style = const .context(),
     bool autofocus = false,
     FocusNode? focusNode,
-    FFieldIconBuilder<FMultiSelectStyle>? prefixBuilder,
-    FFieldIconBuilder<FMultiSelectStyle>? suffixBuilder = defaultIconBuilder,
+    FFieldIconBuilder<FMultiSelectFieldStyle>? prefixBuilder,
+    FFieldIconBuilder<FMultiSelectFieldStyle>? suffixBuilder = defaultIconBuilder,
     Widget? label,
     Widget? description,
     bool enabled = true,
@@ -377,7 +470,7 @@ abstract class FMultiSelect<T> extends StatefulWidget {
     VoidCallback? onReset,
     AutovalidateMode autovalidateMode = .onUnfocus,
     String? forceErrorText,
-    String? Function(Set<T> values) validator = _defaultValidator,
+    String? Function(Set<T> values) validator = FFormFieldProperties.defaultValidator,
     Widget Function(BuildContext context, String message) errorBuilder = FFormFieldProperties.defaultErrorBuilder,
     Widget? hint,
     bool keepHint = true,
@@ -386,19 +479,27 @@ abstract class FMultiSelect<T> extends StatefulWidget {
     TextAlign textAlign = .start,
     TextDirection? textDirection,
     bool clearable = false,
-    AlignmentGeometry contentAnchor = AlignmentDirectional.topStart,
-    AlignmentGeometry fieldAnchor = AlignmentDirectional.bottomStart,
+    FFieldClearIconBuilder<FMultiSelectFieldStyle> clearIconBuilder = defaultClearIconBuilder,
+    FMultiSelectPopoverBuilder<T> popoverBuilder = FPopover.defaultPopoverBuilder,
+    AlignmentGeometry contentAnchor = .topStart,
+    AlignmentGeometry fieldAnchor = .bottomStart,
     FPortalConstraints contentConstraints = const FAutoWidthPortalConstraints(maxHeight: 300),
     FPortalSpacing contentSpacing = const .spacing(4),
     FPortalOverflow contentOverflow = .flip,
+    bool contentUseViewPadding = true,
+    bool contentUseViewInsets = true,
+    OverlayChildLocation contentOverlayLocation = .nearestOverlay,
     Offset contentOffset = .zero,
     FPopoverHideRegion contentHideRegion = .excludeChild,
     Object? contentGroupId,
+    bool contentCutout = true,
+    void Function(Path path, Rect bounds) contentCutoutBuilder = FModalBarrier.defaultCutoutBuilder,
     Widget Function(BuildContext context, FMultiSelectStyle style) contentEmptyBuilder = defaultContentEmptyBuilder,
     ScrollController? contentScrollController,
     bool contentScrollHandles = false,
     ScrollPhysics contentPhysics = const ClampingScrollPhysics(),
     FItemDivider contentDivider = .none,
+    Key? formFieldKey,
     Key? key,
   }) {
     final inverse = {for (final MapEntry(:key, :value) in items.entries) value: key};
@@ -418,6 +519,7 @@ abstract class FMultiSelect<T> extends StatefulWidget {
       contentErrorBuilder: contentErrorBuilder,
       control: control,
       popoverControl: popoverControl,
+      size: size,
       style: style,
       autofocus: autofocus,
       focusNode: focusNode,
@@ -439,19 +541,27 @@ abstract class FMultiSelect<T> extends StatefulWidget {
       textAlign: textAlign,
       textDirection: textDirection,
       clearable: clearable,
+      clearIconBuilder: clearIconBuilder,
+      popoverBuilder: popoverBuilder,
       contentAnchor: contentAnchor,
       fieldAnchor: fieldAnchor,
       contentConstraints: contentConstraints,
       contentSpacing: contentSpacing,
       contentOverflow: contentOverflow,
+      contentUseViewPadding: contentUseViewPadding,
+      contentUseViewInsets: contentUseViewInsets,
+      contentOverlayLocation: contentOverlayLocation,
       contentOffset: contentOffset,
       contentHideRegion: contentHideRegion,
       contentGroupId: contentGroupId,
+      contentCutout: contentCutout,
+      contentCutoutBuilder: contentCutoutBuilder,
       contentEmptyBuilder: contentEmptyBuilder,
       contentScrollController: contentScrollController,
       contentScrollHandles: contentScrollHandles,
       contentPhysics: contentPhysics,
       contentDivider: contentDivider,
+      formFieldKey: formFieldKey,
       key: key,
     );
   }
@@ -465,7 +575,7 @@ abstract class FMultiSelect<T> extends StatefulWidget {
   /// The [contentLoadingBuilder] is used to show a loading indicator while the search results is processed
   /// asynchronously by [filter].
   /// The [contentErrorBuilder] is used to show an error message when [filter] is asynchronous and fails.
-  const factory FMultiSelect.searchBuilder({
+  const factory searchBuilder({
     required Widget Function(T) format,
     required FutureOr<Iterable<T>> Function(String query) filter,
     required FSelectSearchContentBuilder<T> contentBuilder,
@@ -474,11 +584,12 @@ abstract class FMultiSelect<T> extends StatefulWidget {
     Widget Function(BuildContext context, Object? error, StackTrace stackTrace)? contentErrorBuilder,
     FMultiValueControl<T>? control,
     FPopoverControl popoverControl,
-    FMultiSelectStyle Function(FMultiSelectStyle style)? style,
+    FTextFieldSizeVariant size,
+    FMultiSelectStyleDelta style,
     bool autofocus,
     FocusNode? focusNode,
-    FFieldIconBuilder<FMultiSelectStyle>? prefixBuilder,
-    FFieldIconBuilder<FMultiSelectStyle>? suffixBuilder,
+    FFieldIconBuilder<FMultiSelectFieldStyle>? prefixBuilder,
+    FFieldIconBuilder<FMultiSelectFieldStyle>? suffixBuilder,
     Widget? label,
     Widget? description,
     bool enabled,
@@ -495,27 +606,36 @@ abstract class FMultiSelect<T> extends StatefulWidget {
     TextAlign textAlign,
     TextDirection? textDirection,
     bool clearable,
+    FFieldClearIconBuilder<FMultiSelectFieldStyle> clearIconBuilder,
+    FMultiSelectPopoverBuilder<T> popoverBuilder,
     AlignmentGeometry contentAnchor,
     AlignmentGeometry fieldAnchor,
     FPortalConstraints contentConstraints,
     FPortalSpacing contentSpacing,
     FPortalOverflow contentOverflow,
+    bool contentUseViewPadding,
+    bool contentUseViewInsets,
+    OverlayChildLocation contentOverlayLocation,
     Offset contentOffset,
     FPopoverHideRegion contentHideRegion,
     Object? contentGroupId,
+    bool contentCutout,
+    void Function(Path path, Rect bounds) contentCutoutBuilder,
     Widget Function(BuildContext context, FMultiSelectStyle style) contentEmptyBuilder,
     ScrollController? contentScrollController,
     bool contentScrollHandles,
     ScrollPhysics contentPhysics,
     FItemDivider contentDivider,
+    Key? formFieldKey,
     Key? key,
   }) = _SearchSelect<T>;
 
-  const FMultiSelect._({
+  const new _({
     required this.format,
     this.control,
     this.popoverControl = const .managed(),
-    this.style,
+    this.size = .md,
+    this.style = const .context(),
     this.autofocus = false,
     this.focusNode,
     this.prefixBuilder,
@@ -527,7 +647,7 @@ abstract class FMultiSelect<T> extends StatefulWidget {
     this.onReset,
     this.autovalidateMode = .onUnfocus,
     this.forceErrorText,
-    this.validator = _defaultValidator,
+    this.validator = FFormFieldProperties.defaultValidator,
     this.errorBuilder = FFormFieldProperties.defaultErrorBuilder,
     this.hint,
     this.keepHint = true,
@@ -535,27 +655,28 @@ abstract class FMultiSelect<T> extends StatefulWidget {
     this.textAlign = .start,
     this.textDirection,
     this.clearable = false,
-    this.contentAnchor = AlignmentDirectional.topStart,
-    this.fieldAnchor = AlignmentDirectional.bottomStart,
+    this.clearIconBuilder = defaultClearIconBuilder,
+    this.popoverBuilder = FPopover.defaultPopoverBuilder,
+    this.contentAnchor = .topStart,
+    this.fieldAnchor = .bottomStart,
     this.contentConstraints = const FAutoWidthPortalConstraints(maxHeight: 300),
     this.contentSpacing = const .spacing(4),
     this.contentOverflow = .flip,
+    this.contentUseViewPadding = true,
+    this.contentUseViewInsets = true,
+    this.contentOverlayLocation = .nearestOverlay,
     this.contentOffset = .zero,
     this.contentHideRegion = .excludeChild,
     this.contentGroupId,
+    this.contentCutout = true,
+    this.contentCutoutBuilder = FModalBarrier.defaultCutoutBuilder,
     this.contentEmptyBuilder = FMultiSelect.defaultContentEmptyBuilder,
     this.contentScrollController,
     this.contentScrollHandles = false,
     this.contentPhysics = const ClampingScrollPhysics(),
     this.contentDivider = .none,
-    Widget Function(
-      BuildContext context,
-      FMultiValueNotifier<T> controller,
-      FMultiSelectStyle style,
-      T value,
-      Widget label,
-    )?
-    tagBuilder,
+    this.formFieldKey,
+    FMultiSelectTagBuilder<T>? tagBuilder,
     super.key,
   }) : tagBuilder = tagBuilder ?? defaultTagBuilder;
 
@@ -565,6 +686,7 @@ abstract class FMultiSelect<T> extends StatefulWidget {
     properties
       ..add(DiagnosticsProperty('control', control))
       ..add(DiagnosticsProperty('popoverControl', popoverControl))
+      ..add(DiagnosticsProperty('size', size))
       ..add(DiagnosticsProperty('style', style))
       ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
       ..add(DiagnosticsProperty('focusNode', focusNode))
@@ -584,19 +706,27 @@ abstract class FMultiSelect<T> extends StatefulWidget {
       ..add(EnumProperty('textAlign', textAlign))
       ..add(EnumProperty('textDirection', textDirection))
       ..add(FlagProperty('clearable', value: clearable, ifTrue: 'clearable'))
+      ..add(ObjectFlagProperty.has('clearIconBuilder', clearIconBuilder))
+      ..add(ObjectFlagProperty.has('popoverBuilder', popoverBuilder))
       ..add(DiagnosticsProperty('contentAnchor', contentAnchor))
       ..add(DiagnosticsProperty('fieldAnchor', fieldAnchor))
       ..add(DiagnosticsProperty('contentConstraints', contentConstraints))
       ..add(DiagnosticsProperty('contentSpacing', contentSpacing))
       ..add(ObjectFlagProperty.has('contentOverflow', contentOverflow))
+      ..add(FlagProperty('contentUseViewPadding', value: contentUseViewPadding, ifTrue: 'using view padding'))
+      ..add(FlagProperty('contentUseViewInsets', value: contentUseViewInsets, ifTrue: 'using view insets'))
+      ..add(EnumProperty('contentOverlayLocation', contentOverlayLocation))
       ..add(DiagnosticsProperty('contentOffset', contentOffset))
       ..add(EnumProperty('contentHideRegion', contentHideRegion))
       ..add(DiagnosticsProperty('contentGroupId', contentGroupId))
+      ..add(FlagProperty('contentCutout', value: contentCutout, ifTrue: 'cutout'))
+      ..add(ObjectFlagProperty.has('contentCutoutBuilder', contentCutoutBuilder))
       ..add(ObjectFlagProperty.has('emptyBuilder', contentEmptyBuilder))
       ..add(DiagnosticsProperty('contentScrollController', contentScrollController))
       ..add(FlagProperty('contentScrollHandles', value: contentScrollHandles, ifTrue: 'contentScrollHandles'))
       ..add(DiagnosticsProperty('contentPhysics', contentPhysics))
-      ..add(EnumProperty('contentDivider', contentDivider));
+      ..add(EnumProperty('contentDivider', contentDivider))
+      ..add(DiagnosticsProperty('formFieldKey', formFieldKey));
   }
 }
 
@@ -610,7 +740,7 @@ abstract class _FMultiSelectState<S extends FMultiSelect<T>, T> extends State<S>
     super.initState();
     _controller = (widget.control ?? FMultiValueControl<T>.managed()).create(_handleChange);
     _popoverController = widget.popoverControl.create(_handlePopoverChange, this);
-    _focus = widget.focusNode ?? FocusNode(debugLabel: 'FMultiSelect');
+    _focus = (widget.focusNode ?? FocusNode(debugLabel: 'FMultiSelect'))..addListener(_handleFocusChange);
   }
 
   @override
@@ -618,10 +748,12 @@ abstract class _FMultiSelectState<S extends FMultiSelect<T>, T> extends State<S>
     super.didUpdateWidget(old);
     // DO NOT REORDER
     if (widget.focusNode != old.focusNode) {
+      _focus.removeListener(_handleFocusChange);
       if (old.focusNode == null) {
         _focus.dispose();
       }
       _focus = widget.focusNode ?? FocusNode(debugLabel: 'FMultiSelect');
+      _focus.addListener(_handleFocusChange);
     }
 
     final current = widget.control ?? FMultiValueControl<T>.managed();
@@ -636,6 +768,7 @@ abstract class _FMultiSelectState<S extends FMultiSelect<T>, T> extends State<S>
   void dispose() {
     widget.popoverControl.dispose(_popoverController, _handlePopoverChange);
     (widget.control ?? FMultiValueControl<T>.managed()).dispose(_controller, _handleChange);
+    _focus.removeListener(_handleFocusChange);
     if (widget.focusNode == null) {
       _focus.dispose();
     }
@@ -654,14 +787,22 @@ abstract class _FMultiSelectState<S extends FMultiSelect<T>, T> extends State<S>
     }
   }
 
+  void _handleFocusChange() {
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    final style = widget.style?.call(context.theme.multiSelectStyle) ?? context.theme.multiSelectStyle;
+    final style = widget.style(context.theme.multiSelectStyle);
+    final fieldStyle = style.fieldStyles.resolve({widget.size, context.platformVariant});
     final localizations = FLocalizations.of(context) ?? FDefaultLocalizations();
     final direction = widget.textDirection ?? Directionality.maybeOf(context) ?? .ltr;
-    final padding = style.fieldStyle.contentPadding.resolve(direction);
+    final padding = fieldStyle.contentPadding.resolve(direction);
 
     return MultiValueFormField<T>(
+      key: widget.formFieldKey,
       controller: _controller,
       enabled: widget.enabled,
       autovalidateMode: widget.autovalidateMode,
@@ -670,96 +811,139 @@ abstract class _FMultiSelectState<S extends FMultiSelect<T>, T> extends State<S>
       validator: (v) => widget.validator(v ?? {}),
       builder: (state) {
         final values = widget.sort == null ? _controller.value : _controller.value.sorted(widget.sort!);
-        return Directionality(
-          textDirection: direction,
-          child: FLabel(
-            axis: Axis.vertical,
-            states: {if (!widget.enabled) WidgetState.disabled, if (state.hasError) WidgetState.error},
-            label: widget.label,
-            style: style.fieldStyle,
-            description: widget.description,
-            // Error should never be null as doing so causes the widget tree to change.
-            error: state.errorText == null ? const SizedBox() : widget.errorBuilder(context, state.errorText!),
-            child: FPopover(
-              control: .managed(controller: _popoverController),
-              style: style.contentStyle,
-              constraints: widget.contentConstraints,
-              popoverAnchor: widget.contentAnchor,
-              childAnchor: widget.fieldAnchor,
-              spacing: widget.contentSpacing,
-              overflow: widget.contentOverflow,
-              offset: widget.contentOffset,
-              hideRegion: widget.contentHideRegion,
-              groupId: widget.contentGroupId,
-              shortcuts: {const SingleActivator(LogicalKeyboardKey.escape): _toggle},
-              popoverBuilder: (context, controller) => InheritedSelectController<T>(
-                popover: _popoverController,
-                contains: (value) => _controller.value.contains(value),
-                focus: (value) => _controller.value.lastOrNull == value,
-                onPress: (value) => _controller.update(value, add: !_controller.value.contains(value)),
-                child: content(context, style),
-              ),
-              child: FTappable(
-                style: style.fieldStyle.tappableStyle,
-                focusNode: _focus,
-                onPress: widget.enabled ? _toggle : null,
-                builder: (context, states, child) {
-                  states = {
-                    ...states,
-                    if (!widget.enabled) WidgetState.disabled,
-                    if (state.hasError) WidgetState.error,
-                  };
-                  return DecoratedBox(
-                    decoration: style.fieldStyle.decoration.resolve(states),
-                    child: Padding(
-                      padding: padding.copyWith(top: 0, bottom: 0),
-                      child: DefaultTextStyle.merge(
-                        textAlign: widget.textAlign,
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            if (widget.prefixBuilder case final prefix?) prefix(context, style, states),
-                            Expanded(
+        final formVariants = <FFormFieldVariant>{
+          if (!widget.enabled) .disabled,
+          if (state.hasError) .error,
+          if (_focus.hasFocus) .focused,
+        };
+
+        return Semantics(
+          validationResult: state.hasError ? .invalid : .valid,
+          child: Directionality(
+            textDirection: direction,
+            child: FLabel(
+              layout: .vertical,
+              variants: formVariants,
+              label: widget.label,
+              style: fieldStyle,
+              description: widget.description,
+              // Error should never be null as doing so causes the widget tree to change.
+              error: state.errorText == null ? const SizedBox() : widget.errorBuilder(context, state.errorText!),
+              child: FPopover(
+                control: .managed(controller: _popoverController),
+                style: style.contentStyle,
+                constraints: widget.contentConstraints,
+                popoverAnchor: widget.contentAnchor,
+                childAnchor: widget.fieldAnchor,
+                spacing: widget.contentSpacing,
+                overflow: widget.contentOverflow,
+                useViewPadding: widget.contentUseViewPadding,
+                useViewInsets: widget.contentUseViewInsets,
+                overlayLocation: widget.contentOverlayLocation,
+                offset: widget.contentOffset,
+                // Tab should move to the next control instead of into the content.
+                traversalGrouped: false,
+                hideRegion: widget.contentHideRegion,
+                groupId: widget.contentGroupId,
+                cutout: widget.contentCutout,
+                cutoutBuilder: widget.contentCutoutBuilder,
+                shortcuts: {const SingleActivator(.escape): _toggle},
+                popoverBuilder: (context, controller) => InheritedSelectController<T>(
+                  popover: _popoverController,
+                  radio: false,
+                  contains: (value) => _controller.value.contains(value),
+                  onPress: (value) => _controller.update(value, add: !_controller.value.contains(value)),
+                  child: widget.popoverBuilder(
+                    context,
+                    _controller,
+                    _popoverController,
+                    content(
+                      context,
+                      style,
+                      autofocusFirst: _controller.value.isEmpty && context.platformVariant.desktop,
+                      autofocus: (value) => _controller.value.lastOrNull == value,
+                    ),
+                  ),
+                ),
+                child: MultiSelectFieldScope(
+                  style: fieldStyle,
+                  child: ListenableBuilder(
+                    listenable: _popoverController,
+                    builder: (context, _) => CallbackShortcuts(
+                      bindings: {
+                        const SingleActivator(.backspace): () {
+                          if (widget.enabled && _focus.hasPrimaryFocus && values.isNotEmpty) {
+                            _controller.update(values.last, add: false);
+                          }
+                        },
+                      },
+                      child: FTappable(
+                        style: fieldStyle.tappableStyle,
+                        semanticsContainer: false,
+                        semanticsExpanded: _popoverController.status.isForwardOrCompleted,
+                        focusNode: _focus,
+                        onPress: widget.enabled ? _toggle : null,
+                        builder: (context, tappableVariants, child) {
+                          final variants = <FVariant>{...tappableVariants, ...formVariants};
+                          return HintSemantics(
+                            child: DecoratedBox(
+                              decoration: fieldStyle.decoration.resolve(variants),
                               child: Padding(
-                                padding: padding.copyWith(left: 0, right: 0),
-                                child: Wrap(
-                                  crossAxisAlignment: WrapCrossAlignment.center,
-                                  spacing: style.fieldStyle.spacing,
-                                  runSpacing: style.fieldStyle.runSpacing,
-                                  children: [
-                                    for (final value in values)
-                                      widget.tagBuilder(context, _controller, style, value, widget.format(value)),
-                                    if (widget.keepHint || _controller.value.isEmpty)
-                                      Padding(
-                                        padding: style.fieldStyle.hintPadding,
-                                        child: DefaultTextStyle.merge(
-                                          style: style.fieldStyle.hintTextStyle.resolve(states),
-                                          child: widget.hint ?? Text(localizations.multiSelectHint),
+                                padding: padding.copyWith(top: 0, bottom: 0),
+                                child: DefaultTextStyle.merge(
+                                  textAlign: widget.textAlign,
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      if (widget.prefixBuilder case final prefix?)
+                                        prefix(context, fieldStyle, variants as Set<FTextFieldVariant>),
+                                      Expanded(
+                                        child: Padding(
+                                          padding: padding.copyWith(left: 0, right: 0),
+                                          child: Wrap(
+                                            crossAxisAlignment: WrapCrossAlignment.center,
+                                            spacing: fieldStyle.spacing,
+                                            runSpacing: fieldStyle.runSpacing,
+                                            children: [
+                                              for (final value in values)
+                                                widget.tagBuilder(
+                                                  context,
+                                                  widget.enabled,
+                                                  _controller,
+                                                  fieldStyle,
+                                                  value,
+                                                  widget.format(value),
+                                                ),
+                                              if (widget.keepHint || _controller.value.isEmpty)
+                                                Padding(
+                                                  padding: fieldStyle.hintPadding,
+                                                  child: Semantics(
+                                                    tagForChildren: RenderHintSemantics.hintTag,
+                                                    child: DefaultTextStyle.merge(
+                                                      style: fieldStyle.hintTextStyle.resolve(variants),
+                                                      child: widget.hint ?? Text(localizations.multiSelectHint),
+                                                    ),
+                                                  ),
+                                                ),
+                                            ],
+                                          ),
                                         ),
                                       ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                            if (widget.clearable && _controller.value.isNotEmpty)
-                              Padding(
-                                padding: style.fieldStyle.clearButtonPadding,
-                                child: FButton.icon(
-                                  style: style.fieldStyle.clearButtonStyle,
-                                  onPress: () => _controller.value = {},
-                                  child: Icon(
-                                    FIcons.x,
-                                    semanticLabel: localizations.textFieldClearButtonSemanticsLabel,
+                                      if (widget.enabled && widget.clearable && _controller.value.isNotEmpty)
+                                        widget.clearIconBuilder(context, fieldStyle, () => _controller.value = {}),
+                                      if (widget.suffixBuilder case final suffix?)
+                                        suffix(context, fieldStyle, variants as Set<FTextFieldVariant>),
+                                    ],
                                   ),
                                 ),
                               ),
-                            if (widget.suffixBuilder case final suffix?) suffix(context, style, states),
-                          ],
-                        ),
+                            ),
+                          );
+                        },
                       ),
                     ),
-                  );
-                },
+                  ),
+                ),
               ),
             ),
           ),
@@ -774,179 +958,29 @@ abstract class _FMultiSelectState<S extends FMultiSelect<T>, T> extends State<S>
   }
 
   /// Builds the content displayed in the popover.
-  Widget content(BuildContext context, FMultiSelectStyle style);
+  Widget content(
+    BuildContext context,
+    FMultiSelectStyle style, {
+    required bool autofocusFirst,
+    required bool Function(T) autofocus,
+  });
 }
 
-/// A [FMultiSelect]'s style.
-class FMultiSelectStyle with Diagnosticable, _$FMultiSelectStyleFunctions {
-  /// The field's style.
+@internal
+class MultiSelectFieldScope extends InheritedWidget {
+  static MultiSelectFieldScope? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<MultiSelectFieldScope>();
+
+  final FMultiSelectFieldStyle style;
+
+  const new({required this.style, required super.child, super.key});
+
   @override
-  final FMultiSelectFieldStyle fieldStyle;
+  bool updateShouldNotify(MultiSelectFieldScope old) => style != old.style;
 
-  /// The tag's style.
   @override
-  final FMultiSelectTagStyle tagStyle;
-
-  /// The search's style.
-  @override
-  final FSelectSearchStyle searchStyle;
-
-  /// The content's style.
-  @override
-  final FSelectContentStyle contentStyle;
-
-  /// The default text style when there are no results.
-  @override
-  final TextStyle emptyTextStyle;
-
-  /// Creates a [FMultiSelectStyle].
-  FMultiSelectStyle({
-    required this.fieldStyle,
-    required this.tagStyle,
-    required this.searchStyle,
-    required this.contentStyle,
-    required this.emptyTextStyle,
-  });
-
-  /// Creates a [FMultiSelectStyle] that inherits its properties.
-  FMultiSelectStyle.inherit({required FColors colors, required FTypography typography, required FStyle style})
-    : this(
-        fieldStyle: .inherit(colors: colors, typography: typography, style: style),
-        tagStyle: .inherit(colors: colors, typography: typography, style: style),
-        searchStyle: .inherit(colors: colors, typography: typography, style: style),
-        contentStyle: .inherit(colors: colors, typography: typography, style: style),
-        emptyTextStyle: typography.sm,
-      );
-}
-
-/// A [FMultiSelectFieldStyle]'s style.
-class FMultiSelectFieldStyle extends FLabelStyle with Diagnosticable, _$FMultiSelectFieldStyleFunctions {
-  /// The multi-select field's decoration.
-  ///
-  /// The supported states are:
-  /// * [WidgetState.disabled]
-  /// * [WidgetState.error]
-  /// * [WidgetState.focused]
-  /// * [WidgetState.hovered]
-  /// * [WidgetState.pressed]
-  @override
-  final FWidgetStateMap<Decoration> decoration;
-
-  /// The multi-select field's padding. Defaults to `EdgeInsets.only(start: 10, top: 6, bottom: 6, end: 8)`.
-  @override
-  final EdgeInsetsGeometry contentPadding;
-
-  /// The spacing between tags. Defaults to 4.
-  @override
-  final double spacing;
-
-  /// The spacing between the rows of tags. Defaults to 4.
-  @override
-  final double runSpacing;
-
-  /// The multi-select field hint's text style.
-  ///
-  /// The supported states are:
-  /// * [WidgetState.disabled]
-  /// * [WidgetState.error]
-  /// * [WidgetState.focused]
-  /// * [WidgetState.hovered]
-  /// * [WidgetState.pressed]
-  @override
-  final FWidgetStateMap<TextStyle> hintTextStyle;
-
-  /// The multi-select field's hint padding. Defaults to `EdgeInsetsDirectional.only(start: 4, top: 4, bottom: 4)`.
-  ///
-  /// The vertical padding should typically be the same as the [FMultiSelectTagStyle.padding].
-  @override
-  final EdgeInsetsGeometry hintPadding;
-
-  /// The multi-select field's icon style.
-  @override
-  final IconThemeData iconStyle;
-
-  /// The clear button's style when [FMultiSelect.clearable] is true.
-  @override
-  final FButtonStyle clearButtonStyle;
-
-  /// The padding surrounding the clear button. Defaults to [EdgeInsets.zero].
-  @override
-  final EdgeInsetsGeometry clearButtonPadding;
-
-  /// The multi-select field's tappable style.
-  @override
-  final FTappableStyle tappableStyle;
-
-  /// Creates a [FMultiSelectFieldStyle].
-  FMultiSelectFieldStyle({
-    required this.decoration,
-    required this.hintTextStyle,
-    required this.iconStyle,
-    required this.clearButtonStyle,
-    required this.tappableStyle,
-    required super.labelTextStyle,
-    required super.descriptionTextStyle,
-    required super.errorTextStyle,
-    this.contentPadding = const .directional(start: 10, top: 6, bottom: 6, end: 8),
-    this.hintPadding = const .directional(start: 4, top: 4, bottom: 4),
-    this.spacing = 4,
-    this.runSpacing = 4,
-    this.clearButtonPadding = .zero,
-    super.labelPadding,
-    super.descriptionPadding,
-    super.errorPadding,
-    super.childPadding,
-  });
-
-  /// Creates a [FMultiSelectFieldStyle] that inherits its properties.
-  factory FMultiSelectFieldStyle.inherit({
-    required FColors colors,
-    required FTypography typography,
-    required FStyle style,
-  }) {
-    final label = FLabelStyles.inherit(style: style).verticalStyle;
-    final ghost = FButtonStyles.inherit(colors: colors, typography: typography, style: style).ghost;
-
-    return .new(
-      decoration: FWidgetStateMap({
-        WidgetState.error: BoxDecoration(
-          border: .all(color: colors.error, width: style.borderWidth),
-          borderRadius: style.borderRadius,
-        ),
-        WidgetState.disabled: BoxDecoration(
-          border: .all(color: colors.disable(colors.border), width: style.borderWidth),
-          borderRadius: style.borderRadius,
-        ),
-        WidgetState.focused: BoxDecoration(
-          border: .all(color: colors.primary, width: style.borderWidth),
-          borderRadius: style.borderRadius,
-        ),
-        WidgetState.any: BoxDecoration(
-          border: .all(color: colors.border, width: style.borderWidth),
-          borderRadius: style.borderRadius,
-        ),
-      }),
-      hintTextStyle: FWidgetStateMap({
-        WidgetState.disabled: typography.sm.copyWith(color: colors.disable(colors.border)),
-        WidgetState.any: typography.sm.copyWith(color: colors.mutedForeground),
-      }),
-      iconStyle: IconThemeData(color: colors.mutedForeground, size: 18),
-      clearButtonStyle: ghost.copyWith(
-        iconContentStyle: ghost.iconContentStyle.copyWith(
-          iconStyle: FWidgetStateMap({
-            WidgetState.disabled: IconThemeData(color: colors.disable(colors.mutedForeground), size: 17),
-            WidgetState.any: IconThemeData(color: colors.mutedForeground, size: 17),
-          }),
-        ),
-      ),
-      tappableStyle: style.tappableStyle.copyWith(motion: FTappableMotion.none),
-      labelTextStyle: style.formFieldStyle.labelTextStyle,
-      descriptionTextStyle: style.formFieldStyle.descriptionTextStyle,
-      errorTextStyle: style.formFieldStyle.errorTextStyle,
-      labelPadding: label.labelPadding,
-      descriptionPadding: label.descriptionPadding,
-      errorPadding: label.errorPadding,
-      childPadding: label.childPadding,
-    );
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(DiagnosticsProperty('style', style));
   }
 }

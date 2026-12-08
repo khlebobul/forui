@@ -13,7 +13,7 @@ mixin FSelectGroupItemMixin<T> on Widget {
     Widget? description,
     Widget? error,
     String? semanticsLabel,
-    bool enabled = true,
+    bool? enabled,
     bool autofocus = false,
     FocusNode? focusNode,
     ValueChanged<bool>? onFocusChange,
@@ -38,7 +38,7 @@ mixin FSelectGroupItemMixin<T> on Widget {
     Widget? error,
     String? semanticsLabel,
     FRadioStyle? style,
-    bool enabled = true,
+    bool? enabled,
     bool autofocus = false,
     FocusNode? focusNode,
     ValueChanged<bool>? onFocusChange,
@@ -59,46 +59,32 @@ mixin FSelectGroupItemMixin<T> on Widget {
   T get value;
 }
 
-class _Checkbox<T> extends StatelessWidget with FSelectGroupItemMixin<T> {
-  @override
-  final T value;
-  final FCheckboxStyle? style;
-  final Widget? label;
-  final Widget? description;
-  final Widget? error;
-  final String? semanticsLabel;
-  final bool enabled;
-  final bool autofocus;
-  final FocusNode? focusNode;
-  final ValueChanged<bool>? onFocusChange;
-
-  const _Checkbox({
-    required this.value,
-    this.style,
-    this.label,
-    this.description,
-    this.error,
-    this.semanticsLabel,
-    this.enabled = true,
-    this.autofocus = false,
-    this.focusNode,
-    this.onFocusChange,
-    super.key,
-  });
-
+class const _Checkbox<T>({
+  @override required final T value,
+  final FCheckboxStyle? style,
+  final Widget? label,
+  final Widget? description,
+  final Widget? error,
+  final String? semanticsLabel,
+  final bool? enabled,
+  final bool autofocus = false,
+  final FocusNode? focusNode,
+  final ValueChanged<bool>? onFocusChange,
+  super.key,
+}) extends StatelessWidget with FSelectGroupItemMixin<T> {
   @override
   Widget build(BuildContext context) {
-    final FSelectGroupItemData(:controller, :selected, :style) = .of<T>(context);
+    final FSelectGroupItemData(:controller, :style, :enabled, :selected, :error) = .of<T>(context);
     final checkboxStyle = this.style ?? style.checkboxStyle;
     return FCheckbox(
       style: checkboxStyle,
       label: label,
       description: description,
       semanticsLabel: semanticsLabel,
-      error: error,
+      enabled: this.enabled ?? enabled,
       value: selected,
       onChange: (state) => controller.update(value, add: state),
-      enabled: enabled,
+      error: this.error ?? (error ? const SizedBox.shrink() : null),
       autofocus: autofocus,
       focusNode: focusNode,
       onFocusChange: onFocusChange,
@@ -120,36 +106,22 @@ class _Checkbox<T> extends StatelessWidget with FSelectGroupItemMixin<T> {
   }
 }
 
-class _Radio<T> extends StatelessWidget with FSelectGroupItemMixin<T> {
-  @override
-  final T value;
-  final FRadioStyle? style;
-  final Widget? label;
-  final Widget? description;
-  final Widget? error;
-  final String? semanticsLabel;
-  final bool enabled;
-  final bool autofocus;
-  final FocusNode? focusNode;
-  final ValueChanged<bool>? onFocusChange;
-
-  const _Radio({
-    required this.value,
-    this.style,
-    this.label,
-    this.description,
-    this.error,
-    this.semanticsLabel,
-    this.enabled = true,
-    this.autofocus = false,
-    this.focusNode,
-    this.onFocusChange,
-    super.key,
-  });
-
+class const _Radio<T>({
+  @override required final T value,
+  final FRadioStyle? style,
+  final Widget? label,
+  final Widget? description,
+  final Widget? error,
+  final String? semanticsLabel,
+  final bool? enabled,
+  final bool autofocus = false,
+  final FocusNode? focusNode,
+  final ValueChanged<bool>? onFocusChange,
+  super.key,
+}) extends StatelessWidget with FSelectGroupItemMixin<T> {
   @override
   Widget build(BuildContext context) {
-    final FSelectGroupItemData(:controller, :selected, :style) = .of<T>(context);
+    final FSelectGroupItemData(:controller, :selected, :style, :enabled, :error) = .of<T>(context);
     final radioStyle = this.style ?? style.radioStyle;
 
     return FRadio(
@@ -157,10 +129,10 @@ class _Radio<T> extends StatelessWidget with FSelectGroupItemMixin<T> {
       label: label,
       description: description,
       semanticsLabel: semanticsLabel,
-      error: error,
+      enabled: this.enabled ?? enabled,
       value: selected,
       onChange: (state) => controller.update(value, add: state),
-      enabled: enabled,
+      error: this.error ?? (error ? const SizedBox.shrink() : null),
       autofocus: autofocus,
       focusNode: focusNode,
       onFocusChange: onFocusChange,

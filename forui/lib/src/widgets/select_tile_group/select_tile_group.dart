@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 import 'package:forui/forui.dart';
@@ -14,7 +15,7 @@ import 'package:forui/src/widgets/select_tile_group/select_tile.dart';
 /// For desktop, a [FSelectGroup] is generally recommended over this.
 ///
 /// See:
-/// * https://forui.dev/docs/tile/select-tile-group for working examples.
+/// * https://forui.dev/docs/widgets/tile/select-tile-group for working examples.
 /// * [FSelectTile] for a single select tile.
 /// * [FTileGroupStyle] for customizing a select group's appearance.
 class FSelectTileGroup<T> extends StatefulWidget with FTileGroupMixin, FFormFieldProperties<Set<T>> {
@@ -26,11 +27,14 @@ class FSelectTileGroup<T> extends StatefulWidget with FTileGroupMixin, FFormFiel
   /// {@macro forui.widgets.FTileGroup.scrollController}
   final ScrollController? scrollController;
 
-  /// {@macro forui.widgets.FTileGroup.cacheExtent}
-  final double? cacheExtent;
+  /// {@macro forui.widgets.FTileGroup.scrollCacheExtent}
+  final ScrollCacheExtent? scrollCacheExtent;
 
   /// {@macro forui.widgets.FTileGroup.maxHeight}
   final double maxHeight;
+
+  /// {@macro forui.widgets.FTileGroup.intrinsicWidth}
+  final bool? intrinsicWidth;
 
   /// {@macro forui.widgets.FTileGroup.dragStartBehavior}
   final DragStartBehavior dragStartBehavior;
@@ -39,7 +43,24 @@ class FSelectTileGroup<T> extends StatefulWidget with FTileGroupMixin, FFormFiel
   final ScrollPhysics physics;
 
   /// The style. Defaults to [FThemeData.tileGroupStyle].
-  final FTileGroupStyle? style;
+  ///
+  /// To modify the current style:
+  /// ```dart
+  /// style: .delta(...)
+  /// ```
+  ///
+  /// To replace the style:
+  /// ```dart
+  /// style: FTileGroupStyle(...)
+  /// ```
+  ///
+  /// ## CLI
+  /// To generate and customize this style:
+  ///
+  /// ```shell
+  /// dart run forui style create tile-group
+  /// ```
+  final FTileGroupStyleDelta style;
 
   /// {@macro forui.widgets.FTileGroup.divider}
   ///
@@ -88,6 +109,9 @@ class FSelectTileGroup<T> extends StatefulWidget with FTileGroupMixin, FFormFiel
   @override
   final AutovalidateMode autovalidateMode;
 
+  /// {@macro forui.foundation.doc_templates.formFieldKey}
+  final Key? formFieldKey;
+
   final List<FSelectTile<T>>? _children;
   final FSelectTile<T>? Function(BuildContext context, int index)? _tileBuilder;
   final int? _count;
@@ -95,13 +119,14 @@ class FSelectTileGroup<T> extends StatefulWidget with FTileGroupMixin, FFormFiel
   /// {@template forui.widgets.FSelectTileGroup.new}
   /// Creates a [FSelectTileGroup].
   /// {@endtemplate}
-  FSelectTileGroup({
-    required List<FSelectTile<T>> children,
+  new({
+    required List<FSelectTile<T>> this._children,
     this.control,
     this.scrollController,
-    this.style,
-    this.cacheExtent,
+    this.style = const .context(),
+    this.scrollCacheExtent,
     this.maxHeight = .infinity,
+    this.intrinsicWidth,
     this.dragStartBehavior = .start,
     this.physics = const ClampingScrollPhysics(),
     this.divider = .indented,
@@ -115,9 +140,9 @@ class FSelectTileGroup<T> extends StatefulWidget with FTileGroupMixin, FFormFiel
     this.forceErrorText,
     this.enabled = true,
     this.autovalidateMode = .disabled,
+    this.formFieldKey,
     super.key,
-  }) : _children = children,
-       _tileBuilder = null,
+  }) : _tileBuilder = null,
        _count = null;
 
   /// {@template forui.widgets.FSelectTileGroup.builder}
@@ -125,13 +150,13 @@ class FSelectTileGroup<T> extends StatefulWidget with FTileGroupMixin, FFormFiel
   ///
   /// {@macro forui.widgets.FTileGroup.builder}
   /// {@endtemplate}
-  FSelectTileGroup.builder({
-    required FSelectTile<T>? Function(BuildContext context, int index) tileBuilder,
-    int? count,
+  new builder({
+    required FSelectTile<T>? Function(BuildContext context, int index) this._tileBuilder,
+    this._count,
     this.control,
     this.scrollController,
-    this.style,
-    this.cacheExtent,
+    this.style = const .context(),
+    this.scrollCacheExtent,
     this.maxHeight = .infinity,
     this.dragStartBehavior = .start,
     this.physics = const ClampingScrollPhysics(),
@@ -146,10 +171,10 @@ class FSelectTileGroup<T> extends StatefulWidget with FTileGroupMixin, FFormFiel
     this.forceErrorText,
     this.enabled = true,
     this.autovalidateMode = .disabled,
+    this.formFieldKey,
     super.key,
-  }) : _children = null,
-       _tileBuilder = tileBuilder,
-       _count = count;
+  }) : intrinsicWidth = false,
+       _children = null;
 
   @override
   State<FSelectTileGroup<T>> createState() => _FSelectTileGroupState<T>();
@@ -161,8 +186,9 @@ class FSelectTileGroup<T> extends StatefulWidget with FTileGroupMixin, FFormFiel
       ..add(DiagnosticsProperty('control', control))
       ..add(DiagnosticsProperty('scrollController', scrollController))
       ..add(DiagnosticsProperty('style', style))
-      ..add(DoubleProperty('cacheExtent', cacheExtent))
+      ..add(DiagnosticsProperty('scrollCacheExtent', scrollCacheExtent))
       ..add(DoubleProperty('maxHeight', maxHeight))
+      ..add(FlagProperty('intrinsicWidth', value: intrinsicWidth, ifTrue: 'intrinsicWidth'))
       ..add(EnumProperty('dragStartBehavior', dragStartBehavior))
       ..add(DiagnosticsProperty('physics', physics))
       ..add(EnumProperty('divider', divider))
@@ -173,7 +199,8 @@ class FSelectTileGroup<T> extends StatefulWidget with FTileGroupMixin, FFormFiel
       ..add(ObjectFlagProperty.has('validator', validator))
       ..add(StringProperty('forceErrorText', forceErrorText))
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'disabled'))
-      ..add(EnumProperty('autovalidateMode', autovalidateMode));
+      ..add(EnumProperty('autovalidateMode', autovalidateMode))
+      ..add(DiagnosticsProperty('formFieldKey', formFieldKey));
   }
 }
 
@@ -208,9 +235,10 @@ class _FSelectTileGroupState<T> extends State<FSelectTileGroup<T>> {
 
   @override
   Widget build(BuildContext context) {
-    final groupStyle = widget.style ?? context.theme.tileGroupStyle;
+    final groupStyle = widget.style(context.theme.tileGroupStyle);
 
     return MultiValueFormField<T>(
+      key: widget.formFieldKey,
       controller: _controller,
       enabled: widget.enabled,
       onSaved: widget.onSaved,
@@ -228,8 +256,9 @@ class _FSelectTileGroupState<T> extends State<FSelectTileGroup<T>> {
           return FTileGroup(
             scrollController: widget.scrollController,
             style: groupStyle,
-            cacheExtent: widget.cacheExtent,
+            scrollCacheExtent: widget.scrollCacheExtent,
             maxHeight: widget.maxHeight,
+            intrinsicWidth: widget.intrinsicWidth,
             dragStartBehavior: widget.dragStartBehavior,
             physics: widget.physics,
             divider: widget.divider,
@@ -248,7 +277,7 @@ class _FSelectTileGroupState<T> extends State<FSelectTileGroup<T>> {
         return FTileGroup.builder(
           scrollController: widget.scrollController,
           style: groupStyle,
-          cacheExtent: widget.cacheExtent,
+          scrollCacheExtent: widget.scrollCacheExtent,
           maxHeight: widget.maxHeight,
           dragStartBehavior: widget.dragStartBehavior,
           physics: widget.physics,

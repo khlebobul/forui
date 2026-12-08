@@ -8,12 +8,81 @@ import 'package:forui/forui.dart';
 
 part 'picker_controller.control.dart';
 
+@internal
+abstract class ValuePickerController<T>(super._value) extends ValueNotifier<T> {
+  FPickerController? _picker;
+  bool _mutating = false;
+
+  /// Animates the controller to the given [value].
+  ///
+  /// {@macro forui.foundation.doc_templates.tickerFuture}
+  Future<void> animateTo(
+    T value, {
+    Duration duration = const Duration(milliseconds: 300),
+    Curve curve = Curves.easeOutCubic,
+  }) async {
+    if (rawValue != value) {
+      await rawAnimateTo(value, duration, curve);
+    }
+  }
+
+  /// Unconditionally animates the controller to the given [value].
+  @protected
+  Future<void> rawAnimateTo(T value, Duration duration, Curve curve) async {
+    try {
+      mutating = true;
+      await picker?.animateTo(encode(value), duration: duration, curve: curve);
+      // The value does not need to be explicitly set as the picker will update it via a listener.
+    } finally {
+      mutating = false;
+    }
+  }
+
+  /// Encodes the given [value] as picker wheels.
+  @internal
+  List<int> encode(T value);
+
+  @override
+  set value(T value) {
+    if (value != rawValue) {
+      try {
+        mutating = true;
+        rawValue = value;
+        picker?.value = encode(value);
+      } finally {
+        mutating = false;
+      }
+    }
+  }
+
+  T get rawValue => super.value;
+
+  set rawValue(T value) => super.value = value;
+
+  @override
+  void dispose() {
+    _picker?.dispose();
+    super.dispose();
+  }
+}
+
+@internal
+extension InternalValuePickerController<T> on ValuePickerController<T> {
+  FPickerController? get picker => _picker;
+
+  set picker(FPickerController? controller) => _picker = controller;
+
+  bool get mutating => _mutating;
+
+  set mutating(bool value) => _mutating = value;
+}
+
 /// A picker's controller.
 ///
 /// The [value] contains the index of the selected item in each wheel. The indexes are ordered:
 /// * From left to right if the current text direction is LTR
 /// * From right to left if the current text direction is RTL
-class FPickerController extends FValueNotifier<List<int>> {
+class FPickerController extends ValueNotifier<List<int>> {
   /// The controllers for the individual picker wheels.
   ///
   /// The controllers are ordered:
@@ -26,10 +95,15 @@ class FPickerController extends FValueNotifier<List<int>> {
   /// Modifying [wheels] is undefined behavior.
   final List<FixedExtentScrollController> wheels = [];
 
+  /// Whether programmatic scrolls should jump instead of animate.
+  bool _reduceMotion = false;
+
   /// Creates a [FPickerController].
-  FPickerController({required List<int> indexes}) : super([...indexes]);
+  new({required List<int> indexes}) : super([...indexes]);
 
   /// Animates the wheels to the given [value].
+  ///
+  /// {@macro forui.foundation.doc_templates.tickerFuture}
   Future<void> animateTo(
     List<int> value, {
     Duration duration = const Duration(milliseconds: 300),
@@ -46,6 +120,13 @@ class FPickerController extends FValueNotifier<List<int>> {
       wheels.isEmpty || value.length == wheels.length,
       'The value must have the same length as the number of wheels.',
     );
+
+    if (_reduceMotion) {
+      for (final (i, index) in value.indexed) {
+        wheels[i].jumpToItem(index);
+      }
+      return;
+    }
 
     await Future.wait([
       for (final (i, index) in value.indexed) wheels[i].animateToItem(index, duration: duration, curve: curve),
@@ -93,6 +174,10 @@ extension InternalFPickerController on FPickerController {
       _rawValue = value;
     }
   }
+
+  bool get reduceMotion => _reduceMotion;
+
+  set reduceMotion(bool value) => _reduceMotion = value;
 }
 
 class _ProxyController extends FPickerController {
@@ -102,7 +187,7 @@ class _ProxyController extends FPickerController {
   Curve _curve;
   int _monotonic = 0;
 
-  _ProxyController(this._unsynced, this._onChange, this._duration, this._curve) : super(indexes: _unsynced);
+  new(this._unsynced, this._onChange, this._duration, this._curve) : super(indexes: _unsynced);
 
   void update(List<int> newValue, ValueChanged<List<int>> onChange, Duration duration, Curve curve) {
     _onChange = onChange;
@@ -113,14 +198,10 @@ class _ProxyController extends FPickerController {
     if (!listEquals(super._rawValue, newValue)) {
       _unsynced = newValue;
       super._rawValue = newValue;
-      for (final (i, index) in super._rawValue.indexed) {
-        wheels[i].animateToItem(index, duration: _duration, curve: _curve);
-      }
+      _move();
     } else if (!listEquals(_unsynced, newValue)) {
       _unsynced = newValue;
-      for (final (i, index) in super._rawValue.indexed) {
-        wheels[i].animateToItem(index, duration: _duration, curve: _curve);
-      }
+      _move();
       notifyListeners();
     }
   }
@@ -136,11 +217,21 @@ class _ProxyController extends FPickerController {
       // fired, and animating during that notification causes the animation to be ignored.
       SchedulerBinding.instance.addPostFrameCallback((_) {
         if (current == _monotonic) {
-          for (final (i, index) in super._rawValue.indexed) {
-            wheels[i].animateToItem(index, duration: _duration, curve: _curve);
-          }
+          _move();
         }
       });
+    }
+  }
+
+  void _move() {
+    if (_reduceMotion) {
+      for (final (i, index) in super._rawValue.indexed) {
+        wheels[i].jumpToItem(index);
+      }
+    } else {
+      for (final (i, index) in super._rawValue.indexed) {
+        wheels[i].animateToItem(index, duration: _duration, curve: _curve);
+      }
     }
   }
 }
@@ -150,11 +241,8 @@ class _ProxyController extends FPickerController {
 /// {@macro forui.foundation.doc_templates.control}
 sealed class FPickerControl with Diagnosticable, _$FPickerControlMixin {
   /// Creates a [FPickerControl].
-  const factory FPickerControl.managed({
-    FPickerController? controller,
-    List<int>? initial,
-    ValueChanged<List<int>>? onChange,
-  }) = FPickerManagedControl;
+  const factory managed({FPickerController? controller, List<int>? initial, ValueChanged<List<int>>? onChange}) =
+      FPickerManagedControl;
 
   /// Creates a [FPickerControl] for controlling a picker using lifted state.
   ///
@@ -165,14 +253,14 @@ sealed class FPickerControl with Diagnosticable, _$FPickerControlMixin {
   /// The [onChange] callback is invoked when the user changes the value.
   /// The [duration] when animating to [indexes] from an invalid/different index. Defaults to 300 milliseconds.
   /// The [curve] when animating to [indexes] from an invalid/different index. Defaults to [Curves.easeOutCubic].
-  const factory FPickerControl.lifted({
+  const factory lifted({
     required List<int> indexes,
     required ValueChanged<List<int>> onChange,
     Duration duration,
     Curve curve,
   }) = _Lifted;
 
-  const FPickerControl._();
+  const new _();
 
   (FPickerController, bool) _update(
     FPickerControl old,
@@ -228,7 +316,7 @@ class FPickerManagedControl extends FPickerControl with Diagnosticable, _$FPicke
   final ValueChanged<List<int>>? onChange;
 
   /// Creates a [FPickerControl].
-  const FPickerManagedControl({this.controller, this.initial, this.onChange})
+  const new({this.controller, this.initial, this.onChange})
     : assert(
         controller == null || initial == null,
         'Cannot provide both controller and initial indexes. Pass the initial indexes to the controller instead.',
@@ -254,7 +342,7 @@ class _Lifted extends FPickerControl with _$_LiftedMixin {
   @override
   final Curve curve;
 
-  const _Lifted({
+  const new({
     required this.indexes,
     required this.onChange,
     this.duration = const Duration(milliseconds: 300),

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
@@ -9,24 +10,20 @@ import 'package:meta/meta.dart';
 import 'package:forui/forui.dart';
 import 'package:forui/src/widgets/slider/inherited_controller.dart';
 import 'package:forui/src/widgets/slider/inherited_data.dart';
-import 'package:forui/src/widgets/slider/inherited_state.dart';
+import 'package:forui/src/widgets/slider/inherited_variants.dart';
 
 part 'thumb.design.dart';
 
-class _ShrinkIntent extends Intent {
-  const _ShrinkIntent();
-}
+class const _HomeIntent() extends Intent;
 
-class _ExpandIntent extends Intent {
-  const _ExpandIntent();
-}
+class const _EndIntent() extends Intent;
+
+class const _ShrinkIntent() extends Intent;
+
+class const _ExpandIntent() extends Intent;
 
 @internal
-class Thumb extends StatefulWidget {
-  final bool min;
-
-  const Thumb({required this.min, super.key});
-
+class const Thumb({required final bool min, super.key}) extends StatefulWidget {
   @override
   State<Thumb> createState() => _ThumbState();
 
@@ -48,35 +45,30 @@ class _ThumbState extends State<Thumb> with TickerProviderStateMixin {
     final InheritedController(:controller, :minTooltipController, :maxTooltipController) = .of(context);
     final tooltip = widget.min ? minTooltipController : maxTooltipController;
     final offset = widget.min ? controller.value.min : controller.value.max;
-    final states = InheritedStates.of(context).states;
+    final variants = InheritedVariants.of(context).variants;
     final InheritedData(
-      style: FSliderStyle(:thumbSize, :thumbStyle, :tooltipTipAnchor, :tooltipThumbAnchor),
+      style: FSliderStyle(
+        :thumbSize,
+        :thumbStyle,
+        :tooltipStyle,
+        :tooltipTipAnchor,
+        :tooltipThumbAnchor,
+        :tickHapticFeedback,
+        :collisionHapticFeedback,
+      ),
       :layout,
       :tooltipBuilder,
-      :semanticValueFormatterCallback,
       :enabled,
       :onEnd,
     ) = .of(
       context,
     );
 
-    String? increasedValue;
-    if (controller.value.step(min: widget.min, expand: !widget.min) case final value when controller.value != value) {
-      increasedValue = semanticValueFormatterCallback(offset);
-    }
-
-    String? decreasedValue;
-    if (controller.value.step(min: widget.min, expand: widget.min) case final value when controller.value != value) {
-      decreasedValue = semanticValueFormatterCallback(offset);
-    }
-
-    Widget thumb = Semantics(
-      enabled: enabled,
-      value: semanticValueFormatterCallback(offset),
-      increasedValue: increasedValue,
-      decreasedValue: decreasedValue,
-      child: FocusableActionDetector(
-        shortcuts: switch ((layout, widget.min)) {
+    Widget thumb = FocusableActionDetector(
+      shortcuts: {
+        const SingleActivator(.home): const _HomeIntent(),
+        const SingleActivator(.end): const _EndIntent(),
+        ...switch ((layout, widget.min)) {
           (.ltr, true) || (.rtl, false) => const {
             SingleActivator(.arrowLeft): _ExpandIntent(),
             SingleActivator(.arrowRight): _ShrinkIntent(),
@@ -94,37 +86,62 @@ class _ThumbState extends State<Thumb> with TickerProviderStateMixin {
             SingleActivator(.arrowDown): _ExpandIntent(),
           },
         },
-        actions: {
-          _ExpandIntent: CallbackAction(
-            onInvoke: (_) {
-              controller.step(min: widget.min, expand: true);
-              onEnd?.call(controller.value);
-              return null;
-            },
+      },
+      actions: {
+        _HomeIntent: CallbackAction(
+          onInvoke: (_) {
+            controller.value = controller.value.move(min: widget.min, to: 0);
+            onEnd?.call(controller.value);
+            return null;
+          },
+        ),
+        _EndIntent: CallbackAction(
+          onInvoke: (_) {
+            controller.value = controller.value.move(min: widget.min, to: controller.value.pixelConstraints.extent);
+            onEnd?.call(controller.value);
+            return null;
+          },
+        ),
+        _ExpandIntent: CallbackAction(
+          onInvoke: (_) {
+            if (controller.step(min: widget.min, expand: true)) {
+              unawaited(tickHapticFeedback());
+            }
+            onEnd?.call(controller.value);
+            return null;
+          },
+        ),
+        _ShrinkIntent: CallbackAction(
+          onInvoke: (_) {
+            if (controller.step(min: widget.min, expand: false)) {
+              unawaited(tickHapticFeedback());
+            }
+            onEnd?.call(controller.value);
+            return null;
+          },
+        ),
+      },
+      enabled: enabled,
+      mouseCursor: enabled ? _cursor : .defer,
+      includeFocusSemantics: false,
+      onFocusChange: (focused) {
+        setState(() => _focused = focused);
+        if (focused) {
+          tooltip?.show();
+        } else {
+          tooltip?.hide();
+        }
+      },
+      child: FFocusedOutline(
+        style: thumbStyle.focusedOutlineStyle,
+        focused: _focused,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            shape: .circle,
+            color: thumbStyle.color.resolve(variants),
+            border: .all(color: thumbStyle.borderColor.resolve(variants), width: thumbStyle.borderWidth),
           ),
-          _ShrinkIntent: CallbackAction(
-            onInvoke: (_) {
-              controller.step(min: widget.min, expand: false);
-              onEnd?.call(controller.value);
-              return null;
-            },
-          ),
-        },
-        enabled: enabled,
-        mouseCursor: enabled ? _cursor : .defer,
-        includeFocusSemantics: false,
-        onFocusChange: (focused) => setState(() => _focused = focused),
-        child: FFocusedOutline(
-          style: thumbStyle.focusedOutlineStyle,
-          focused: _focused,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              shape: .circle,
-              color: thumbStyle.color.resolve(states),
-              border: .all(color: thumbStyle.borderColor.resolve(states), width: thumbStyle.borderWidth),
-            ),
-            child: SizedBox.square(dimension: thumbSize),
-          ),
+          child: SizedBox.square(dimension: thumbSize),
         ),
       ),
     );
@@ -137,12 +154,13 @@ class _ThumbState extends State<Thumb> with TickerProviderStateMixin {
       thumb = MouseRegion(
         onEnter: (_) => tooltip.show(),
         onExit: (_) {
-          if (!_gesture) {
+          if (!_gesture && !_focused) {
             tooltip.hide();
           }
         },
         child: FTooltip(
           control: .managed(controller: tooltip),
+          style: tooltipStyle,
           tipAnchor: tooltipTipAnchor,
           childAnchor: tooltipThumbAnchor,
           tipBuilder: (_, tooltipController) => tooltipBuilder(tooltipController, offset),
@@ -162,7 +180,9 @@ class _ThumbState extends State<Thumb> with TickerProviderStateMixin {
     void up(TapUpDetails _) {
       setState(() => _cursor = SystemMouseCursors.grab);
       _gesture = false;
-      tooltip?.hide();
+      if (!_focused) {
+        tooltip?.hide();
+      }
       InheritedData.of(context).onEnd?.call(controller.value);
     }
 
@@ -178,33 +198,43 @@ class _ThumbState extends State<Thumb> with TickerProviderStateMixin {
       setState(() => _cursor = SystemMouseCursors.grab);
       _origin = null;
       _gesture = false;
-      tooltip?.hide();
+      if (!_focused) {
+        tooltip?.hide();
+      }
       InheritedData.of(context).onEnd?.call(controller.value);
     }
 
     if (layout.vertical) {
       return GestureDetector(
+        excludeFromSemantics: true,
         onTapDown: down,
         onTapUp: up,
         onVerticalDragStart: start,
-        onVerticalDragUpdate: _drag(controller, thumbSize, layout),
+        onVerticalDragUpdate: _drag(controller, thumbSize, layout, tickHapticFeedback, collisionHapticFeedback),
         onVerticalDragEnd: end,
         child: thumb,
       );
     } else {
       return GestureDetector(
+        excludeFromSemantics: true,
         onTapDown: down,
         onTapUp: up,
         onHorizontalDragStart: start,
-        onHorizontalDragUpdate: _drag(controller, thumbSize, layout),
+        onHorizontalDragUpdate: _drag(controller, thumbSize, layout, tickHapticFeedback, collisionHapticFeedback),
         onHorizontalDragEnd: end,
         child: thumb,
       );
     }
   }
 
-  GestureDragUpdateCallback? _drag(FSliderController controller, double thumbSize, FLayout layout) {
-    if (controller.interaction == FSliderInteraction.tap) {
+  GestureDragUpdateCallback? _drag(
+    FSliderController controller,
+    double thumbSize,
+    FLayout layout,
+    Future<void> Function() tickHapticFeedback,
+    Future<void> Function() collisionHapticFeedback,
+  ) {
+    if (controller.interaction == .tap) {
       return null;
     }
 
@@ -212,7 +242,15 @@ class _ThumbState extends State<Thumb> with TickerProviderStateMixin {
 
     void drag(DragUpdateDetails details) {
       final origin = widget.min ? _origin!.min : _origin!.max;
-      controller.slide(origin + translate(details.localPosition), min: widget.min);
+      final velocity = (layout.vertical ? details.delta.dy : details.delta.dx).abs();
+      switch (controller.slide(origin + translate(details.localPosition), min: widget.min, velocity: velocity)) {
+        case .tick:
+          unawaited(tickHapticFeedback());
+        case .collision:
+          unawaited(collisionHapticFeedback());
+        case null:
+          break;
+      }
     }
 
     return drag;
@@ -224,37 +262,24 @@ class _ThumbState extends State<Thumb> with TickerProviderStateMixin {
 /// **Note**:
 /// The thumb size can be configured inside [FSliderStyle] instead. This is due to an unfortunate limitation of the
 /// implementation.
-class FSliderThumbStyle with Diagnosticable, _$FSliderThumbStyleFunctions {
+class FSliderThumbStyle({
   /// The thumb's color.
-  ///
-  /// {@macro forui.foundation.doc_templates.WidgetStates.form}
-  @override
-  final FWidgetStateMap<Color> color;
+  @override required final FVariants<FSliderVariantConstraint, FSliderVariant, Color, Delta> color,
 
   /// The border's color.
-  ///
-  /// {@macro forui.foundation.doc_templates.WidgetStates.form}
-  @override
-  final FWidgetStateMap<Color> borderColor;
+  @override required final FVariants<FSliderVariantConstraint, FSliderVariant, Color, Delta> borderColor,
+
+  /// The thumb's focused outline style.
+  @override required final FFocusedOutlineStyle focusedOutlineStyle,
 
   /// The border's width. Defaults to `2`.
   ///
   /// ## Contract
   /// Throws [AssertionError] if [borderWidth] is not positive.
-  @override
-  final double borderWidth;
-
-  /// The thumb's focused outline style.
-  @override
-  final FFocusedOutlineStyle focusedOutlineStyle;
-
+  @override final double borderWidth = 2,
+}) with Diagnosticable, _$FSliderThumbStyleFunctions {
   /// Creates a [FSliderThumbStyle].
-  FSliderThumbStyle({
-    required this.color,
-    required this.borderColor,
-    required this.focusedOutlineStyle,
-    this.borderWidth = 2,
-  }) : assert(0 < borderWidth, 'borderWidth ($borderWidth) must be > 0');
+  this : assert(0 < borderWidth, 'borderWidth ($borderWidth) must be > 0');
 }
 
 @internal

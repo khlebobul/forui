@@ -1,8 +1,11 @@
-import 'package:flutter/material.dart';
+@Tags(['golden'])
+library;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:forui/forui.dart';
+
 import '../../../test_scaffold.dart';
 
 const letters = {
@@ -113,7 +116,9 @@ void main() {
           child: FSelect<String>.searchBuilder(
             key: key,
             format: (s) => s,
-            style: TestScaffold.blueScreen.selectStyle,
+            style: TestScaffold.blueScreen.selectStyle.copyWith(
+              searchStyle: .delta(fieldStyles: .delta([.all(const .delta(cursorColor: Color(0xFF03A9F4)))])),
+            ),
             contentScrollHandles: true,
             filter: (_) => [],
             contentBuilder: (_, _, _) => [for (int i = 0; i < 10; i++) FSelectItem(title: Text('$i'), value: '$i')],
@@ -133,7 +138,9 @@ void main() {
           child: FSelect<String>.searchBuilder(
             key: key,
             format: (s) => s,
-            style: TestScaffold.blueScreen.selectStyle,
+            style: TestScaffold.blueScreen.selectStyle.copyWith(
+              searchStyle: .delta(fieldStyles: .delta([.all(const .delta(cursorColor: Color(0xFF03A9F4)))])),
+            ),
             contentScrollHandles: true,
             filter: (_) async {
               await Future.delayed(const Duration(seconds: 1));
@@ -156,7 +163,9 @@ void main() {
           child: FSelect<int>.search(
             items: {for (int i = 0; i < 10; i++) '$i': i},
             key: key,
-            style: TestScaffold.blueScreen.selectStyle,
+            style: TestScaffold.blueScreen.selectStyle.copyWith(
+              searchStyle: .delta(fieldStyles: .delta([.all(const .delta(cursorColor: Color(0xFF03A9F4)))])),
+            ),
             contentScrollHandles: true,
             filter: (_) => [],
           ),
@@ -347,4 +356,51 @@ void main() {
       await expectLater(find.byType(TestScaffold), matchesGoldenFile('select/${theme.name}/error.png'));
     });
   }
+
+  for (final theme in TestScaffold.themes) {
+    testWidgets('${theme.name} autofocus first item when none selected on desktop', (tester) async {
+      await tester.pumpWidget(
+        TestScaffold.app(
+          theme: theme.data,
+          platform: .macOS,
+          alignment: .topCenter,
+          child: FSelect<String>(items: letters, key: key),
+        ),
+      );
+
+      await tester.tap(find.byKey(key));
+      await tester.pumpAndSettle();
+
+      await expectLater(find.byType(TestScaffold), matchesGoldenFile('select/${theme.name}/autofocus-first-item.png'));
+    });
+  }
+
+  testWidgets('popover builder', (tester) async {
+    await tester.pumpWidget(
+      TestScaffold.app(
+        alignment: .topCenter,
+        child: FSelect<String>(
+          items: letters,
+          popoverBuilder: (context, _, _, content) => SingleChildScrollView(
+            child: Column(
+              mainAxisSize: .min,
+              children: [
+                const Padding(padding: .all(8), child: Text('Before')),
+                const Divider(),
+                content,
+                const Divider(),
+                const Padding(padding: .all(8), child: Text('After')),
+              ],
+            ),
+          ),
+          key: key,
+        ),
+      ),
+    );
+
+    await tester.tap(find.byKey(key));
+    await tester.pumpAndSettle();
+
+    await expectLater(find.byType(TestScaffold), matchesGoldenFile('select/popover-builder.png'));
+  });
 }

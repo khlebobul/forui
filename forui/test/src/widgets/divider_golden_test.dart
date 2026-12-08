@@ -1,15 +1,21 @@
-import 'package:flutter/material.dart';
+@Tags(['golden'])
+library;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:forui/forui.dart';
+
 import '../test_scaffold.dart';
 
 void main() {
   testWidgets('blue screen', (tester) async {
     await tester.pumpWidget(
       TestScaffold.blue(
-        child: FDivider(style: TestScaffold.blueScreen.dividerStyles.verticalStyle, axis: .vertical),
+        child: FDivider(
+          style: TestScaffold.blueScreen.dividerStyles.resolve({FDividerAxisVariant.vertical}),
+          axis: .vertical,
+        ),
       ),
     );
 
@@ -24,7 +30,7 @@ void main() {
             width: 100,
             height: 100,
             decoration: BoxDecoration(
-              borderRadius: theme.data.style.borderRadius,
+              borderRadius: theme.data.style.borderRadius.md,
               border: .all(color: theme.data.colors.secondary),
             ),
           ),
@@ -33,7 +39,7 @@ void main() {
             width: 100,
             height: 100,
             decoration: BoxDecoration(
-              borderRadius: theme.data.style.borderRadius,
+              borderRadius: theme.data.style.borderRadius.md,
               border: .all(color: theme.data.colors.secondary),
             ),
           ),

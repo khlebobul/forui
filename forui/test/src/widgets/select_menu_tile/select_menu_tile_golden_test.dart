@@ -1,8 +1,11 @@
-import 'package:flutter/material.dart';
+@Tags(['golden'])
+library;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:forui/forui.dart';
+
 import '../../test_scaffold.dart';
 
 void main() {
@@ -14,7 +17,7 @@ void main() {
             child: FSelectMenuTile(
               selectControl: const .managed(initial: {1}),
               style: TestScaffold.blueScreen.selectMenuTileStyle,
-              prefix: const Icon(FIcons.bluetooth),
+              prefix: const Icon(FLucideIcons.bluetooth),
               label: const Text('Label'),
               description: const Text('Description'),
               title: const Text('Bluetooth'),
@@ -35,7 +38,7 @@ void main() {
               selectControl: const .managed(initial: {1}),
               enabled: false,
               style: TestScaffold.blueScreen.selectMenuTileStyle,
-              prefix: const Icon(FIcons.bluetooth),
+              prefix: const Icon(FLucideIcons.bluetooth),
               label: const Text('Label'),
               description: const Text('Description'),
               title: const Text('Bluetooth'),
@@ -57,7 +60,7 @@ void main() {
             theme: theme.data,
             child: FSelectMenuTile(
               selectControl: const .managed(initial: {1}),
-              prefix: const Icon(FIcons.calendar),
+              prefix: const Icon(FLucideIcons.calendar),
               label: const Text('Label'),
               description: const Text('Description'),
               title: const Text('Repeat'),
@@ -83,7 +86,7 @@ void main() {
             theme: theme.data,
             child: FSelectMenuTile(
               selectControl: const .managedRadio(initial: 1),
-              prefix: const Icon(FIcons.calendar),
+              prefix: const Icon(FLucideIcons.calendar),
               label: const Text('Label'),
               description: const Text('Description'),
               title: const Text('Repeat'),
@@ -141,7 +144,7 @@ void main() {
             child: FSelectMenuTile(
               selectControl: const .managed(initial: {1}),
               enabled: false,
-              prefix: const Icon(FIcons.calendar),
+              prefix: const Icon(FLucideIcons.calendar),
               label: const Text('Label'),
               description: const Text('Description'),
               title: const Text('Repeat'),
@@ -164,7 +167,7 @@ void main() {
             theme: theme.data,
             child: FSelectMenuTile(
               selectControl: const .managed(initial: {1}),
-              prefix: const Icon(FIcons.calendar),
+              prefix: const Icon(FLucideIcons.calendar),
               label: const Text('Label'),
               description: const Text('Description'),
               forceErrorText: 'This should appear',
@@ -180,6 +183,37 @@ void main() {
         );
 
         await expectLater(find.byType(TestScaffold), matchesGoldenFile('select-menu-tile/error-${theme.name}.png'));
+      });
+
+      testWidgets('arrow - ${theme.name}', (tester) async {
+        await tester.pumpWidget(
+          TestScaffold.app(
+            theme: theme.data,
+            alignment: .topCenter,
+            child: FTileGroup(
+              children: [
+                FSelectMenuTile<int>(
+                  selectControl: const .managedRadio(initial: 1),
+                  menuArrow: .childCenter,
+                  menuIntrinsicWidth: true,
+                  prefix: const Icon(FLucideIcons.calendarSync),
+                  title: const Text('Type'),
+                  details: const Text('Subscription'),
+                  menu: const [
+                    .suffix(prefix: Icon(FLucideIcons.calendarSync), title: Text('Subscription'), value: 1),
+                    .suffix(prefix: Icon(FLucideIcons.receipt), title: Text('Bill'), value: 2),
+                    .suffix(prefix: Icon(FLucideIcons.wallet), title: Text('Income'), value: 3),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+
+        await tester.tap(find.text('Type'));
+        await tester.pumpAndSettle();
+
+        await expectLater(find.byType(TestScaffold), matchesGoldenFile('select-menu-tile/${theme.name}/arrow.png'));
       });
     }
   });
@@ -255,7 +289,7 @@ void main() {
           child: FSelectMenuTile.fromMap(
             const {'Item 1': 1, 'Item 2': 2},
             selectControl: const .managedRadio(initial: 1),
-            prefix: const Icon(FIcons.calendar),
+            prefix: const Icon(FLucideIcons.calendar),
             label: const Text('Label'),
             description: const Text('Description'),
             title: const Text('Repeat'),

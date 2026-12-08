@@ -13,10 +13,9 @@ import 'package:forui/forui.dart';
 ///  * Burmese (မြန်မာ)
 ///  * Nepali (नेपाली)
 ///  * Pashto (پښتو)
-///  * Tamil (தமிழ்)
 /// {@endtemplate}
 @internal
-const scriptNumerals = ['ar', 'as', 'bn', 'fa', 'mr', 'my', 'ne', 'ps', 'ta'];
+const scriptNumerals = ['ar', 'as', 'bn', 'fa', 'mr', 'my', 'ne', 'ps'];
 
 /// The locales which period is written in a script that requires composing:
 /// {@template forui.localization.scriptPeriods}
@@ -52,30 +51,24 @@ class FDefaultLocalizations extends FLocalizations {
   static final _localizations = FDefaultLocalizations._();
 
   /// Creates a [FDefaultLocalizations].
-  factory FDefaultLocalizations() => _localizations;
+  factory() => _localizations;
 
-  FDefaultLocalizations._() : super('en_US');
+  new _() : super('en_US');
 
   @override
   String get autocompleteNoResults => 'No matches found.';
 
   @override
-  String fullDate(DateTime date) => DateFormat.yMMMMd().format(date);
+  String autocompleteResults(int count) => count == 1 ? '1 result available' : '$count results available';
 
   @override
-  String year(DateTime date) => DateFormat.y().format(date);
+  String autocompleteSuggestion(String suggestion) => 'Suggestion: $suggestion';
 
   @override
-  String yearMonth(DateTime date) => DateFormat.yMMMM().format(date);
+  String bottomNavigationBarTabSemanticsLabel(int tabIndex, int tabCount) => 'Tab $tabIndex of $tabCount';
 
   @override
-  String abbreviatedMonth(DateTime date) => DateFormat.MMM().format(date);
-
-  @override
-  String day(DateTime date) => DateFormat.d().format(date);
-
-  @override
-  String shortDate(DateTime date) => DateFormat.yMd().format(date);
+  String get breadcrumbCollapsedSemanticsLabel => 'More';
 
   @override
   String barrierOnTapHint(String modalRouteContentName) => 'Close $modalRouteContentName';
@@ -87,16 +80,64 @@ class FDefaultLocalizations extends FLocalizations {
   String get dialogSemanticsLabel => 'Dialog';
 
   @override
+  String get headerBackSemanticsLabel => 'Back';
+
+  @override
+  String get headerCloseSemanticsLabel => 'Close';
+
+  @override
+  String get calendarNextMonthSemanticsLabel => 'Next month';
+
+  @override
+  String get calendarNextYearSemanticsLabel => 'Next year';
+
+  @override
+  String get calendarNextYearsSemanticsLabel => 'Next years';
+
+  @override
+  String get calendarPreviousMonthSemanticsLabel => 'Previous month';
+
+  @override
+  String get calendarPreviousYearSemanticsLabel => 'Previous year';
+
+  @override
+  String get calendarPreviousYearsSemanticsLabel => 'Previous years';
+
+  @override
+  String get calendarShowDaysSemanticsHint => 'Show days';
+
+  @override
+  String get calendarShowMonthPickerSemanticsHint => 'Show month picker';
+
+  @override
+  String get calendarShowMonthYearPickerSemanticsHint => 'Show month and year picker';
+
+  @override
+  String get calendarShowYearPickerSemanticsHint => 'Show year picker';
+
+  @override
+  String get calendarTodaySemanticsLabel => 'Today';
+
+  @override
+  String get contextMenuSemanticsLabel => 'Context menu';
+
+  @override
   String get dateFieldHint => 'Pick a date';
 
   @override
   String get dateFieldInvalidDateError => 'Invalid date.';
 
   @override
+  String get dateTimePickerToday => 'Today';
+
+  @override
   String get shortDateSeparator => '/';
 
   @override
   String get shortDateSuffix => '';
+
+  @override
+  String paginationPageSemanticsLabel(int page) => 'Page $page';
 
   @override
   String get paginationPreviousSemanticsLabel => 'Previous';
@@ -114,6 +155,9 @@ class FDefaultLocalizations extends FLocalizations {
   String get multiSelectHint => 'Select items';
 
   @override
+  String get multiSelectTagSemanticsLabel => 'Remove';
+
+  @override
   String get selectHint => 'Select an item';
 
   @override
@@ -123,6 +167,9 @@ class FDefaultLocalizations extends FLocalizations {
   String get selectNoResults => 'No matches found.';
 
   @override
+  String selectResults(int count) => count == 1 ? '1 result available' : '$count results available';
+
+  @override
   String get selectScrollUpSemanticsLabel => 'Scroll up';
 
   @override
@@ -130,6 +177,21 @@ class FDefaultLocalizations extends FLocalizations {
 
   @override
   String get sheetSemanticsLabel => 'Sheet';
+
+  @override
+  String get sliderSwitchThumbsSemanticsHint => 'Double tap to switch thumbs';
+
+  @override
+  String get sliderSelectMinThumbSemanticsLabel => 'Select minimum thumb';
+
+  @override
+  String get sliderSelectMaxThumbSemanticsLabel => 'Select maximum thumb';
+
+  @override
+  String sliderMinSemanticsValue(String value) => 'Minimum, $value';
+
+  @override
+  String sliderMaxSemanticsValue(String value) => 'Maximum, $value';
 
   @override
   String get textFieldEmailLabel => 'Email';
@@ -160,4 +222,10 @@ class FDefaultLocalizations extends FLocalizations {
 
   @override
   String get timeFieldSuffix => '';
+
+  @override
+  String get timePickerHourSemanticsLabel => 'Hour';
+
+  @override
+  String get timePickerMinuteSemanticsLabel => 'Minute';
 }

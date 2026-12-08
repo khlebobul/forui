@@ -34,10 +34,20 @@ part 'scaffold.design.dart';
 /// ```
 ///
 /// See:
-/// * https://forui.dev/docs/layout/scaffold for working examples.
+/// * https://forui.dev/docs/widgets/layout/scaffold for working examples.
 /// * [FScaffoldStyle] for customizing a scaffold's appearance.
 class FScaffold extends StatelessWidget {
   /// The style. Defaults to [FThemeData.scaffoldStyle].
+  ///
+  /// To modify the current style:
+  /// ```dart
+  /// scaffoldStyle: .delta(...)
+  /// ```
+  ///
+  /// To replace the style:
+  /// ```dart
+  /// scaffoldStyle: FScaffoldStyle(...)
+  /// ```
   ///
   /// ## CLI
   /// To generate and customize this style:
@@ -45,7 +55,7 @@ class FScaffold extends StatelessWidget {
   /// ```shell
   /// dart run forui style create scaffold
   /// ```
-  final FScaffoldStyle Function(FScaffoldStyle style)? scaffoldStyle;
+  final FScaffoldStyleDelta scaffoldStyle;
 
   /// The main content area of the scaffold.
   final Widget child;
@@ -72,9 +82,9 @@ class FScaffold extends StatelessWidget {
   final bool resizeToAvoidBottomInset;
 
   /// Creates a [FScaffold].
-  const FScaffold({
+  const new({
     required this.child,
-    this.scaffoldStyle,
+    this.scaffoldStyle = const .context(),
     this.header,
     this.sidebar,
     this.footer,
@@ -85,11 +95,11 @@ class FScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = scaffoldStyle?.call(context.theme.scaffoldStyle) ?? context.theme.scaffoldStyle;
+    final style = scaffoldStyle(context.theme.scaffoldStyle);
     var child = this.child;
 
     final Widget footer = this.footer != null
-        ? DecoratedBox(decoration: style.footerDecoration, child: this.footer!)
+        ? DecoratedBox(decoration: style.footerDecoration, child: this.footer)
         : const SizedBox();
 
     if (childPad) {
@@ -113,7 +123,7 @@ class FScaffold extends StatelessWidget {
                     children: [
                       Column(
                         children: [
-                          if (header != null) DecoratedBox(decoration: style.headerDecoration, child: header!),
+                          if (header != null) DecoratedBox(decoration: style.headerDecoration, child: header),
                           Expanded(child: child),
                         ],
                       ),
@@ -147,29 +157,21 @@ class FScaffold extends StatelessWidget {
 }
 
 /// The scaffold style.
-class FScaffoldStyle with Diagnosticable, _$FScaffoldStyleFunctions {
+class FScaffoldStyle({
   /// The fallback system overlay style.
   ///
   /// This is used as a fallback when no other widgets override [AnnotatedRegion<SystemUiOverlayStyle>]. Typically, the
   /// [SystemUiOverlayStyle] property is overridden by [FHeader].
-  @override
-  final SystemUiOverlayStyle systemOverlayStyle;
+  @override required final SystemUiOverlayStyle systemOverlayStyle,
 
   /// The background color.
-  @override
-  final Color backgroundColor;
+  @override required final Color backgroundColor,
 
   /// The sidebar background color.
-  @override
-  final Color sidebarBackgroundColor;
+  @override required final Color sidebarBackgroundColor,
 
   /// The child padding. Only used when [FScaffold.childPad] is `true`.
-  @override
-  final EdgeInsetsGeometry childPadding;
-
-  /// The header decoration.
-  @override
-  final BoxDecoration headerDecoration;
+  @override required final EdgeInsetsGeometry childPadding,
 
   /// The footer decoration.
   ///
@@ -177,21 +179,16 @@ class FScaffoldStyle with Diagnosticable, _$FScaffoldStyleFunctions {
   /// By default, both [FBottomNavigationBar] and [FScaffold.footer] specify a top border. When used together, the
   /// top border must be removed from both [FBottomNavigationBarStyle.decoration] and [FScaffoldStyle.footerDecoration]
   /// for the changes to take effect.
-  @override
-  final BoxDecoration footerDecoration;
+  @override required final Decoration footerDecoration,
 
+  /// The header decoration. Defaults to `BoxDecoration()`.
+  @override final Decoration headerDecoration = const BoxDecoration(),
+}) with Diagnosticable, _$FScaffoldStyleFunctions {
   /// Creates a [FScaffoldStyle].
-  FScaffoldStyle({
-    required this.systemOverlayStyle,
-    required this.backgroundColor,
-    required this.sidebarBackgroundColor,
-    required this.childPadding,
-    required this.footerDecoration,
-    this.headerDecoration = const BoxDecoration(),
-  });
+  this;
 
   /// Creates a [FScaffoldStyle] that inherits its properties.
-  FScaffoldStyle.inherit({required FColors colors, required FStyle style})
+  new inherit({required FColors colors, required FStyle style})
     : this(
         systemOverlayStyle: colors.systemOverlayStyle,
         backgroundColor: colors.background,
@@ -208,7 +205,7 @@ class FScaffoldStyle with Diagnosticable, _$FScaffoldStyleFunctions {
 class _RenderScaffoldWidget extends MultiChildRenderObjectWidget {
   final bool resizeToAvoidBottomInset;
 
-  const _RenderScaffoldWidget({required this.resizeToAvoidBottomInset, required super.children});
+  const new({required this.resizeToAvoidBottomInset, required super.children});
 
   @override
   RenderObject createRenderObject(BuildContext context) {
@@ -239,9 +236,7 @@ class _RenderScaffold extends RenderBox
   bool _resizeToAvoidBottomInset;
   EdgeInsets _insets;
 
-  _RenderScaffold({required bool resizeToAvoidBottomInset, required EdgeInsets insets})
-    : _resizeToAvoidBottomInset = resizeToAvoidBottomInset,
-      _insets = insets;
+  new({required this._resizeToAvoidBottomInset, required this._insets});
 
   @override
   void setupParentData(covariant RenderObject child) => child.parentData = DefaultData();
@@ -255,7 +250,7 @@ class _RenderScaffold extends RenderBox
     final footer = lastChild!..layout(footerConstraints, parentUsesSize: true);
     final footerHeight = _resizeToAvoidBottomInset ? max(insets.bottom, footer.size.height) : footer.size.height;
 
-    final othersHeight = constraints.maxHeight - footerHeight;
+    final othersHeight = max(0.0, constraints.maxHeight - footerHeight);
     others.layout(constraints.copyWith(minHeight: 0, maxHeight: othersHeight));
 
     others.data.offset = .zero;

@@ -6,7 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:meta/meta.dart';
 
 import 'package:forui/forui.dart';
-import 'package:forui/src/widgets/item/render_item_content.dart';
+import 'package:forui/src/widgets/item/item_content_layout.dart';
 
 part 'raw_item_content.design.dart';
 
@@ -14,32 +14,33 @@ part 'raw_item_content.design.dart';
 class RawItemContent extends StatelessWidget {
   final FRawItemContentStyle style;
   final EdgeInsetsGeometry margin;
-
   final double top;
   final double bottom;
-  final Set<WidgetState> states;
-  final FWidgetStateMap<Color>? dividerColor;
+  final Set<FTappableVariant> variants;
+  final FVariants<FItemGroupVariantConstraint, FItemGroupVariant, Color, Delta>? dividerForeground;
+  final Color? dividerBackground;
   final double? dividerWidth;
   final FItemDivider dividerType;
   final Widget? prefix;
   final Widget child;
 
-  const RawItemContent({
+  const new({
     required this.style,
     required this.margin,
     required this.bottom,
     required this.top,
-    required this.states,
-    required this.dividerColor,
+    required this.variants,
+    required this.dividerForeground,
+    required this.dividerBackground,
     required this.dividerWidth,
     required this.dividerType,
     required this.prefix,
     required this.child,
     super.key,
   }) : assert(
-         (dividerColor != null && dividerWidth != null) || dividerType == FItemDivider.none,
-         'dividerColor and dividerWidth must be provided if dividerType is not FItemDivider.none. This is a bug unless '
-         "you're creating your own custom item container.",
+         (dividerForeground != null && dividerWidth != null) || dividerType == FItemDivider.none,
+         'dividerForeground and dividerWidth must be provided if dividerType is not FItemDivider.none. This is a bug '
+         "unless you're creating your own custom item container.",
        );
 
   @override
@@ -48,21 +49,24 @@ class RawItemContent extends StatelessWidget {
     padding: style.padding,
     top: top,
     bottom: bottom,
-    dividerColor: dividerColor?.resolve(states),
+    dividerForeground: dividerForeground?.resolve(variants),
+    dividerBackground: dividerBackground,
     dividerWidth: dividerWidth,
     dividerType: dividerType,
     children: [
       if (prefix case final prefix?)
         Padding(
           padding: .directional(end: style.prefixIconSpacing),
-          child: IconTheme(data: style.prefixIconStyle.resolve(states), child: prefix),
+          child: IconTheme(data: style.prefixIconStyle.resolve(variants), child: prefix),
         )
       else
         const SizedBox(),
       DefaultTextStyle.merge(
-        style: style.childTextStyle.resolve(states),
-        textHeightBehavior: const TextHeightBehavior(applyHeightToFirstAscent: false, applyHeightToLastDescent: false),
-        overflow: .ellipsis,
+        style: style.childTextStyle.resolve(variants),
+        softWrap: style.childSoftWrap,
+        overflow: style.childOverflow,
+        maxLines: style.childMaxLines,
+        textHeightBehavior: style.childTextHeightBehavior,
         child: child,
       ),
       const SizedBox(),
@@ -76,54 +80,77 @@ class RawItemContent extends StatelessWidget {
     properties
       ..add(DiagnosticsProperty('style', style))
       ..add(DiagnosticsProperty('margin', margin))
-      ..add(IterableProperty('states', states))
+      ..add(IterableProperty('variants', variants))
       ..add(DoubleProperty('top', top))
       ..add(DoubleProperty('bottom', bottom))
-      ..add(DiagnosticsProperty('dividerColor', dividerColor))
+      ..add(DiagnosticsProperty('dividerForeground', dividerForeground))
+      ..add(ColorProperty('dividerBackground', dividerBackground))
       ..add(DoubleProperty('dividerWidth', dividerWidth))
       ..add(DiagnosticsProperty('dividerType', dividerType));
   }
 }
 
 /// An [FItem] raw content's style.
-class FRawItemContentStyle with Diagnosticable, _$FRawItemContentStyleFunctions {
-  /// The content's padding. Defaults to `EdgeInsetsDirectional.only(15, 13, 10, 13)`.
-  @override
-  final EdgeInsetsGeometry padding;
-
+class FRawItemContentStyle({
   /// The prefix icon style.
   @override
-  final FWidgetStateMap<IconThemeData> prefixIconStyle;
-
-  /// The horizontal spacing between the prefix icon and child. Defaults to 10.
-  ///
-  /// ## Contract
-  /// Throws [AssertionError] if [prefixIconSpacing] is negative.
-  @override
-  final double prefixIconSpacing;
+  required final FVariants<FTappableVariantConstraint, FTappableVariant, IconThemeData, IconThemeDataDelta>
+  prefixIconStyle,
 
   /// The child's text style.
   @override
-  final FWidgetStateMap<TextStyle> childTextStyle;
+  required final FVariants<FTappableVariantConstraint, FTappableVariant, TextStyle, TextStyleDelta> childTextStyle,
 
+  /// The content's padding.
+  @override required final EdgeInsetsGeometry padding,
+
+  /// Whether the child wraps at soft line breaks. Defaults to true.
+  @override final bool childSoftWrap = true,
+
+  /// The child's overflow. Defaults to [TextOverflow.ellipsis].
+  @override final TextOverflow childOverflow = .ellipsis,
+
+  /// The child's max lines. Defaults to null.
+  @override final int? childMaxLines,
+
+  /// The child's text height behavior. Defaults to not applying height to the first ascent and last descent.
+  @override
+  final TextHeightBehavior childTextHeightBehavior = const TextHeightBehavior(
+    applyHeightToFirstAscent: false,
+    applyHeightToLastDescent: false,
+  ),
+
+  /// The horizontal spacing between the prefix icon and child. Defaults to 8.
+  ///
+  /// ## Contract
+  /// Throws [AssertionError] if [prefixIconSpacing] is negative.
+  @override final double prefixIconSpacing = 8,
+}) with Diagnosticable, _$FRawItemContentStyleFunctions {
   /// Creates a [FRawItemContentStyle].
-  FRawItemContentStyle({
-    required this.prefixIconStyle,
-    required this.childTextStyle,
-    this.padding = const .directional(start: 15, top: 7.5, bottom: 7.5, end: 10),
-    this.prefixIconSpacing = 10,
-  }) : assert(0 <= prefixIconSpacing, 'prefixIconSpacing ($prefixIconSpacing) must be >= 0');
+  this : assert(0 <= prefixIconSpacing, 'prefixIconSpacing ($prefixIconSpacing) must be >= 0');
 
   /// Creates a [FRawItemContentStyle] that inherits its properties.
-  FRawItemContentStyle.inherit({required FColors colors, required FTypography typography})
-    : this(
-        prefixIconStyle: FWidgetStateMap({
-          WidgetState.disabled: IconThemeData(color: colors.disable(colors.primary), size: 15),
-          WidgetState.any: IconThemeData(color: colors.primary, size: 15),
-        }),
-        childTextStyle: FWidgetStateMap({
-          WidgetState.disabled: typography.sm.copyWith(color: colors.disable(colors.primary)),
-          WidgetState.any: typography.sm,
-        }),
-      );
+  new inherit({
+    required FColors colors,
+    required FTypography typography,
+    required Color prefix,
+    required Color color,
+    required bool touch,
+  }) : this(
+         prefixIconStyle: .from(
+           IconThemeData(color: prefix, size: typography.body.md.fontSize),
+           variants: {
+             [.disabled]: .delta(color: colors.disable(prefix)),
+           },
+         ),
+         childTextStyle: FVariants(
+           typography.body.sm.copyWith(color: color),
+           variants: {
+             [.disabled]: typography.body.sm.copyWith(color: colors.disable(color)),
+           },
+         ),
+         padding: touch
+             ? const .symmetric(horizontal: 10, vertical: 12.5)
+             : const .symmetric(horizontal: 10, vertical: 6.5),
+       );
 }

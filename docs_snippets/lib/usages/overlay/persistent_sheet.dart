@@ -1,0 +1,43 @@
+// ignore_for_file: avoid_redundant_argument_values
+
+import 'package:flutter/widgets.dart';
+
+import 'package:forui/forui.dart';
+
+final show = showFPersistentSheet(
+  // {@category "Layout"}
+  mainAxisMaxRatio: 9 / 16,
+  constraints: const BoxConstraints(),
+  useSafeArea: false,
+  avoidBottomInset: true,
+  anchorPoint: null,
+  // {@endcategory}
+  // {@category "Behavior"}
+  draggable: true,
+  keepAliveOffstage: false,
+  onClosing: () {},
+  // {@endcategory}
+  // {@category "Core"}
+  context: context,
+  style: const .delta(flingVelocity: 700),
+  side: .btt,
+  builder: (context, controller) => Padding(
+    padding: const .all(16),
+    child: Column(
+      mainAxisSize: .min,
+      children: [
+        const Text('Sheet content'),
+        FButton(onPress: controller.hide, child: const Text('Close')),
+      ],
+    ),
+  ),
+  // {@endcategory}
+);
+
+const sheets = FSheets(
+  // {@category "Core"}
+  child: Placeholder(),
+  // {@endcategory}
+);
+
+BuildContext get context => throw UnimplementedError();

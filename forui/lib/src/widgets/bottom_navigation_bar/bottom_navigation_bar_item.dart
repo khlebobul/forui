@@ -13,19 +13,34 @@ part 'bottom_navigation_bar_item.design.dart';
 class FBottomNavigationBarItem extends StatelessWidget {
   /// The style.
   ///
+  /// To modify the current style:
+  /// ```dart
+  /// style: .delta(...)
+  /// ```
+  ///
+  /// To replace the style:
+  /// ```dart
+  /// style: FBottomNavigationBarItemStyle(...)
+  /// ```
+  ///
   /// ## CLI
   /// To generate and customize this style:
   ///
   /// ```shell
   /// dart run forui style create bottom-navigation-bar-item
   /// ```
-  final FBottomNavigationBarItemStyle Function(FBottomNavigationBarItemStyle style)? style;
+  final FBottomNavigationBarItemStyleDelta style;
 
   /// The icon, wrapped in a [IconTheme].
   final Widget icon;
 
   /// The label.
   final Widget? label;
+
+  /// {@macro forui.foundation.doc_templates.semanticsLabel}
+  ///
+  /// It is strongly recommended to provide this if an item has no [label] so screen readers can announce it.
+  final String? semanticsLabel;
 
   /// {@macro forui.foundation.doc_templates.autofocus}
   final bool autofocus;
@@ -39,50 +54,64 @@ class FBottomNavigationBarItem extends StatelessWidget {
   /// {@macro forui.foundation.FTappable.onHoverChange}
   final ValueChanged<bool>? onHoverChange;
 
-  /// {@macro forui.foundation.FTappable.onStateChange}
-  final ValueChanged<FWidgetStatesDelta>? onStateChange;
+  /// {@macro forui.foundation.FTappable.onVariantChange}
+  final FTappableVariantChangeCallback? onVariantChange;
 
   /// Creates a [FBottomNavigationBarItem].
-  const FBottomNavigationBarItem({
+  const new({
     required this.icon,
     this.label,
-    this.style,
+    this.semanticsLabel,
+    this.style = const .context(),
     this.autofocus = false,
     this.focusNode,
     this.onFocusChange,
     this.onHoverChange,
-    this.onStateChange,
+    this.onVariantChange,
     super.key,
   });
 
   @override
   Widget build(BuildContext context) {
-    final FBottomNavigationBarData(:itemStyle, :selected, :index, :onChange) = .of(context);
-    final style = this.style?.call(itemStyle) ?? itemStyle;
+    final FBottomNavigationBarData(:itemStyle, :selected, :index, :length, :onChange) = .of(context);
+    final style = this.style(itemStyle);
+    final localizations = FLocalizations.of(context) ?? FDefaultLocalizations();
 
-    return FTappable(
-      style: style.tappableStyle,
-      focusedOutlineStyle: style.focusedOutlineStyle,
-      autofocus: autofocus,
-      focusNode: focusNode,
-      onFocusChange: onFocusChange,
-      onHoverChange: onHoverChange,
-      onStateChange: onStateChange,
-      behavior: HitTestBehavior.opaque,
-      selected: selected,
-      onPress: () => onChange?.call(index),
-      builder: (_, states, _) => Padding(
-        padding: style.padding,
-        child: Column(
-          mainAxisSize: .min,
-          spacing: style.spacing,
-          children: [
-            ExcludeSemantics(
-              child: IconTheme(data: style.iconStyle.resolve(states), child: icon),
-            ),
-            if (label case final label?)
-              DefaultTextStyle.merge(style: style.textStyle.resolve(states), overflow: .ellipsis, child: label),
-          ],
+    return MergeSemantics(
+      child: FTappable(
+        style: style.tappableStyle,
+        focusedOutlineStyle: style.focusedOutlineStyle,
+        semanticsLabel: semanticsLabel,
+        autofocus: autofocus,
+        focusNode: focusNode,
+        onFocusChange: onFocusChange,
+        onHoverChange: onHoverChange,
+        onVariantChange: onVariantChange,
+        behavior: .opaque,
+        selected: selected,
+        onPress: () => onChange?.call(index),
+        builder: (_, variants, _) => Padding(
+          padding: style.padding,
+          child: Column(
+            mainAxisSize: .min,
+            children: [
+              ExcludeSemantics(
+                child: IconTheme(data: style.iconStyle.resolve(variants), child: icon),
+              ),
+              if (label case final label?)
+                Padding(
+                  padding: .only(top: style.spacing),
+                  child: DefaultTextStyle.merge(
+                    style: style.textStyle.resolve(variants),
+                    overflow: .ellipsis,
+                    child: label,
+                  ),
+                ),
+              // We insert semantics as a separate widget here so that the order is always '<label>, <position>',
+              // regardless of whether a label and/or semantics label is provided.
+              Semantics(label: localizations.bottomNavigationBarTabSemanticsLabel(index + 1, length)),
+            ],
+          ),
         ),
       ),
     );
@@ -93,69 +122,57 @@ class FBottomNavigationBarItem extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(DiagnosticsProperty('style', style))
+      ..add(StringProperty('semanticsLabel', semanticsLabel))
       ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
       ..add(ObjectFlagProperty.has('focusNode', focusNode))
       ..add(ObjectFlagProperty.has('onFocusChange', onFocusChange))
       ..add(ObjectFlagProperty.has('onHoverChange', onHoverChange))
-      ..add(ObjectFlagProperty.has('onStateChange', onStateChange));
+      ..add(ObjectFlagProperty.has('onVariantChange', onVariantChange));
   }
 }
 
 /// [FBottomNavigationBarItem]'s style.
-class FBottomNavigationBarItemStyle with Diagnosticable, _$FBottomNavigationBarItemStyleFunctions {
+class FBottomNavigationBarItemStyle({
   /// The icon's style.
-  ///
-  /// {@macro forui.foundation.doc_templates.WidgetStates.selectable}
   @override
-  final FWidgetStateMap<IconThemeData> iconStyle;
+  required final FVariants<FTappableVariantConstraint, FTappableVariant, IconThemeData, IconThemeDataDelta> iconStyle,
 
   /// The text style.
-  ///
-  /// {@macro forui.foundation.doc_templates.WidgetStates.selectable}
-  @override
-  final FWidgetStateMap<TextStyle> textStyle;
-
-  /// The padding. Defaults to `EdgeInsets.all(5)`.
-  @override
-  final EdgeInsetsGeometry padding;
-
-  /// The spacing between the icon and the label. Defaults to 2.
-  @override
-  final double spacing;
+  @override required final FVariants<FTappableVariantConstraint, FTappableVariant, TextStyle, TextStyleDelta> textStyle,
 
   /// The item's tappable's style.
-  @override
-  final FTappableStyle tappableStyle;
+  @override required final FTappableStyle tappableStyle,
 
   /// The item's focused outline style.
-  @override
-  final FFocusedOutlineStyle focusedOutlineStyle;
+  @override required final FFocusedOutlineStyle focusedOutlineStyle,
 
+  /// The padding. Defaults to `EdgeInsets.all(5)`.
+  @override final EdgeInsetsGeometry padding = const .all(5),
+
+  /// The spacing between the icon and the label. Defaults to 2.
+  @override final double spacing = 2,
+}) with Diagnosticable, _$FBottomNavigationBarItemStyleFunctions {
   /// Creates a [FBottomNavigationBarItemStyle].
-  FBottomNavigationBarItemStyle({
-    required this.iconStyle,
-    required this.textStyle,
-    required this.tappableStyle,
-    required this.focusedOutlineStyle,
-    this.padding = const .all(5),
-    this.spacing = 2,
-  });
+  this;
 
   /// Creates a [FBottomNavigationBarItemStyle] that inherits its properties.
-  FBottomNavigationBarItemStyle.inherit({
-    required FColors colors,
-    required FTypography typography,
-    required FStyle style,
-  }) : this(
-         iconStyle: FWidgetStateMap({
-           WidgetState.selected: IconThemeData(color: colors.primary, size: 24),
-           WidgetState.any: IconThemeData(color: colors.disable(colors.foreground), size: 24),
-         }),
-         textStyle: FWidgetStateMap({
-           WidgetState.selected: typography.base.copyWith(color: colors.primary, fontSize: 10),
-           WidgetState.any: typography.base.copyWith(color: colors.disable(colors.foreground), fontSize: 10),
-         }),
-         tappableStyle: style.tappableStyle,
-         focusedOutlineStyle: style.focusedOutlineStyle,
-       );
+  new inherit({required FColors colors, required FTypography typography, required FStyle style})
+    : this(
+        iconStyle: FVariants.from(
+          IconThemeData(color: colors.mutedForeground, size: 24),
+          variants: {
+            [.hovered, .pressed]: .delta(color: colors.hover(colors.mutedForeground)),
+            [.selected]: .delta(color: colors.primary, weight: 700),
+          },
+        ),
+        textStyle: FVariants.from(
+          typography.body.xs3.copyWith(color: colors.mutedForeground, height: 1.5),
+          variants: {
+            [.hovered, .pressed]: .delta(color: colors.hover(colors.mutedForeground)),
+            [.selected]: .delta(color: colors.primary, fontWeight: .bold),
+          },
+        ),
+        tappableStyle: style.tappableStyle,
+        focusedOutlineStyle: style.focusedOutlineStyle,
+      );
 }

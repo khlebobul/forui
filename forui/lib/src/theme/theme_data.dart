@@ -1,8 +1,8 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 
 import 'package:collection/collection.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:meta/meta.dart';
 
 import 'package:forui/forui.dart';
@@ -22,26 +22,27 @@ part 'theme_data.design.dart';
 ///
 /// Widget styles provide an `inherit(...)` constructor. The constructor configures the widget style using the defaults
 /// provided by the [colors], [typography], and [style].
-final class FThemeData with Diagnosticable, _$FThemeDataFunctions {
+final class FThemeData._({
   /// A label that is used in the [toString] output. Intended to aid with identifying themes in debug output.
-  @override
-  final String? debugLabel;
+  @override required final String? debugLabel,
 
   /// The responsive breakpoints.
-  @override
-  final FBreakpoints breakpoints;
+  @override required final FBreakpoints breakpoints,
 
   /// The color scheme. It is used to configure the colors of Forui widgets.
-  @override
-  final FColors colors;
+  @override required final FColors colors,
 
   /// The typography data. It is used to configure the [TextStyle]s of Forui widgets.
-  @override
-  final FTypography typography;
+  @override required final FTypography typography,
+
+  /// The icon tokens. Defaults to a [FIcons.lucide].
+  @override required final FIcons icons,
 
   /// The style. It is used to configure the miscellaneous properties, such as border radii, of Forui widgets.
-  @override
-  final FStyle style;
+  @override required final FStyle style,
+
+  /// The haptic feedback. Defaults to `const FHapticFeedback()`.
+  @override required final FHapticFeedback hapticFeedback,
 
   /// The accordion style.
   ///
@@ -51,8 +52,7 @@ final class FThemeData with Diagnosticable, _$FThemeDataFunctions {
   /// ```shell
   /// dart run forui style create accordion
   /// ```
-  @override
-  final FAccordionStyle accordionStyle;
+  @override required final FAccordionStyle accordionStyle,
 
   /// The autocomplete style.
   ///
@@ -62,8 +62,7 @@ final class FThemeData with Diagnosticable, _$FThemeDataFunctions {
   /// ```shell
   /// dart run forui style create autocomplete
   /// ```
-  @override
-  final FAutocompleteStyle autocompleteStyle;
+  @override required final FAutocompleteStyle autocompleteStyle,
 
   /// The alert styles.
   ///
@@ -73,8 +72,7 @@ final class FThemeData with Diagnosticable, _$FThemeDataFunctions {
   /// ```shell
   /// dart run forui style create alerts
   /// ```
-  @override
-  final FAlertStyles alertStyles;
+  @override required final FAlertStyles alertStyles,
 
   /// The avatar style.
   ///
@@ -84,8 +82,7 @@ final class FThemeData with Diagnosticable, _$FThemeDataFunctions {
   /// ```shell
   /// dart run forui style create avatar
   /// ```
-  @override
-  final FAvatarStyle avatarStyle;
+  @override required final FAvatarStyle avatarStyle,
 
   /// The badge styles.
   ///
@@ -95,8 +92,7 @@ final class FThemeData with Diagnosticable, _$FThemeDataFunctions {
   /// ```shell
   /// dart run forui style create badges
   /// ```
-  @override
-  final FBadgeStyles badgeStyles;
+  @override required final FBadgeStyles badgeStyles,
 
   /// The bottom navigation bar style.
   ///
@@ -106,8 +102,7 @@ final class FThemeData with Diagnosticable, _$FThemeDataFunctions {
   /// ```shell
   /// dart run forui style create bottom-navigation-bar
   /// ```
-  @override
-  final FBottomNavigationBarStyle bottomNavigationBarStyle;
+  @override required final FBottomNavigationBarStyle bottomNavigationBarStyle,
 
   /// The breadcrumb style.
   ///
@@ -117,8 +112,7 @@ final class FThemeData with Diagnosticable, _$FThemeDataFunctions {
   /// ```shell
   /// dart run forui style create breadcrumb
   /// ```
-  @override
-  final FBreadcrumbStyle breadcrumbStyle;
+  @override required final FBreadcrumbStyle breadcrumbStyle,
 
   /// The button styles.
   ///
@@ -128,8 +122,7 @@ final class FThemeData with Diagnosticable, _$FThemeDataFunctions {
   /// ```shell
   /// dart run forui style create buttons
   /// ```
-  @override
-  final FButtonStyles buttonStyles;
+  @override required final FButtonStyles buttonStyles,
 
   /// The calendar style.
   ///
@@ -139,8 +132,7 @@ final class FThemeData with Diagnosticable, _$FThemeDataFunctions {
   /// ```shell
   /// dart run forui style create calendar
   /// ```
-  @override
-  final FCalendarStyle calendarStyle;
+  @override required final FCalendarStyle calendarStyle,
 
   /// The card style.
   ///
@@ -150,8 +142,7 @@ final class FThemeData with Diagnosticable, _$FThemeDataFunctions {
   /// ```shell
   /// dart run forui style create card
   /// ```
-  @override
-  final FCardStyle cardStyle;
+  @override required final FCardStyle cardStyle,
 
   /// The checkbox style.
   ///
@@ -161,8 +152,7 @@ final class FThemeData with Diagnosticable, _$FThemeDataFunctions {
   /// ```shell
   /// dart run forui style create checkbox
   /// ```
-  @override
-  final FCheckboxStyle checkboxStyle;
+  @override required final FCheckboxStyle checkboxStyle,
 
   /// The circular progress style.
   ///
@@ -172,8 +162,7 @@ final class FThemeData with Diagnosticable, _$FThemeDataFunctions {
   /// ```shell
   /// dart run forui style create circular-progress
   /// ```
-  @override
-  final FCircularProgressStyle circularProgressStyle;
+  @override required final FCircularProgressSizeStyles circularProgressStyles,
 
   /// The date field style.
   ///
@@ -183,8 +172,17 @@ final class FThemeData with Diagnosticable, _$FThemeDataFunctions {
   /// ```shell
   /// dart run forui style create date-field
   /// ```
-  @override
-  final FDateFieldStyle dateFieldStyle;
+  @override required final FDateFieldStyle dateFieldStyle,
+
+  /// The date time picker style.
+  ///
+  /// ## CLI
+  /// To generate and customize this style:
+  ///
+  /// ```shell
+  /// dart run forui style create date-time-picker
+  /// ```
+  @override required final FDateTimePickerStyle dateTimePickerStyle,
 
   /// The determinate progress style.
   ///
@@ -194,8 +192,7 @@ final class FThemeData with Diagnosticable, _$FThemeDataFunctions {
   /// ```shell
   /// dart run forui style create determinate-progress
   /// ```
-  @override
-  final FDeterminateProgressStyle determinateProgressStyle;
+  @override required final FDeterminateProgressStyle determinateProgressStyle,
 
   /// The dialog route's style.
   ///
@@ -205,8 +202,7 @@ final class FThemeData with Diagnosticable, _$FThemeDataFunctions {
   /// ```shell
   /// dart run forui style create dialog-route
   /// ```
-  @override
-  final FDialogRouteStyle dialogRouteStyle;
+  @override required final FDialogRouteStyle dialogRouteStyle,
 
   /// The dialog style.
   ///
@@ -216,8 +212,7 @@ final class FThemeData with Diagnosticable, _$FThemeDataFunctions {
   /// ```shell
   /// dart run forui style create dialog
   /// ```
-  @override
-  final FDialogStyle dialogStyle;
+  @override required final FDialogStyle dialogStyle,
 
   /// The divider styles.
   ///
@@ -227,8 +222,7 @@ final class FThemeData with Diagnosticable, _$FThemeDataFunctions {
   /// ```shell
   /// dart run forui style create dividers
   /// ```
-  @override
-  final FDividerStyles dividerStyles;
+  @override required final FDividerStyles dividerStyles,
 
   /// The header styles.
   ///
@@ -238,18 +232,16 @@ final class FThemeData with Diagnosticable, _$FThemeDataFunctions {
   /// ```shell
   /// dart run forui style create headers
   /// ```
-  @override
-  final FHeaderStyles headerStyles;
+  @override required final FHeaderStyles headerStyles,
 
-  /// The item style.
+  /// The item styles.
   ///
   /// ## CLI
   /// To generate and customize this style:
   /// ```shell
   /// dart run forui style create item
   /// ```
-  @override
-  final FItemStyle itemStyle;
+  @override required final FItemStyles itemStyles,
 
   /// The item group style.
   ///
@@ -258,8 +250,7 @@ final class FThemeData with Diagnosticable, _$FThemeDataFunctions {
   /// ```shell
   /// dart run forui style create item-group
   /// ```
-  @override
-  final FItemGroupStyle itemGroupStyle;
+  @override required final FItemGroupStyle itemGroupStyle,
 
   /// The label styles.
   ///
@@ -269,8 +260,7 @@ final class FThemeData with Diagnosticable, _$FThemeDataFunctions {
   /// ```shell
   /// dart run forui style create labels
   /// ```
-  @override
-  final FLabelStyles labelStyles;
+  @override required final FLabelStyles labelStyles,
 
   /// The line calendar style.
   ///
@@ -280,8 +270,7 @@ final class FThemeData with Diagnosticable, _$FThemeDataFunctions {
   /// ```shell
   /// dart run forui style create line-calendar
   /// ```
-  @override
-  final FLineCalendarStyle lineCalendarStyle;
+  @override required final FLineCalendarStyle lineCalendarStyle,
 
   /// The multi-select style.
   ///
@@ -290,8 +279,7 @@ final class FThemeData with Diagnosticable, _$FThemeDataFunctions {
   /// ```shell
   /// dart run forui style create multi-select
   /// ```
-  @override
-  final FMultiSelectStyle multiSelectStyle;
+  @override required final FMultiSelectStyle multiSelectStyle,
 
   /// The modal sheet style.
   ///
@@ -301,8 +289,10 @@ final class FThemeData with Diagnosticable, _$FThemeDataFunctions {
   /// ```shell
   /// dart run forui style create modal-sheet
   /// ```
-  @override
-  final FModalSheetStyle modalSheetStyle;
+  @override required final FModalSheetStyle modalSheetStyle,
+
+  /// The OTP field style.
+  @override required final FOtpFieldStyle otpFieldStyle,
 
   /// The pagination style.
   ///
@@ -312,8 +302,7 @@ final class FThemeData with Diagnosticable, _$FThemeDataFunctions {
   /// ```shell
   /// dart run forui style create pagination
   /// ```
-  @override
-  final FPaginationStyle paginationStyle;
+  @override required final FPaginationStyle paginationStyle,
 
   /// The persistent sheet style.
   ///
@@ -323,8 +312,7 @@ final class FThemeData with Diagnosticable, _$FThemeDataFunctions {
   /// ```shell
   /// dart run forui style create persistent-sheet
   /// ```
-  @override
-  final FPersistentSheetStyle persistentSheetStyle;
+  @override required final FPersistentSheetStyle persistentSheetStyle,
 
   /// The picker's style.
   ///
@@ -334,8 +322,7 @@ final class FThemeData with Diagnosticable, _$FThemeDataFunctions {
   /// ```shell
   /// dart run forui style create picker
   /// ```
-  @override
-  final FPickerStyle pickerStyle;
+  @override required final FPickerStyle pickerStyle,
 
   /// The popover's style.
   ///
@@ -345,8 +332,7 @@ final class FThemeData with Diagnosticable, _$FThemeDataFunctions {
   /// ```shell
   /// dart run forui style create popover
   /// ```
-  @override
-  final FPopoverStyle popoverStyle;
+  @override required final FPopoverStyle popoverStyle,
 
   /// The popover menu's style.
   ///
@@ -356,8 +342,7 @@ final class FThemeData with Diagnosticable, _$FThemeDataFunctions {
   /// ```shell
   /// dart run forui style create popover-menu
   /// ```
-  @override
-  final FPopoverMenuStyle popoverMenuStyle;
+  @override required final FPopoverMenuStyle popoverMenuStyle,
 
   /// The progress style.
   ///
@@ -367,8 +352,7 @@ final class FThemeData with Diagnosticable, _$FThemeDataFunctions {
   /// ```shell
   /// dart run forui style create progress
   /// ```
-  @override
-  final FProgressStyle progressStyle;
+  @override required final FProgressStyle progressStyle,
 
   /// The radio style.
   ///
@@ -378,10 +362,9 @@ final class FThemeData with Diagnosticable, _$FThemeDataFunctions {
   /// ```shell
   /// dart run forui style create radio
   /// ```
-  @override
-  final FRadioStyle radioStyle;
+  @override required final FRadioStyle radioStyle,
 
-  /// The resizable style.
+  /// The resizable styles.
   ///
   /// ## CLI
   /// To generate and customize this style:
@@ -389,8 +372,7 @@ final class FThemeData with Diagnosticable, _$FThemeDataFunctions {
   /// ```shell
   /// dart run forui style create resizable
   /// ```
-  @override
-  final FResizableStyle resizableStyle;
+  @override required final FResizableStyles resizableStyles,
 
   /// The scaffold style.
   ///
@@ -400,8 +382,7 @@ final class FThemeData with Diagnosticable, _$FThemeDataFunctions {
   /// ```shell
   /// dart run forui style create scaffold
   /// ```
-  @override
-  final FScaffoldStyle scaffoldStyle;
+  @override required final FScaffoldStyle scaffoldStyle,
 
   /// The select style.
   ///
@@ -411,8 +392,7 @@ final class FThemeData with Diagnosticable, _$FThemeDataFunctions {
   /// ```shell
   /// dart run forui style create select
   /// ```
-  @override
-  final FSelectStyle selectStyle;
+  @override required final FSelectStyle selectStyle,
 
   /// The select group style.
   ///
@@ -422,8 +402,7 @@ final class FThemeData with Diagnosticable, _$FThemeDataFunctions {
   /// ```shell
   /// dart run forui style create select-group
   /// ```
-  @override
-  final FSelectGroupStyle selectGroupStyle;
+  @override required final FSelectGroupStyle selectGroupStyle,
 
   /// The select menu tile style.
   ///
@@ -433,8 +412,7 @@ final class FThemeData with Diagnosticable, _$FThemeDataFunctions {
   /// ```shell
   /// dart run forui style create select-menu-tile
   /// ```
-  @override
-  final FSelectMenuTileStyle selectMenuTileStyle;
+  @override required final FSelectMenuTileStyle selectMenuTileStyle,
 
   /// The sidebar style.
   ///
@@ -444,8 +422,7 @@ final class FThemeData with Diagnosticable, _$FThemeDataFunctions {
   /// ```shell
   /// dart run forui style create sidebar
   /// ```
-  @override
-  final FSidebarStyle sidebarStyle;
+  @override required final FSidebarStyle sidebarStyle,
 
   /// The slider styles.
   ///
@@ -455,8 +432,7 @@ final class FThemeData with Diagnosticable, _$FThemeDataFunctions {
   /// ```shell
   /// dart run forui style create sliders
   /// ```
-  @override
-  final FSliderStyles sliderStyles;
+  @override required final FSliderStyles sliderStyles,
 
   /// The toaster style.
   ///
@@ -466,8 +442,7 @@ final class FThemeData with Diagnosticable, _$FThemeDataFunctions {
   /// ```shell
   /// dart run forui style create toaster
   /// ```
-  @override
-  final FToasterStyle toasterStyle;
+  @override required final FToasterStyle toasterStyle,
 
   /// The switch style.
   ///
@@ -477,8 +452,7 @@ final class FThemeData with Diagnosticable, _$FThemeDataFunctions {
   /// ```shell
   /// dart run forui style create switch
   /// ```
-  @override
-  final FSwitchStyle switchStyle;
+  @override required final FSwitchStyle switchStyle,
 
   /// The tabs styles.
   ///
@@ -488,8 +462,7 @@ final class FThemeData with Diagnosticable, _$FThemeDataFunctions {
   /// ```shell
   /// dart run forui style create tabs
   /// ```
-  @override
-  final FTabsStyle tabsStyle;
+  @override required final FTabsStyle tabsStyle,
 
   /// The tappable style.
   ///
@@ -499,10 +472,9 @@ final class FThemeData with Diagnosticable, _$FThemeDataFunctions {
   /// ```shell
   /// dart run forui style create tappable
   /// ```
-  @override
-  final FTappableStyle tappableStyle;
+  @override required final FTappableStyle tappableStyle,
 
-  /// The text field style.
+  /// The text field styles.
   ///
   /// ## CLI
   /// To generate and customize this style:
@@ -510,10 +482,9 @@ final class FThemeData with Diagnosticable, _$FThemeDataFunctions {
   /// ```shell
   /// dart run forui style create text-field
   /// ```
-  @override
-  final FTextFieldStyle textFieldStyle;
+  @override required final FTextFieldSizeStyles textFieldStyles,
 
-  /// The tile's style.
+  /// The tile's styles.
   ///
   /// ## CLI
   /// To generate and customize this style:
@@ -521,8 +492,7 @@ final class FThemeData with Diagnosticable, _$FThemeDataFunctions {
   /// ```shell
   /// dart run forui style create tile
   /// ```
-  @override
-  final FTileStyle tileStyle;
+  @override required final FTileStyles tileStyles,
 
   /// The tile group's style.
   ///
@@ -532,8 +502,7 @@ final class FThemeData with Diagnosticable, _$FThemeDataFunctions {
   /// ```shell
   /// dart run forui style create tile-group
   /// ```
-  @override
-  final FTileGroupStyle tileGroupStyle;
+  @override required final FTileGroupStyle tileGroupStyle,
 
   /// The time field's style.
   ///
@@ -543,8 +512,7 @@ final class FThemeData with Diagnosticable, _$FThemeDataFunctions {
   /// ```shell
   /// dart run forui style create time-field
   /// ```
-  @override
-  final FTimeFieldStyle timeFieldStyle;
+  @override required final FTimeFieldStyle timeFieldStyle,
 
   /// The time picker style.
   ///
@@ -554,8 +522,7 @@ final class FThemeData with Diagnosticable, _$FThemeDataFunctions {
   /// ```shell
   /// dart run forui style create time-picker
   /// ```
-  @override
-  final FTimePickerStyle timePickerStyle;
+  @override required final FTimePickerStyle timePickerStyle,
 
   /// The tooltip style.
   ///
@@ -565,42 +532,54 @@ final class FThemeData with Diagnosticable, _$FThemeDataFunctions {
   /// ```shell
   /// dart run forui style create tooltip
   /// ```
-  @override
-  final FTooltipStyle tooltipStyle;
+  @override required final FTooltipStyle tooltipStyle,
 
-  final Map<Object, ThemeExtension<dynamic>> _extensions;
-
-  /// Creates a [FThemeData] that configures the widget styles using the given properties if not given.
-  factory FThemeData({
+  required final Map<Object, ThemeExtension<dynamic>> _extensions,
+}) with Diagnosticable, _$FThemeDataFunctions {
+  /// Creates a [FThemeData].
+  ///
+  /// Set [touch] to true for touch-optimized sizing.
+  factory({
     required FColors colors,
+    required bool touch,
     String? debugLabel,
     FBreakpoints breakpoints = const FBreakpoints(),
     FTypography? typography,
+    FIcons? icons,
     FStyle? style,
+    FHapticFeedback hapticFeedback = const FHapticFeedback(),
     FAccordionStyle? accordionStyle,
     FAutocompleteStyle? autocompleteStyle,
-    FAlertStyles? alertStyles,
+    FVariants<FAlertVariantConstraint, FAlertVariant, FAlertStyle, FAlertStyleDelta>? alertStyles,
     FAvatarStyle? avatarStyle,
-    FBadgeStyles? badgeStyles,
+    FVariants<FBadgeVariantConstraint, FBadgeVariant, FBadgeStyle, FBadgeStyleDelta>? badgeStyles,
     FBottomNavigationBarStyle? bottomNavigationBarStyle,
     FBreadcrumbStyle? breadcrumbStyle,
-    FButtonStyles? buttonStyles,
+    FVariants<FButtonVariantConstraint, FButtonVariant, FButtonSizeStyles, FButtonSizesDelta>? buttonStyles,
     FCalendarStyle? calendarStyle,
     FCardStyle? cardStyle,
     FCheckboxStyle? checkboxStyle,
-    FCircularProgressStyle? circularProgressStyle,
+    FVariants<
+      FCircularProgressSizeVariantConstraint,
+      FCircularProgressSizeVariant,
+      FCircularProgressStyle,
+      FCircularProgressStyleDelta
+    >?
+    circularProgressStyles,
     FDateFieldStyle? dateFieldStyle,
+    FDateTimePickerStyle? dateTimePickerStyle,
     FDeterminateProgressStyle? determinateProgressStyle,
     FDialogRouteStyle? dialogRouteStyle,
     FDialogStyle? dialogStyle,
-    FDividerStyles? dividerStyles,
-    FHeaderStyles? headerStyles,
-    FItemStyle? itemStyle,
+    FVariants<FDividerAxisVariantConstraint, FDividerAxisVariant, FDividerStyle, FDividerStyleDelta>? dividerStyles,
+    FVariants<FHeaderVariantConstraint, FHeaderVariant, FHeaderStyle, FHeaderStyleDelta>? headerStyles,
+    FVariants<FItemVariantConstraint, FItemVariant, FItemStyle, FItemStyleDelta>? itemStyles,
     FItemGroupStyle? itemGroupStyle,
     FLabelStyles? labelStyles,
     FLineCalendarStyle? lineCalendarStyle,
     FMultiSelectStyle? multiSelectStyle,
     FModalSheetStyle? modalSheetStyle,
+    FOtpFieldStyle? otpFieldStyle,
     FPaginationStyle? paginationStyle,
     FPersistentSheetStyle? persistentSheetStyle,
     FPickerStyle? pickerStyle,
@@ -608,117 +587,258 @@ final class FThemeData with Diagnosticable, _$FThemeDataFunctions {
     FPopoverMenuStyle? popoverMenuStyle,
     FProgressStyle? progressStyle,
     FRadioStyle? radioStyle,
-    FResizableStyle? resizableStyle,
+    FVariants<
+      FResizableAxisVariantConstraint,
+      FResizableAxisVariant,
+      FResizableDividerStyle,
+      FResizableDividerStyleDelta
+    >?
+    resizableStyles,
     FScaffoldStyle? scaffoldStyle,
     FSelectStyle? selectStyle,
     FSelectGroupStyle? selectGroupStyle,
     FSelectMenuTileStyle? selectMenuTileStyle,
     FSidebarStyle? sidebarStyle,
-    FSliderStyles? sliderStyles,
+    FVariants<FSliderAxisVariantConstraint, FSliderAxisVariant, FSliderStyle, FSliderStyleDelta>? sliderStyles,
     FToasterStyle? toasterStyle,
     FSwitchStyle? switchStyle,
     FTabsStyle? tabsStyle,
     FTappableStyle? tappableStyle,
-    FTextFieldStyle? textFieldStyle,
-    FTileStyle? tileStyle,
+    FVariants<FTextFieldSizeVariantConstraint, FTextFieldSizeVariant, FTextFieldStyle, FTextFieldStyleDelta>?
+    textFieldStyles,
+    FVariants<FItemVariantConstraint, FItemVariant, FTileStyle, FTileStyleDelta>? tileStyles,
     FTileGroupStyle? tileGroupStyle,
     FTimeFieldStyle? timeFieldStyle,
     FTimePickerStyle? timePickerStyle,
     FTooltipStyle? tooltipStyle,
     Iterable<ThemeExtension<dynamic>> extensions = const [],
   }) {
-    typography ??= .inherit(colors: colors);
-    style ??= .inherit(colors: colors, typography: typography);
+    typography ??= .inherit(colors: colors, touch: touch);
+    icons ??= const FIcons.lucide();
+    style ??= .inherit(colors: colors, typography: typography, touch: touch);
     return ._(
       debugLabel: debugLabel,
       breakpoints: breakpoints,
       colors: colors,
       typography: typography,
+      icons: icons,
       style: style,
-      accordionStyle: accordionStyle ?? .inherit(colors: colors, typography: typography, style: style),
-      autocompleteStyle: autocompleteStyle ?? .inherit(colors: colors, typography: typography, style: style),
-      alertStyles: alertStyles ?? .inherit(colors: colors, typography: typography, style: style),
-      avatarStyle: avatarStyle ?? .inherit(colors: colors, typography: typography),
-      badgeStyles: badgeStyles ?? .inherit(colors: colors, typography: typography, style: style),
+      hapticFeedback: hapticFeedback,
+      accordionStyle: accordionStyle ?? .inherit(colors: colors, typography: typography, style: style, touch: touch),
+      autocompleteStyle:
+          autocompleteStyle ?? .inherit(colors: colors, typography: typography, style: style, touch: touch),
+      alertStyles: alertStyles == null
+          ? FAlertStyles.inherit(colors: colors, typography: typography, style: style, touch: touch)
+          : FAlertStyles(alertStyles),
+      avatarStyle: avatarStyle ?? .inherit(colors: colors, icons: icons, typography: typography),
+      badgeStyles: badgeStyles == null
+          ? FBadgeStyles.inherit(colors: colors, typography: typography, style: style, touch: touch)
+          : FBadgeStyles(badgeStyles),
       bottomNavigationBarStyle:
           bottomNavigationBarStyle ?? .inherit(colors: colors, typography: typography, style: style),
-      breadcrumbStyle: breadcrumbStyle ?? .inherit(colors: colors, typography: typography, style: style),
-      buttonStyles: buttonStyles ?? .inherit(colors: colors, typography: typography, style: style),
-      calendarStyle: calendarStyle ?? .inherit(colors: colors, typography: typography, style: style),
-      cardStyle: cardStyle ?? .inherit(colors: colors, typography: typography, style: style),
-      checkboxStyle: checkboxStyle ?? .inherit(colors: colors, style: style),
-      circularProgressStyle: circularProgressStyle ?? .inherit(colors: colors),
-      dateFieldStyle: dateFieldStyle ?? .inherit(colors: colors, typography: typography, style: style),
+      breadcrumbStyle: breadcrumbStyle ?? .inherit(colors: colors, typography: typography, style: style, touch: touch),
+      buttonStyles: buttonStyles == null
+          ? FButtonStyles.inherit(colors: colors, typography: typography, style: style, touch: touch)
+          : FButtonStyles(buttonStyles),
+      calendarStyle:
+          calendarStyle ??
+          .inherit(
+            colors: colors,
+            typography: typography,
+            icons: icons,
+            style: style,
+            hapticFeedback: hapticFeedback,
+            touch: touch,
+          ),
+      cardStyle: cardStyle ?? .inherit(colors: colors, typography: typography, style: style, touch: touch),
+      checkboxStyle: checkboxStyle ?? .inherit(colors: colors, icons: icons, style: style, touch: touch),
+      circularProgressStyles: circularProgressStyles == null
+          ? FCircularProgressSizeStyles.inherit(colors: colors, typography: typography)
+          : FCircularProgressSizeStyles(circularProgressStyles),
+      dateFieldStyle:
+          dateFieldStyle ??
+          .inherit(
+            colors: colors,
+            typography: typography,
+            icons: icons,
+            style: style,
+            hapticFeedback: hapticFeedback,
+            touch: touch,
+          ),
+      dateTimePickerStyle:
+          dateTimePickerStyle ??
+          .inherit(colors: colors, typography: typography, style: style, hapticFeedback: hapticFeedback, touch: touch),
       determinateProgressStyle: determinateProgressStyle ?? .inherit(colors: colors, style: style),
-      dialogRouteStyle: dialogRouteStyle ?? .inherit(colors: colors),
-      dialogStyle: dialogStyle ?? .inherit(colors: colors, typography: typography, style: style),
-      dividerStyles: dividerStyles ?? .inherit(colors: colors, style: style),
-      headerStyles: headerStyles ?? .inherit(colors: colors, typography: typography, style: style),
-      itemStyle: itemStyle ?? .inherit(colors: colors, typography: typography, style: style),
-      itemGroupStyle: itemGroupStyle ?? .inherit(colors: colors, typography: typography, style: style),
+      dialogRouteStyle: dialogRouteStyle ?? .inherit(),
+      dialogStyle:
+          dialogStyle ??
+          .inherit(colors: colors, typography: typography, style: style, hapticFeedback: hapticFeedback, touch: touch),
+      dividerStyles: dividerStyles == null
+          ? FDividerStyles.inherit(colors: colors, style: style)
+          : FDividerStyles(dividerStyles),
+      headerStyles: headerStyles == null
+          ? FHeaderStyles.inherit(colors: colors, typography: typography, style: style, touch: touch)
+          : FHeaderStyles(headerStyles),
+      itemStyles: itemStyles == null
+          ? FItemStyles.inherit(colors: colors, typography: typography, style: style, touch: touch)
+          : FItemStyles(itemStyles),
+      itemGroupStyle:
+          itemGroupStyle ??
+          .inherit(colors: colors, typography: typography, style: style, hapticFeedback: hapticFeedback, touch: touch),
       labelStyles: labelStyles ?? .inherit(style: style),
       lineCalendarStyle: lineCalendarStyle ?? .inherit(colors: colors, typography: typography, style: style),
-      multiSelectStyle: multiSelectStyle ?? .inherit(colors: colors, typography: typography, style: style),
-      modalSheetStyle: modalSheetStyle ?? .inherit(colors: colors),
-      paginationStyle: paginationStyle ?? .inherit(colors: colors, typography: typography, style: style),
+      multiSelectStyle:
+          multiSelectStyle ??
+          .inherit(colors: colors, icons: icons, typography: typography, style: style, touch: touch),
+      modalSheetStyle: modalSheetStyle ?? .inherit(),
+      otpFieldStyle: otpFieldStyle ?? .inherit(colors: colors, typography: typography, style: style, touch: touch),
+      paginationStyle: paginationStyle ?? .inherit(colors: colors, typography: typography, style: style, touch: touch),
       persistentSheetStyle: persistentSheetStyle ?? const FPersistentSheetStyle(),
-      pickerStyle: pickerStyle ?? .inherit(colors: colors, style: style, typography: typography),
+      pickerStyle:
+          pickerStyle ??
+          .inherit(colors: colors, style: style, typography: typography, hapticFeedback: hapticFeedback, touch: touch),
       popoverStyle: popoverStyle ?? .inherit(colors: colors, style: style),
-      popoverMenuStyle: popoverMenuStyle ?? .inherit(colors: colors, style: style, typography: typography),
+      popoverMenuStyle:
+          popoverMenuStyle ??
+          .inherit(colors: colors, style: style, typography: typography, hapticFeedback: hapticFeedback, touch: touch),
       progressStyle: progressStyle ?? .inherit(colors: colors, style: style),
-      radioStyle: radioStyle ?? .inherit(colors: colors, style: style),
-      resizableStyle: resizableStyle ?? .inherit(colors: colors, style: style),
+      radioStyle: radioStyle ?? .inherit(colors: colors, style: style, touch: touch),
+      resizableStyles: resizableStyles == null
+          ? FResizableStyles.inherit(colors: colors, icons: icons, style: style, hapticFeedback: hapticFeedback)
+          : FResizableStyles(resizableStyles),
       scaffoldStyle: scaffoldStyle ?? .inherit(colors: colors, style: style),
-      selectStyle: selectStyle ?? .inherit(colors: colors, typography: typography, style: style),
-      selectGroupStyle: selectGroupStyle ?? .inherit(colors: colors, typography: typography, style: style),
-      selectMenuTileStyle: selectMenuTileStyle ?? .inherit(colors: colors, typography: typography, style: style),
-      sidebarStyle: sidebarStyle ?? .inherit(colors: colors, typography: typography, style: style),
-      sliderStyles: sliderStyles ?? .inherit(colors: colors, typography: typography, style: style),
-      toasterStyle: toasterStyle ?? .inherit(colors: colors, typography: typography, style: style),
+      selectStyle:
+          selectStyle ?? .inherit(colors: colors, icons: icons, typography: typography, style: style, touch: touch),
+      selectGroupStyle:
+          selectGroupStyle ??
+          .inherit(colors: colors, typography: typography, icons: icons, style: style, touch: touch),
+      selectMenuTileStyle:
+          selectMenuTileStyle ??
+          .inherit(colors: colors, typography: typography, style: style, hapticFeedback: hapticFeedback, touch: touch),
+      sidebarStyle:
+          sidebarStyle ?? .inherit(colors: colors, typography: typography, icons: icons, style: style, touch: touch),
+      sliderStyles: sliderStyles == null
+          ? FSliderStyles.inherit(colors: colors, typography: typography, style: style, hapticFeedback: hapticFeedback)
+          : FSliderStyles(sliderStyles),
+      toasterStyle: toasterStyle ?? .inherit(colors: colors, typography: typography, style: style, touch: touch),
       switchStyle: switchStyle ?? .inherit(colors: colors, style: style),
       tabsStyle: tabsStyle ?? .inherit(colors: colors, typography: typography, style: style),
       tappableStyle: tappableStyle ?? FTappableStyle(),
-      textFieldStyle: textFieldStyle ?? .inherit(colors: colors, typography: typography, style: style),
-      tileStyle: tileStyle ?? .inherit(colors: colors, typography: typography, style: style),
-      tileGroupStyle: tileGroupStyle ?? .inherit(colors: colors, typography: typography, style: style),
-      timeFieldStyle: timeFieldStyle ?? .inherit(colors: colors, typography: typography, style: style),
-      timePickerStyle: timePickerStyle ?? .inherit(colors: colors, typography: typography, style: style),
-      tooltipStyle: tooltipStyle ?? .inherit(colors: colors, typography: typography, style: style),
-      extensions: .unmodifiable({for (final extension in extensions) extension.type: extension}),
+      textFieldStyles: textFieldStyles == null
+          ? FTextFieldSizeStyles.inherit(colors: colors, typography: typography, style: style, touch: touch)
+          : FTextFieldSizeStyles(textFieldStyles),
+      tileStyles: tileStyles == null
+          ? FTileStyles.inherit(colors: colors, typography: typography, style: style)
+          : FTileStyles(tileStyles),
+      tileGroupStyle:
+          tileGroupStyle ??
+          .inherit(colors: colors, typography: typography, style: style, hapticFeedback: hapticFeedback),
+      timeFieldStyle:
+          timeFieldStyle ??
+          .inherit(colors: colors, typography: typography, style: style, hapticFeedback: hapticFeedback, touch: touch),
+      timePickerStyle:
+          timePickerStyle ??
+          .inherit(colors: colors, typography: typography, style: style, hapticFeedback: hapticFeedback, touch: touch),
+      tooltipStyle:
+          tooltipStyle ??
+          .inherit(colors: colors, typography: typography, style: style, hapticFeedback: hapticFeedback),
+      extensions: {for (final extension in extensions) extension.type: extension},
     );
   }
 
   /// Creates a linear interpolation between two [FThemeData] using the given factor [t].
-  factory FThemeData.lerp(FThemeData a, FThemeData b, double t) => .new(
+  factory lerp(FThemeData a, FThemeData b, double t) => ._(
     debugLabel: t < 0.5 ? a.debugLabel : b.debugLabel,
     breakpoints: t < 0.5 ? a.breakpoints : b.breakpoints,
     colors: .lerp(a.colors, b.colors, t),
     typography: .lerp(a.typography, b.typography, t),
+    icons: t < 0.5 ? a.icons : b.icons,
     style: a.style.lerp(b.style, t),
+    hapticFeedback: t < 0.5 ? a.hapticFeedback : b.hapticFeedback,
     accordionStyle: a.accordionStyle.lerp(b.accordionStyle, t),
     autocompleteStyle: a.autocompleteStyle.lerp(b.autocompleteStyle, t),
-    alertStyles: a.alertStyles.lerp(b.alertStyles, t),
+    alertStyles: FVariants.lerpWhereUsing(
+      a.alertStyles,
+      b.alertStyles,
+      t,
+      (a, b, t) => a!.lerp(b!, t),
+      (base, variants) => FAlertStyles(.raw(base, variants)),
+    ),
     avatarStyle: a.avatarStyle.lerp(b.avatarStyle, t),
-    badgeStyles: a.badgeStyles.lerp(b.badgeStyles, t),
+    badgeStyles: FVariants.lerpWhereUsing(
+      a.badgeStyles,
+      b.badgeStyles,
+      t,
+      (a, b, t) => a!.lerp(b!, t),
+      (base, variants) => FBadgeStyles(.raw(base, variants)),
+    ),
     bottomNavigationBarStyle: a.bottomNavigationBarStyle.lerp(b.bottomNavigationBarStyle, t),
     breadcrumbStyle: a.breadcrumbStyle.lerp(b.breadcrumbStyle, t),
-    buttonStyles: a.buttonStyles.lerp(b.buttonStyles, t),
+    buttonStyles: FVariants.lerpWhereUsing(a.buttonStyles, b.buttonStyles, t, (a, b, t) {
+      if (a == null) {
+        return b;
+      }
+
+      if (b == null) {
+        return a;
+      }
+
+      return FButtonSizeStyles(
+        FVariants.lerpWhere(a, b, t, (a, b, t) {
+          if (a == null) {
+            return b;
+          }
+
+          if (b == null) {
+            return a;
+          }
+
+          return a.lerp(b, t);
+        }),
+      );
+    }, (base, variants) => FButtonStyles(.raw(base, variants))),
     calendarStyle: a.calendarStyle.lerp(b.calendarStyle, t),
     cardStyle: a.cardStyle.lerp(b.cardStyle, t),
     checkboxStyle: a.checkboxStyle.lerp(b.checkboxStyle, t),
-    circularProgressStyle: a.circularProgressStyle.lerp(b.circularProgressStyle, t),
+    circularProgressStyles: FVariants.lerpWhereUsing(
+      a.circularProgressStyles,
+      b.circularProgressStyles,
+      t,
+      (a, b, t) => a!.lerp(b!, t),
+      (base, variants) => FCircularProgressSizeStyles(.raw(base, variants)),
+    ),
     dateFieldStyle: a.dateFieldStyle.lerp(b.dateFieldStyle, t),
+    dateTimePickerStyle: a.dateTimePickerStyle.lerp(b.dateTimePickerStyle, t),
     determinateProgressStyle: a.determinateProgressStyle.lerp(b.determinateProgressStyle, t),
     dialogRouteStyle: a.dialogRouteStyle.lerp(b.dialogRouteStyle, t),
     dialogStyle: a.dialogStyle.lerp(b.dialogStyle, t),
-    dividerStyles: a.dividerStyles.lerp(b.dividerStyles, t),
-    headerStyles: a.headerStyles.lerp(b.headerStyles, t),
-    itemStyle: a.itemStyle.lerp(b.itemStyle, t),
+    dividerStyles: FVariants.lerpWhereUsing(
+      a.dividerStyles,
+      b.dividerStyles,
+      t,
+      (a, b, t) => a!.lerp(b!, t),
+      (base, variants) => FDividerStyles(.raw(base, variants)),
+    ),
+    headerStyles: FVariants.lerpWhereUsing(
+      a.headerStyles,
+      b.headerStyles,
+      t,
+      (a, b, t) => a!.lerp(b!, t),
+      (base, variants) => FHeaderStyles(.raw(base, variants)),
+    ),
+    itemStyles: FVariants.lerpWhereUsing(
+      a.itemStyles,
+      b.itemStyles,
+      t,
+      (a, b, t) => a!.lerp(b!, t),
+      (base, variants) => FItemStyles(.raw(base, variants)),
+    ),
     itemGroupStyle: a.itemGroupStyle.lerp(b.itemGroupStyle, t),
     labelStyles: a.labelStyles.lerp(b.labelStyles, t),
     lineCalendarStyle: a.lineCalendarStyle.lerp(b.lineCalendarStyle, t),
     multiSelectStyle: a.multiSelectStyle.lerp(b.multiSelectStyle, t),
     modalSheetStyle: a.modalSheetStyle.lerp(b.modalSheetStyle, t),
+    otpFieldStyle: a.otpFieldStyle.lerp(b.otpFieldStyle, t),
     paginationStyle: a.paginationStyle.lerp(b.paginationStyle, t),
     persistentSheetStyle: a.persistentSheetStyle.lerp(b.persistentSheetStyle, t),
     pickerStyle: a.pickerStyle.lerp(b.pickerStyle, t),
@@ -726,104 +846,74 @@ final class FThemeData with Diagnosticable, _$FThemeDataFunctions {
     popoverMenuStyle: a.popoverMenuStyle.lerp(b.popoverMenuStyle, t),
     progressStyle: a.progressStyle.lerp(b.progressStyle, t),
     radioStyle: a.radioStyle.lerp(b.radioStyle, t),
-    resizableStyle: a.resizableStyle.lerp(b.resizableStyle, t),
+    resizableStyles: FVariants.lerpWhereUsing(
+      a.resizableStyles,
+      b.resizableStyles,
+      t,
+      (a, b, t) => a!.lerp(b!, t),
+      (base, variants) => FResizableStyles(.raw(base, variants)),
+    ),
     scaffoldStyle: a.scaffoldStyle.lerp(b.scaffoldStyle, t),
     selectStyle: a.selectStyle.lerp(b.selectStyle, t),
     selectGroupStyle: a.selectGroupStyle.lerp(b.selectGroupStyle, t),
     selectMenuTileStyle: a.selectMenuTileStyle.lerp(b.selectMenuTileStyle, t),
     sidebarStyle: a.sidebarStyle.lerp(b.sidebarStyle, t),
-    sliderStyles: a.sliderStyles.lerp(b.sliderStyles, t),
+    sliderStyles: FVariants.lerpWhereUsing(
+      a.sliderStyles,
+      b.sliderStyles,
+      t,
+      (a, b, t) => a!.lerp(b!, t),
+      (base, variants) => FSliderStyles(.raw(base, variants)),
+    ),
     toasterStyle: a.toasterStyle.lerp(b.toasterStyle, t),
     switchStyle: a.switchStyle.lerp(b.switchStyle, t),
     tabsStyle: a.tabsStyle.lerp(b.tabsStyle, t),
     tappableStyle: a.tappableStyle.lerp(b.tappableStyle, t),
-    textFieldStyle: a.textFieldStyle.lerp(b.textFieldStyle, t),
-    tileStyle: a.tileStyle.lerp(b.tileStyle, t),
+    textFieldStyles: FVariants.lerpWhereUsing(
+      a.textFieldStyles,
+      b.textFieldStyles,
+      t,
+      (a, b, t) => a!.lerp(b!, t),
+      (base, variants) => FTextFieldSizeStyles(.raw(base, variants)),
+    ),
+    tileStyles: FVariants.lerpWhereUsing(
+      a.tileStyles,
+      b.tileStyles,
+      t,
+      (a, b, t) => a!.lerp(b!, t),
+      (base, variants) => FTileStyles(.raw(base, variants)),
+    ),
     tileGroupStyle: a.tileGroupStyle.lerp(b.tileGroupStyle, t),
     timeFieldStyle: a.timeFieldStyle.lerp(b.timeFieldStyle, t),
     timePickerStyle: a.timePickerStyle.lerp(b.timePickerStyle, t),
     tooltipStyle: a.tooltipStyle.lerp(b.tooltipStyle, t),
     // Copied from Flutter's [ThemeData].
-    extensions: (a._extensions.map(
-      (id, extensionA) => MapEntry(id, extensionA.lerp(b._extensions[id], t)),
-    )..addEntries(b._extensions.entries.where((entry) => !a._extensions.containsKey(entry.key)))).values,
+    extensions: a._extensions.map((id, extensionA) => MapEntry(id, extensionA.lerp(b._extensions[id], t)))
+      ..addEntries(b._extensions.entries.where((entry) => !a._extensions.containsKey(entry.key))),
   );
-
-  FThemeData._({
-    required this.debugLabel,
-    required this.breakpoints,
-    required this.colors,
-    required this.typography,
-    required this.style,
-    required this.accordionStyle,
-    required this.autocompleteStyle,
-    required this.alertStyles,
-    required this.avatarStyle,
-    required this.badgeStyles,
-    required this.bottomNavigationBarStyle,
-    required this.breadcrumbStyle,
-    required this.buttonStyles,
-    required this.calendarStyle,
-    required this.cardStyle,
-    required this.checkboxStyle,
-    required this.circularProgressStyle,
-    required this.dateFieldStyle,
-    required this.determinateProgressStyle,
-    required this.dialogRouteStyle,
-    required this.dialogStyle,
-    required this.dividerStyles,
-    required this.headerStyles,
-    required this.itemStyle,
-    required this.itemGroupStyle,
-    required this.labelStyles,
-    required this.lineCalendarStyle,
-    required this.multiSelectStyle,
-    required this.modalSheetStyle,
-    required this.paginationStyle,
-    required this.persistentSheetStyle,
-    required this.pickerStyle,
-    required this.popoverStyle,
-    required this.popoverMenuStyle,
-    required this.progressStyle,
-    required this.radioStyle,
-    required this.resizableStyle,
-    required this.scaffoldStyle,
-    required this.selectStyle,
-    required this.selectGroupStyle,
-    required this.selectMenuTileStyle,
-    required this.sidebarStyle,
-    required this.sliderStyles,
-    required this.toasterStyle,
-    required this.switchStyle,
-    required this.tabsStyle,
-    required this.tappableStyle,
-    required this.textFieldStyle,
-    required this.tileStyle,
-    required this.tileGroupStyle,
-    required this.timeFieldStyle,
-    required this.timePickerStyle,
-    required this.tooltipStyle,
-    required Map<Object, ThemeExtension<dynamic>> extensions,
-  }) : _extensions = extensions;
 
   /// Obtains a particular [ThemeExtension].
   ///
   /// {@template forui.theme.FThemeData.extension}
   /// ## Creating and passing a [ThemeExtension] to [FThemeData]
   /// ```dart
-  /// class BrandColor extends ThemeExtension<BrandColor> {
+  /// class BrandStyle extends ThemeExtension<BrandStyle> {
   ///   final Color color;
+  ///   final BorderRadius borderRadius;
   ///
-  ///   BrandColor(this.color);
-  ///
-  ///   @override
-  ///   BrandColor copyWith({Color? color}) => BrandColor(color ?? this.color);
+  ///   const BrandStyle({required this.color, required this.borderRadius});
   ///
   ///   @override
-  ///   BrandColor lerp(BrandColor? other, double t) {
-  ///     if (other is! BrandColor) return this;
+  ///   BrandStyle copyWith({Color? color, BorderRadius? borderRadius}) =>
+  ///       BrandStyle(color: color ?? this.color, borderRadius: borderRadius ?? this.borderRadius);
   ///
-  ///    return BrandColor(Color.lerp(color, other.color, t)!);
+  ///   @override
+  ///   BrandStyle lerp(BrandStyle? other, double t) {
+  ///     if (other is! BrandStyle) return this;
+  ///     return BrandStyle(
+  ///       color: Color.lerp(color, other.color, t)!,
+  ///       borderRadius: BorderRadius.lerp(borderRadius, other.borderRadius, t)!,
+  ///     );
   ///   }
   /// }
   /// ```
@@ -831,26 +921,29 @@ final class FThemeData with Diagnosticable, _$FThemeDataFunctions {
   /// Passing it via constructor:
   /// ```dart
   /// final theme = FThemeData(
-  ///   extensions: [BrandColor(Colors.blue)],
+  ///   extensions: [BrandStyle(color: Colors.blue, borderRadius: BorderRadius.circular(8))],
   ///   ... // other fields omitted for brevity
   /// );
   /// ```
   ///
   /// Passing it via [copyWith]:
   /// ```dart
-  /// theme.copyWith(extensions: [BrandColor(Colors.blue)]);
+  /// theme.copyWith(extensions: [
+  ///   BrandStyle(color: Colors.blue, borderRadius: BorderRadius.circular(8)),
+  /// ]);
   /// ```
   ///
   /// ## Accessing the extension
   /// ```dart
-  /// final brandColor = context.theme.extension<BrandColor>();
+  /// final brand = context.theme.extension<BrandStyle>();
   /// ```
   ///
   /// It is recommended to define a getter for your [ThemeExtension]:
-  /// ```extension FThemeDataBrandColor on FThemeData {
-  ///  BrandColor get brandColor => extension<BrandColor>();
-  ///  }
-  ///  ```
+  /// ```dart
+  /// extension FThemeDataBrandStyle on FThemeData {
+  ///   BrandStyle get brand => extension<BrandStyle>();
+  /// }
+  /// ```
   /// {@endtemplate}
   T extension<T extends Object>() => _extensions[T]! as T;
 
@@ -862,6 +955,12 @@ final class FThemeData with Diagnosticable, _$FThemeDataFunctions {
 
   /// Converts this [FThemeData] to a Material [ThemeData] on a best-effort basis.
   ///
+  /// It does not take into account any platform-specific styling. If you need to do so, consider generating and
+  /// customizing this method using the CLI:
+  /// ```shell
+  /// dart run forui snippet create material-mapping
+  /// ```
+  ///
   /// This method enables interoperability between Forui and Material Design widgets by mapping
   /// Forui's theme properties to their closest Material equivalents. Use this when you need to:
   ///
@@ -869,43 +968,54 @@ final class FThemeData with Diagnosticable, _$FThemeDataFunctions {
   /// * Apply your Forui theme consistently to both Forui and Material widgets
   /// * Create a gradual migration path from Material Design to Forui
   ///
-  /// Note that this conversion is approximate and experimental. Some styling properties may not map
-  /// perfectly between the two design systems, and the resulting Material theme might not capture
-  /// all the nuances of your Forui theme.
+  /// Note that this conversion is approximate. Some styling properties may not map perfectly between the two design
+  /// systems, and the resulting Material theme might not capture all the nuances of your Forui theme.
   ///
   /// ```dart
   /// // Apply a Forui theme to Material widgets
   /// MaterialApp(
-  ///   theme: FThemes.zinc.light.toApproximateMaterialTheme(),
+  ///   theme: FTheme.neutral.light.touch.toApproximateMaterialTheme(),
   ///   // ...
   /// )
   /// ```
-  ///
-  /// This method can be generated inside projects and directly modified by running:
-  /// ```shell
-  /// dart run forui snippet create material-mapping
-  /// ```
-  @experimental
   ThemeData toApproximateMaterialTheme() {
     // Material requires height to be 1, certain widgets will overflow without it.
     // TextBaseline.alphabetic is required as TextField requires it.
     final textTheme = TextTheme(
-      displayLarge: typography.xl4.copyWith(height: 1, textBaseline: typography.xl4.textBaseline ?? .alphabetic),
-      displayMedium: typography.xl3.copyWith(height: 1, textBaseline: typography.xl3.textBaseline ?? .alphabetic),
-      displaySmall: typography.xl2.copyWith(height: 1, textBaseline: typography.xl2.textBaseline ?? .alphabetic),
-      headlineLarge: typography.xl3.copyWith(height: 1, textBaseline: typography.xl3.textBaseline ?? .alphabetic),
-      headlineMedium: typography.xl2.copyWith(height: 1, textBaseline: typography.xl2.textBaseline ?? .alphabetic),
-      headlineSmall: typography.xl.copyWith(height: 1, textBaseline: typography.xl.textBaseline ?? .alphabetic),
-      titleLarge: typography.lg.copyWith(height: 1, textBaseline: typography.lg.textBaseline ?? .alphabetic),
-      titleMedium: typography.base.copyWith(height: 1, textBaseline: typography.base.textBaseline ?? .alphabetic),
-      titleSmall: typography.sm.copyWith(height: 1, textBaseline: typography.sm.textBaseline ?? .alphabetic),
-      labelLarge: typography.base.copyWith(height: 1, textBaseline: typography.base.textBaseline ?? .alphabetic),
-      labelMedium: typography.sm.copyWith(height: 1, textBaseline: typography.sm.textBaseline ?? .alphabetic),
-      labelSmall: typography.xs.copyWith(height: 1, textBaseline: typography.xs.textBaseline ?? .alphabetic),
-      bodyLarge: typography.base.copyWith(height: 1, textBaseline: typography.base.textBaseline ?? .alphabetic),
-      bodyMedium: typography.sm.copyWith(height: 1, textBaseline: typography.sm.textBaseline ?? .alphabetic),
-      bodySmall: typography.xs.copyWith(height: 1, textBaseline: typography.xs.textBaseline ?? .alphabetic),
-    )..apply(fontFamily: typography.defaultFontFamily, bodyColor: colors.foreground, displayColor: colors.foreground);
+      displayLarge: typography.display.xl4.copyWith(
+        height: 1,
+        textBaseline: typography.display.xl4.textBaseline ?? .alphabetic,
+      ),
+      displayMedium: typography.display.xl3.copyWith(
+        height: 1,
+        textBaseline: typography.display.xl3.textBaseline ?? .alphabetic,
+      ),
+      displaySmall: typography.display.xl2.copyWith(
+        height: 1,
+        textBaseline: typography.display.xl2.textBaseline ?? .alphabetic,
+      ),
+      headlineLarge: typography.display.xl3.copyWith(
+        height: 1,
+        textBaseline: typography.display.xl3.textBaseline ?? .alphabetic,
+      ),
+      headlineMedium: typography.display.xl2.copyWith(
+        height: 1,
+        textBaseline: typography.display.xl2.textBaseline ?? .alphabetic,
+      ),
+      headlineSmall: typography.display.xl.copyWith(
+        height: 1,
+        textBaseline: typography.display.xl.textBaseline ?? .alphabetic,
+      ),
+      titleLarge: typography.body.lg.copyWith(height: 1, textBaseline: typography.body.lg.textBaseline ?? .alphabetic),
+      titleMedium: typography.body.md.copyWith(height: 1, textBaseline: typography.body.md.textBaseline ?? .alphabetic),
+      titleSmall: typography.body.sm.copyWith(height: 1, textBaseline: typography.body.sm.textBaseline ?? .alphabetic),
+      labelLarge: typography.body.md.copyWith(height: 1, textBaseline: typography.body.md.textBaseline ?? .alphabetic),
+      labelMedium: typography.body.sm.copyWith(height: 1, textBaseline: typography.body.sm.textBaseline ?? .alphabetic),
+      labelSmall: typography.body.xs.copyWith(height: 1, textBaseline: typography.body.xs.textBaseline ?? .alphabetic),
+      bodyLarge: typography.body.md.copyWith(height: 1, textBaseline: typography.body.md.textBaseline ?? .alphabetic),
+      bodyMedium: typography.body.sm.copyWith(height: 1, textBaseline: typography.body.sm.textBaseline ?? .alphabetic),
+      bodySmall: typography.body.xs.copyWith(height: 1, textBaseline: typography.body.xs.textBaseline ?? .alphabetic),
+    )..apply(bodyColor: colors.foreground, displayColor: colors.foreground);
 
     return ThemeData(
       colorScheme: ColorScheme(
@@ -921,7 +1031,8 @@ final class FThemeData with Diagnosticable, _$FThemeDataFunctions {
         secondaryContainer: colors.secondary,
         onSecondaryContainer: colors.secondaryForeground,
       ),
-      fontFamily: typography.defaultFontFamily,
+      fontFamily: typography.body.fontFamily,
+      fontFamilyFallback: typography.body.fontFamilyFallback,
       typography: Typography(
         black: textTheme,
         white: textTheme,
@@ -935,225 +1046,251 @@ final class FThemeData with Diagnosticable, _$FThemeDataFunctions {
 
       // Navigation Bar
       navigationBarTheme: NavigationBarThemeData(
-        indicatorShape: RoundedRectangleBorder(borderRadius: style.borderRadius),
+        indicatorShape: RoundedSuperellipseBorder(borderRadius: style.borderRadius.md),
       ),
 
       // Navigation Drawer
       navigationDrawerTheme: NavigationDrawerThemeData(
-        indicatorShape: RoundedRectangleBorder(borderRadius: style.borderRadius),
+        indicatorShape: RoundedSuperellipseBorder(borderRadius: style.borderRadius.md),
       ),
 
       // Navigation Rail
       navigationRailTheme: NavigationRailThemeData(
-        indicatorShape: RoundedRectangleBorder(borderRadius: style.borderRadius),
+        indicatorShape: RoundedSuperellipseBorder(borderRadius: style.borderRadius.md),
       ),
 
       // Card
       cardTheme: CardThemeData(
         elevation: 0,
-        shape: RoundedRectangleBorder(
-          borderRadius: style.borderRadius,
-          side: BorderSide(width: style.borderWidth, color: colors.border),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: style.borderRadius.md,
+          side: BorderSide(color: colors.border, width: style.borderWidth),
         ),
       ),
 
       // Chip
-      chipTheme: ChipThemeData(shape: RoundedRectangleBorder(borderRadius: style.borderRadius)),
+      chipTheme: ChipThemeData(shape: RoundedSuperellipseBorder(borderRadius: style.borderRadius.md)),
 
       // Input
       inputDecorationTheme: InputDecorationTheme(
-        border: WidgetStateInputBorder.resolveWith(textFieldStyle.border.resolve),
-        labelStyle: textFieldStyle.descriptionTextStyle.maybeResolve({}),
-        floatingLabelStyle: textFieldStyle.labelTextStyle.maybeResolve({}),
-        hintStyle: textFieldStyle.hintTextStyle.maybeResolve({}),
-        errorStyle: textFieldStyle.errorTextStyle,
-        helperStyle: textFieldStyle.descriptionTextStyle.maybeResolve({}),
-        counterStyle: textFieldStyle.counterTextStyle.maybeResolve({}),
-        contentPadding: textFieldStyle.contentPadding,
+        border: WidgetStateInputBorder.resolveWith((states) => textFieldStyles.md.border.resolve(toVariants(states))),
+        labelStyle: textFieldStyles.md.descriptionTextStyle.base,
+        floatingLabelStyle: textFieldStyles.md.labelTextStyle.base,
+        hintStyle: textFieldStyles.md.hintTextStyle.base,
+        errorStyle: textFieldStyles.md.errorTextStyle.base,
+        helperStyle: textFieldStyles.md.descriptionTextStyle.base,
+        counterStyle: textFieldStyles.md.counterTextStyle.base,
+        contentPadding: textFieldStyles.md.contentPadding,
       ),
 
       // Date Picker
       datePickerTheme: DatePickerThemeData(
-        shape: RoundedRectangleBorder(borderRadius: style.borderRadius),
-        dayShape: .all(RoundedRectangleBorder(borderRadius: style.borderRadius)),
-        rangePickerShape: RoundedRectangleBorder(borderRadius: style.borderRadius),
+        shape: RoundedSuperellipseBorder(borderRadius: style.borderRadius.md),
+        dayShape: .all(RoundedSuperellipseBorder(borderRadius: style.borderRadius.md)),
+        rangePickerShape: RoundedSuperellipseBorder(borderRadius: style.borderRadius.md),
       ),
 
       // Time Picker
       timePickerTheme: TimePickerThemeData(
         hourMinuteTextColor: colors.secondaryForeground,
         hourMinuteColor: colors.secondary,
-        hourMinuteShape: RoundedRectangleBorder(borderRadius: style.borderRadius),
+        hourMinuteShape: RoundedSuperellipseBorder(borderRadius: style.borderRadius.md),
         dayPeriodTextColor: colors.foreground,
         dayPeriodColor: colors.secondary,
         dayPeriodBorderSide: BorderSide(color: colors.border),
-        dayPeriodShape: RoundedRectangleBorder(borderRadius: style.borderRadius),
+        dayPeriodShape: RoundedSuperellipseBorder(borderRadius: style.borderRadius.md),
         dialBackgroundColor: colors.secondary,
-        shape: RoundedRectangleBorder(borderRadius: style.borderRadius),
+        shape: RoundedSuperellipseBorder(borderRadius: style.borderRadius.md),
       ),
 
-      /// Slider
+      // Slider
       sliderTheme: SliderThemeData(
-        activeTrackColor: sliderStyles.horizontalStyle.activeColor.maybeResolve({}),
-        inactiveTrackColor: sliderStyles.horizontalStyle.inactiveColor.maybeResolve({}),
-        disabledActiveTrackColor: sliderStyles.horizontalStyle.activeColor.maybeResolve({WidgetState.disabled}),
-        disabledInactiveTrackColor: sliderStyles.horizontalStyle.inactiveColor.maybeResolve({WidgetState.disabled}),
-        activeTickMarkColor: sliderStyles.horizontalStyle.markStyle.tickColor.maybeResolve({}),
-        inactiveTickMarkColor: sliderStyles.horizontalStyle.markStyle.tickColor.maybeResolve({}),
-        disabledActiveTickMarkColor: sliderStyles.horizontalStyle.markStyle.tickColor.maybeResolve({
-          WidgetState.disabled,
-        }),
-        disabledInactiveTickMarkColor: sliderStyles.horizontalStyle.markStyle.tickColor.maybeResolve({
-          WidgetState.disabled,
-        }),
-        thumbColor: sliderStyles.horizontalStyle.thumbStyle.borderColor.maybeResolve({}),
-        disabledThumbColor: sliderStyles.horizontalStyle.thumbStyle.borderColor.maybeResolve({WidgetState.disabled}),
-        valueIndicatorColor: sliderStyles.horizontalStyle.tooltipStyle.decoration.color,
-        valueIndicatorTextStyle: sliderStyles.horizontalStyle.tooltipStyle.textStyle,
+        activeTrackColor: sliderStyles.horizontal.activeColor.base,
+        inactiveTrackColor: sliderStyles.horizontal.inactiveColor.base,
+        disabledActiveTrackColor: sliderStyles.horizontal.activeColor.resolve({FSliderVariant.disabled}),
+        disabledInactiveTrackColor: sliderStyles.horizontal.inactiveColor.resolve({FSliderVariant.disabled}),
+        activeTickMarkColor: sliderStyles.horizontal.markStyle.tickColor.base,
+        inactiveTickMarkColor: sliderStyles.horizontal.markStyle.tickColor.base,
+        disabledActiveTickMarkColor: sliderStyles.horizontal.markStyle.tickColor.resolve({FSliderVariant.disabled}),
+        disabledInactiveTickMarkColor: sliderStyles.horizontal.markStyle.tickColor.resolve({FSliderVariant.disabled}),
+        thumbColor: sliderStyles.horizontal.thumbStyle.borderColor.base,
+        disabledThumbColor: sliderStyles.horizontal.thumbStyle.borderColor.resolve({FSliderVariant.disabled}),
+        valueIndicatorColor: sliderStyles.horizontal.tooltipStyle.decoration.color,
+        valueIndicatorTextStyle: sliderStyles.horizontal.tooltipStyle.textStyle,
       ),
 
       // Switch
       switchTheme: SwitchThemeData(
-        thumbColor: switchStyle.thumbColor,
-        trackColor: switchStyle.trackColor,
-        trackOutlineColor: switchStyle.trackColor,
+        thumbColor: .resolveWith((states) => switchStyle.thumbColor.resolve(toVariants(states))),
+        trackColor: .resolveWith((states) => switchStyle.trackColor.resolve(toVariants(states))),
+        trackOutlineColor: .resolveWith((states) => switchStyle.trackColor.resolve(toVariants(states))),
       ),
 
       // Buttons
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ButtonStyle(
-          textStyle: buttonStyles.secondary.contentStyle.textStyle,
-          backgroundColor: WidgetStateColor.resolveWith(
-            (states) => buttonStyles.secondary.decoration.maybeResolve(states)?.color ?? colors.secondary,
+          textStyle: .resolveWith(
+            (states) => buttonStyles.secondary.base.contentStyle.textStyle.resolve(toVariants(states)),
           ),
-          foregroundColor: WidgetStateColor.resolveWith(
+          backgroundColor: .resolveWith(
+            (states) => buttonStyles.secondary.base.decoration.resolve(toVariants(states)).color ?? colors.secondary,
+          ),
+          foregroundColor: .resolveWith(
             (states) =>
-                buttonStyles.secondary.contentStyle.textStyle.maybeResolve(states)?.color ?? colors.secondaryForeground,
+                buttonStyles.secondary.base.contentStyle.textStyle.resolve(toVariants(states)).color ??
+                colors.secondaryForeground,
           ),
-          padding: .all(buttonStyles.secondary.contentStyle.padding),
-          shape: .all(RoundedRectangleBorder(borderRadius: style.borderRadius)),
+          padding: .all(buttonStyles.secondary.base.contentStyle.padding),
+          shape: .all(RoundedSuperellipseBorder(borderRadius: style.borderRadius.md)),
         ),
       ),
+
       filledButtonTheme: FilledButtonThemeData(
         style: ButtonStyle(
-          textStyle: buttonStyles.primary.contentStyle.textStyle,
-          backgroundColor: WidgetStateColor.resolveWith(
-            (states) => buttonStyles.primary.decoration.maybeResolve(states)?.color ?? colors.secondary,
+          textStyle: .resolveWith(
+            (states) => buttonStyles.primary.base.contentStyle.textStyle.resolve(toVariants(states)),
           ),
-          foregroundColor: WidgetStateColor.resolveWith(
-            (states) => buttonStyles.secondary.decoration.maybeResolve(states)?.color ?? colors.secondaryForeground,
+          backgroundColor: .resolveWith(
+            (states) => buttonStyles.primary.base.decoration.resolve(toVariants(states)).color ?? colors.secondary,
           ),
-          padding: .all(buttonStyles.primary.contentStyle.padding),
-          shape: .all(RoundedRectangleBorder(borderRadius: style.borderRadius)),
+          foregroundColor: .resolveWith(
+            (states) =>
+                buttonStyles.secondary.base.contentStyle.textStyle.resolve(toVariants(states)).color ??
+                colors.secondaryForeground,
+          ),
+          padding: .all(buttonStyles.primary.base.contentStyle.padding),
+          shape: .all(RoundedSuperellipseBorder(borderRadius: style.borderRadius.md)),
         ),
       ),
+
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: ButtonStyle(
-          textStyle: buttonStyles.outline.contentStyle.textStyle,
-          backgroundColor: WidgetStateColor.resolveWith(
-            (states) => buttonStyles.outline.decoration.maybeResolve(states)?.color ?? Colors.transparent,
+          textStyle: .resolveWith(
+            (states) => buttonStyles.outline.base.contentStyle.textStyle.resolve(toVariants(states)),
           ),
-          foregroundColor: WidgetStateColor.resolveWith(
-            (states) => buttonStyles.outline.decoration.maybeResolve(states)?.color ?? Colors.transparent,
+          backgroundColor: .resolveWith(
+            (states) => buttonStyles.outline.base.decoration.resolve(toVariants(states)).color ?? Colors.transparent,
           ),
-          padding: .all(buttonStyles.outline.contentStyle.padding),
-          side: WidgetStateBorderSide.resolveWith((states) {
-            final border = buttonStyles.outline.decoration.maybeResolve(states)?.border;
+          foregroundColor: .resolveWith(
+            (states) =>
+                buttonStyles.outline.base.contentStyle.textStyle.resolve(toVariants(states)).color ??
+                Colors.transparent,
+          ),
+          padding: .all(buttonStyles.outline.base.contentStyle.padding),
+          side: .resolveWith((states) {
+            final border = buttonStyles.outline.base.decoration.resolve(toVariants(states)).border;
+            final side = switch (border) {
+              OutlinedBorder(:final side) || BoxBorder(top: final side) => side,
+              _ => null,
+            };
             return BorderSide(
               color:
-                  border?.top.color ??
+                  side?.color ??
                   switch (states) {
                     _ when states.contains(WidgetState.disabled) => colors.disable(colors.border),
                     _ when states.contains(WidgetState.hovered) => colors.hover(colors.border),
                     _ => colors.border,
                   },
-              width: border?.top.width ?? style.borderWidth,
+              width: side?.width ?? style.borderWidth,
             );
           }),
-          shape: WidgetStateProperty.resolveWith(
-            (states) => RoundedRectangleBorder(
-              borderRadius: buttonStyles.outline.decoration.maybeResolve(states)?.borderRadius ?? style.borderRadius,
-            ),
+          shape: .resolveWith(
+            (states) => switch (buttonStyles.outline.base.decoration.resolve(toVariants(states)).border) {
+              final OutlinedBorder border => border,
+              _ => RoundedSuperellipseBorder(borderRadius: style.borderRadius.md),
+            },
           ),
         ),
       ),
+
       textButtonTheme: TextButtonThemeData(
         style: ButtonStyle(
-          textStyle: buttonStyles.ghost.contentStyle.textStyle,
-          backgroundColor: WidgetStateColor.resolveWith(
-            (states) => buttonStyles.ghost.decoration.maybeResolve(states)?.color ?? Colors.transparent,
+          textStyle: .resolveWith(
+            (states) => buttonStyles.ghost.base.contentStyle.textStyle.resolve(toVariants(states)),
           ),
-          foregroundColor: WidgetStateColor.resolveWith(
+          backgroundColor: .resolveWith(
+            (states) => buttonStyles.ghost.base.decoration.resolve(toVariants(states)).color ?? Colors.transparent,
+          ),
+          foregroundColor: .resolveWith(
             (states) =>
-                buttonStyles.ghost.contentStyle.textStyle.maybeResolve(states)?.color ?? colors.secondaryForeground,
+                buttonStyles.ghost.base.contentStyle.textStyle.resolve(toVariants(states)).color ??
+                colors.secondaryForeground,
           ),
-          shape: WidgetStateProperty.resolveWith(
-            (states) => RoundedRectangleBorder(
-              borderRadius: buttonStyles.ghost.decoration.maybeResolve(states)?.borderRadius ?? style.borderRadius,
-            ),
+          shape: .resolveWith(
+            (states) => switch (buttonStyles.ghost.base.decoration.resolve(toVariants(states)).border) {
+              final OutlinedBorder border => border,
+              _ => RoundedSuperellipseBorder(borderRadius: style.borderRadius.md),
+            },
           ),
         ),
       ),
+
       floatingActionButtonTheme: FloatingActionButtonThemeData(
-        backgroundColor: buttonStyles.primary.decoration.maybeResolve(const {})?.color,
-        foregroundColor: buttonStyles.primary.contentStyle.textStyle.maybeResolve(const {})?.color,
-        hoverColor: buttonStyles.primary.decoration.maybeResolve(const {WidgetState.hovered})?.color,
+        backgroundColor: buttonStyles.primary.base.decoration.base.color,
+        foregroundColor: buttonStyles.primary.base.contentStyle.textStyle.base.color,
+        hoverColor: buttonStyles.primary.base.decoration.resolve({FTappableVariant.hovered}).color,
         disabledElevation: 0,
-        shape: RoundedRectangleBorder(
-          borderRadius: buttonStyles.primary.decoration.maybeResolve(const {})?.borderRadius ?? style.borderRadius,
-        ),
+        shape: switch (buttonStyles.primary.base.decoration.base.border) {
+          final OutlinedBorder border => border,
+          _ => RoundedSuperellipseBorder(borderRadius: style.borderRadius.md),
+        },
       ),
+
       iconButtonTheme: IconButtonThemeData(
         style: ButtonStyle(
-          backgroundColor: WidgetStateColor.resolveWith(
-            (states) => buttonStyles.ghost.decoration.maybeResolve(states)?.color ?? Colors.transparent,
+          backgroundColor: .resolveWith(
+            (states) => buttonStyles.ghost.base.decoration.resolve(toVariants(states)).color ?? Colors.transparent,
           ),
-          foregroundColor: WidgetStateColor.resolveWith(
+          foregroundColor: .resolveWith(
             (states) =>
-                buttonStyles.ghost.contentStyle.textStyle.maybeResolve(states)?.color ?? colors.secondaryForeground,
+                buttonStyles.ghost.base.contentStyle.textStyle.resolve(toVariants(states)).color ??
+                colors.secondaryForeground,
           ),
-          shape: WidgetStateProperty.resolveWith(
-            (states) => RoundedRectangleBorder(
-              borderRadius: buttonStyles.ghost.decoration.maybeResolve(states)?.borderRadius ?? style.borderRadius,
-            ),
+          shape: .resolveWith(
+            (states) => switch (buttonStyles.ghost.base.decoration.resolve(toVariants(states)).border) {
+              final OutlinedBorder border => border,
+              _ => RoundedSuperellipseBorder(borderRadius: style.borderRadius.md),
+            },
           ),
         ),
       ),
+
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: ButtonStyle(
-          textStyle: buttonStyles.ghost.contentStyle.textStyle,
-          backgroundColor: WidgetStateColor.resolveWith(
-            (states) => buttonStyles.ghost.decoration.maybeResolve(states)?.color ?? Colors.transparent,
+          textStyle: .resolveWith(
+            (states) => buttonStyles.ghost.base.contentStyle.textStyle.resolve(toVariants(states)),
           ),
-          foregroundColor: WidgetStateColor.resolveWith(
+          backgroundColor: .resolveWith(
+            (states) => buttonStyles.ghost.base.decoration.resolve(toVariants(states)).color ?? Colors.transparent,
+          ),
+          foregroundColor: .resolveWith(
             (states) =>
-                buttonStyles.ghost.contentStyle.textStyle.maybeResolve(states)?.color ?? colors.secondaryForeground,
+                buttonStyles.ghost.base.contentStyle.textStyle.resolve(toVariants(states)).color ??
+                colors.secondaryForeground,
           ),
-          shape: WidgetStateProperty.resolveWith(
-            (states) => RoundedRectangleBorder(
-              borderRadius: buttonStyles.ghost.decoration.maybeResolve(states)?.borderRadius ?? style.borderRadius,
-            ),
+          shape: .resolveWith(
+            (states) => switch (buttonStyles.ghost.base.decoration.resolve(toVariants(states)).border) {
+              final OutlinedBorder border => border,
+              _ => RoundedSuperellipseBorder(borderRadius: style.borderRadius.md),
+            },
           ),
         ),
       ),
 
       /// Dialog
-      dialogTheme: DialogThemeData(shape: RoundedRectangleBorder(borderRadius: style.borderRadius)),
+      dialogTheme: DialogThemeData(shape: RoundedSuperellipseBorder(borderRadius: style.borderRadius.md)),
 
       /// Bottom Sheet
-      bottomSheetTheme: BottomSheetThemeData(shape: RoundedRectangleBorder(borderRadius: style.borderRadius)),
+      bottomSheetTheme: BottomSheetThemeData(shape: RoundedSuperellipseBorder(borderRadius: style.borderRadius.md)),
 
       /// Snack Bar
-      snackBarTheme: SnackBarThemeData(shape: RoundedRectangleBorder(borderRadius: style.borderRadius)),
+      snackBarTheme: SnackBarThemeData(shape: RoundedSuperellipseBorder(borderRadius: style.borderRadius.md)),
 
       /// List Tile
-      listTileTheme: ListTileThemeData(shape: RoundedRectangleBorder(borderRadius: style.borderRadius)),
+      listTileTheme: ListTileThemeData(shape: RoundedSuperellipseBorder(borderRadius: style.borderRadius.md)),
 
       /// Divider
-      dividerTheme: DividerThemeData(
-        color: dividerStyles.horizontalStyle.color,
-        thickness: dividerStyles.horizontalStyle.width,
-      ),
+      dividerTheme: DividerThemeData(color: dividerStyles.horizontal.color, thickness: dividerStyles.horizontal.width),
 
       iconTheme: IconThemeData(color: colors.primary, size: 20),
     );
@@ -1173,159 +1310,170 @@ final class FThemeData with Diagnosticable, _$FThemeDataFunctions {
   /// print(theme.avatarStyle == copy.avatarStyle); // false
   /// ```
   ///
-  /// To modify [colors], [typography], and/or [style], create a new `FThemeData` using [FThemeData] first.
-  /// This allows the global theme data to propagate to widget-specific theme data.
+  /// To modify [colors], [typography], and/or [style], create a new `FThemeData` using [FThemeData] first. This allows
+  /// the global theme data to propagate to widget-specific theme data.
   ///
   /// ```dart
   /// @override
   /// Widget build(BuildContext context) {
   ///   final theme = FThemeData(
-  ///     color: FThemes.zinc.light.colors.copyWith(
+  ///     colors: FTheme.neutral.light.touch.colors.copyWith(
   ///       primary: const Color(0xFF0D47A1), // dark blue
   ///       primaryForeground: const Color(0xFFFFFFFF), // white
   ///     ),
-  ///     text: FThemes.zinc.light.typography.copyWith(
-  ///       defaultFontFamily: 'Roboto',
+  ///     typography: FTheme.neutral.light.touch.typography.copyWith(
+  ///       // ...
   ///     ).scale(sizeScalar: 0.8),
-  ///     style: FThemes.zinc.light.style.copyWith(
-  ///       borderRadius: BorderRadius.zero,
+  ///     style: FTheme.neutral.light.touch.style.copyWith(
+  ///       borderRadius: .zero,
   ///     ),
   ///   );
   ///
   ///   return FTheme(
   ///     data: theme.copyWith(
-  ///       cardStyle: theme.cardStyle.copyWith(
-  ///         decoration: theme.cardStyle.decoration.copyWith(
-  ///           borderRadius: const BorderRadius.all(Radius.circular(8)),
-  ///         ),
-  ///       ),
+  ///       cardStyle: .delta(decoration: .delta(borderRadius: const .all(.circular(8)))),
   ///     ),
   ///     child: const FScaffold(...),
   ///   );
   /// }
+  /// ```
   ///
-  /// Alternatively, consider using the [CLI](forui.dev/docs/cli).
-  ///```
+  /// Alternatively, consider using the [CLI](https://forui.dev/docs/reference/cli).
   @useResult
   FThemeData copyWith({
     String? debugLabel,
     FBreakpoints? breakpoints,
-    FColors? colors,
-    FTypography? typography,
-    FStyle Function(FStyle style)? style,
-    FAccordionStyle Function(FAccordionStyle style)? accordionStyle,
-    FAutocompleteStyle Function(FAutocompleteStyle style)? autocompleteStyle,
-    FAlertStyles Function(FAlertStyles style)? alertStyles,
-    FAvatarStyle Function(FAvatarStyle style)? avatarStyle,
-    FBadgeStyles Function(FBadgeStyles style)? badgeStyles,
-    FBottomNavigationBarStyle Function(FBottomNavigationBarStyle style)? bottomNavigationBarStyle,
-    FBreadcrumbStyle Function(FBreadcrumbStyle style)? breadcrumbStyle,
-    FButtonStyles Function(FButtonStyles style)? buttonStyles,
-    FCalendarStyle Function(FCalendarStyle style)? calendarStyle,
-    FCardStyle Function(FCardStyle style)? cardStyle,
-    FCheckboxStyle Function(FCheckboxStyle style)? checkboxStyle,
-    FCircularProgressStyle Function(FCircularProgressStyle style)? circularProgressStyle,
-    FDateFieldStyle Function(FDateFieldStyle style)? dateFieldStyle,
-    FDeterminateProgressStyle Function(FDeterminateProgressStyle style)? determinateProgressStyle,
-    FDialogRouteStyle Function(FDialogRouteStyle style)? dialogRouteStyle,
-    FDialogStyle Function(FDialogStyle style)? dialogStyle,
-    FDividerStyles Function(FDividerStyles style)? dividerStyles,
-    FHeaderStyles Function(FHeaderStyles style)? headerStyles,
-    FItemStyle Function(FItemStyle style)? itemStyle,
-    FItemGroupStyle Function(FItemGroupStyle style)? itemGroupStyle,
-    FLabelStyles Function(FLabelStyles style)? labelStyles,
-    FLineCalendarStyle Function(FLineCalendarStyle style)? lineCalendarStyle,
-    FMultiSelectStyle Function(FMultiSelectStyle style)? multiSelectStyle,
-    FModalSheetStyle Function(FModalSheetStyle style)? modalSheetStyle,
-    FPaginationStyle Function(FPaginationStyle style)? paginationStyle,
-    FPersistentSheetStyle Function(FPersistentSheetStyle style)? persistentSheetStyle,
-    FPickerStyle Function(FPickerStyle style)? pickerStyle,
-    FPopoverStyle Function(FPopoverStyle style)? popoverStyle,
-    FPopoverMenuStyle Function(FPopoverMenuStyle style)? popoverMenuStyle,
-    FProgressStyle Function(FProgressStyle style)? progressStyle,
-    FRadioStyle Function(FRadioStyle style)? radioStyle,
-    FResizableStyle Function(FResizableStyle style)? resizableStyle,
-    FScaffoldStyle Function(FScaffoldStyle style)? scaffoldStyle,
-    FSelectStyle Function(FSelectStyle style)? selectStyle,
-    FSelectGroupStyle Function(FSelectGroupStyle style)? selectGroupStyle,
-    FSelectMenuTileStyle Function(FSelectMenuTileStyle style)? selectMenuTileStyle,
-    FSidebarStyle Function(FSidebarStyle style)? sidebarStyle,
-    FSliderStyles Function(FSliderStyles style)? sliderStyles,
-    FToasterStyle Function(FToasterStyle style)? toasterStyle,
-    FSwitchStyle Function(FSwitchStyle style)? switchStyle,
-    FTabsStyle Function(FTabsStyle style)? tabsStyle,
-    FTappableStyle Function(FTappableStyle style)? tappableStyle,
-    FTextFieldStyle Function(FTextFieldStyle style)? textFieldStyle,
-    FTileStyle Function(FTileStyle style)? tileStyle,
-    FTileGroupStyle Function(FTileGroupStyle style)? tileGroupStyle,
-    FTimeFieldStyle Function(FTimeFieldStyle style)? timeFieldStyle,
-    FTimePickerStyle Function(FTimePickerStyle style)? timePickerStyle,
-    FTooltipStyle Function(FTooltipStyle style)? tooltipStyle,
+    FAccordionStyleDelta? accordionStyle,
+    FAutocompleteStyleDelta? autocompleteStyle,
+    FVariantsDelta<FAlertVariantConstraint, FAlertVariant, FAlertStyle, FAlertStyleDelta>? alertStyles,
+    FAvatarStyleDelta? avatarStyle,
+    FVariantsDelta<FBadgeVariantConstraint, FBadgeVariant, FBadgeStyle, FBadgeStyleDelta>? badgeStyles,
+    FBottomNavigationBarStyleDelta? bottomNavigationBarStyle,
+    FBreadcrumbStyleDelta? breadcrumbStyle,
+    FVariantsDelta<FButtonVariantConstraint, FButtonVariant, FButtonSizeStyles, FButtonSizesDelta>? buttonStyles,
+    FCalendarStyleDelta? calendarStyle,
+    FCardStyleDelta? cardStyle,
+    FCheckboxStyleDelta? checkboxStyle,
+    FVariantsDelta<
+      FCircularProgressSizeVariantConstraint,
+      FCircularProgressSizeVariant,
+      FCircularProgressStyle,
+      FCircularProgressStyleDelta
+    >?
+    circularProgressStyles,
+    FDateFieldStyleDelta? dateFieldStyle,
+    FDateTimePickerStyleDelta? dateTimePickerStyle,
+    FDeterminateProgressStyleDelta? determinateProgressStyle,
+    FDialogRouteStyleDelta? dialogRouteStyle,
+    FDialogStyleDelta? dialogStyle,
+    FVariantsDelta<FDividerAxisVariantConstraint, FDividerAxisVariant, FDividerStyle, FDividerStyleDelta>?
+    dividerStyles,
+    FVariantsDelta<FHeaderVariantConstraint, FHeaderVariant, FHeaderStyle, FHeaderStyleDelta>? headerStyles,
+    FVariantsDelta<FItemVariantConstraint, FItemVariant, FItemStyle, FItemStyleDelta>? itemStyles,
+    FItemGroupStyleDelta? itemGroupStyle,
+    FLabelStylesDelta? labelStyles,
+    FLineCalendarStyleDelta? lineCalendarStyle,
+    FMultiSelectStyleDelta? multiSelectStyle,
+    FModalSheetStyleDelta? modalSheetStyle,
+    FOtpFieldStyleDelta? otpFieldStyle,
+    FPaginationStyleDelta? paginationStyle,
+    FPersistentSheetStyleDelta? persistentSheetStyle,
+    FPickerStyleDelta? pickerStyle,
+    FPopoverStyleDelta? popoverStyle,
+    FPopoverMenuStyleDelta? popoverMenuStyle,
+    FProgressStyleDelta? progressStyle,
+    FRadioStyleDelta? radioStyle,
+    FVariantsDelta<
+      FResizableAxisVariantConstraint,
+      FResizableAxisVariant,
+      FResizableDividerStyle,
+      FResizableDividerStyleDelta
+    >?
+    resizableStyles,
+    FScaffoldStyleDelta? scaffoldStyle,
+    FSelectStyleDelta? selectStyle,
+    FSelectGroupStyleDelta? selectGroupStyle,
+    FSelectMenuTileStyleDelta? selectMenuTileStyle,
+    FSidebarStyleDelta? sidebarStyle,
+    FVariantsDelta<FSliderAxisVariantConstraint, FSliderAxisVariant, FSliderStyle, FSliderStyleDelta>? sliderStyles,
+    FToasterStyleDelta? toasterStyle,
+    FSwitchStyleDelta? switchStyle,
+    FTabsStyleDelta? tabsStyle,
+    FTappableStyleDelta? tappableStyle,
+    FVariantsDelta<FTextFieldSizeVariantConstraint, FTextFieldSizeVariant, FTextFieldStyle, FTextFieldStyleDelta>?
+    textFieldStyles,
+    FVariantsDelta<FItemVariantConstraint, FItemVariant, FTileStyle, FTileStyleDelta>? tileStyles,
+    FTileGroupStyleDelta? tileGroupStyle,
+    FTimeFieldStyleDelta? timeFieldStyle,
+    FTimePickerStyleDelta? timePickerStyle,
+    FTooltipStyleDelta? tooltipStyle,
     Iterable<ThemeExtension<dynamic>>? extensions,
   }) => FThemeData(
+    touch: true,
     debugLabel: debugLabel ?? this.debugLabel,
     breakpoints: breakpoints ?? this.breakpoints,
-    colors: colors ?? this.colors,
-    typography: typography ?? this.typography,
-    style: style != null ? style(this.style) : this.style,
-    accordionStyle: accordionStyle != null ? accordionStyle(this.accordionStyle) : this.accordionStyle,
-    autocompleteStyle: autocompleteStyle != null ? autocompleteStyle(this.autocompleteStyle) : this.autocompleteStyle,
-    alertStyles: alertStyles != null ? alertStyles(this.alertStyles) : this.alertStyles,
-    avatarStyle: avatarStyle != null ? avatarStyle(this.avatarStyle) : this.avatarStyle,
-    badgeStyles: badgeStyles != null ? badgeStyles(this.badgeStyles) : this.badgeStyles,
-    bottomNavigationBarStyle: bottomNavigationBarStyle != null
-        ? bottomNavigationBarStyle(this.bottomNavigationBarStyle)
-        : this.bottomNavigationBarStyle,
-    breadcrumbStyle: breadcrumbStyle != null ? breadcrumbStyle(this.breadcrumbStyle) : this.breadcrumbStyle,
-    buttonStyles: buttonStyles != null ? buttonStyles(this.buttonStyles) : this.buttonStyles,
-    calendarStyle: calendarStyle != null ? calendarStyle(this.calendarStyle) : this.calendarStyle,
-    cardStyle: cardStyle != null ? cardStyle(this.cardStyle) : this.cardStyle,
-    checkboxStyle: checkboxStyle != null ? checkboxStyle(this.checkboxStyle) : this.checkboxStyle,
-    circularProgressStyle: circularProgressStyle != null
-        ? circularProgressStyle(this.circularProgressStyle)
-        : this.circularProgressStyle,
-    dateFieldStyle: dateFieldStyle != null ? dateFieldStyle(this.dateFieldStyle) : this.dateFieldStyle,
-    determinateProgressStyle: determinateProgressStyle != null
-        ? determinateProgressStyle(this.determinateProgressStyle)
-        : this.determinateProgressStyle,
-    dialogRouteStyle: dialogRouteStyle != null ? dialogRouteStyle(this.dialogRouteStyle) : this.dialogRouteStyle,
-    dialogStyle: dialogStyle != null ? dialogStyle(this.dialogStyle) : this.dialogStyle,
-    dividerStyles: dividerStyles != null ? dividerStyles(this.dividerStyles) : this.dividerStyles,
-    headerStyles: headerStyles != null ? headerStyles(this.headerStyles) : this.headerStyles,
-    itemStyle: itemStyle != null ? itemStyle(this.itemStyle) : this.itemStyle,
-    itemGroupStyle: itemGroupStyle != null ? itemGroupStyle(this.itemGroupStyle) : this.itemGroupStyle,
-    labelStyles: labelStyles != null ? labelStyles(this.labelStyles) : this.labelStyles,
-    lineCalendarStyle: lineCalendarStyle != null ? lineCalendarStyle(this.lineCalendarStyle) : this.lineCalendarStyle,
-    multiSelectStyle: multiSelectStyle != null ? multiSelectStyle(this.multiSelectStyle) : this.multiSelectStyle,
-    modalSheetStyle: modalSheetStyle != null ? modalSheetStyle(this.modalSheetStyle) : this.modalSheetStyle,
-    paginationStyle: paginationStyle != null ? paginationStyle(this.paginationStyle) : this.paginationStyle,
-    persistentSheetStyle: persistentSheetStyle != null
-        ? persistentSheetStyle(this.persistentSheetStyle)
-        : this.persistentSheetStyle,
-    pickerStyle: pickerStyle != null ? pickerStyle(this.pickerStyle) : this.pickerStyle,
-    popoverStyle: popoverStyle != null ? popoverStyle(this.popoverStyle) : this.popoverStyle,
-    popoverMenuStyle: popoverMenuStyle != null ? popoverMenuStyle(this.popoverMenuStyle) : this.popoverMenuStyle,
-    progressStyle: progressStyle != null ? progressStyle(this.progressStyle) : this.progressStyle,
-    radioStyle: radioStyle != null ? radioStyle(this.radioStyle) : this.radioStyle,
-    resizableStyle: resizableStyle != null ? resizableStyle(this.resizableStyle) : this.resizableStyle,
-    scaffoldStyle: scaffoldStyle != null ? scaffoldStyle(this.scaffoldStyle) : this.scaffoldStyle,
-    selectStyle: selectStyle != null ? selectStyle(this.selectStyle) : this.selectStyle,
-    selectGroupStyle: selectGroupStyle != null ? selectGroupStyle(this.selectGroupStyle) : this.selectGroupStyle,
-    selectMenuTileStyle: selectMenuTileStyle != null
-        ? selectMenuTileStyle(this.selectMenuTileStyle)
-        : this.selectMenuTileStyle,
-    sidebarStyle: sidebarStyle != null ? sidebarStyle(this.sidebarStyle) : this.sidebarStyle,
-    sliderStyles: sliderStyles != null ? sliderStyles(this.sliderStyles) : this.sliderStyles,
-    toasterStyle: toasterStyle != null ? toasterStyle(this.toasterStyle) : this.toasterStyle,
-    switchStyle: switchStyle != null ? switchStyle(this.switchStyle) : this.switchStyle,
-    tabsStyle: tabsStyle != null ? tabsStyle(this.tabsStyle) : this.tabsStyle,
-    tappableStyle: tappableStyle != null ? tappableStyle(this.tappableStyle) : this.tappableStyle,
-    textFieldStyle: textFieldStyle != null ? textFieldStyle(this.textFieldStyle) : this.textFieldStyle,
-    tileStyle: tileStyle != null ? tileStyle(this.tileStyle) : this.tileStyle,
-    tileGroupStyle: tileGroupStyle != null ? tileGroupStyle(this.tileGroupStyle) : this.tileGroupStyle,
-    timeFieldStyle: timeFieldStyle != null ? timeFieldStyle(this.timeFieldStyle) : this.timeFieldStyle,
-    timePickerStyle: timePickerStyle != null ? timePickerStyle(this.timePickerStyle) : this.timePickerStyle,
-    tooltipStyle: tooltipStyle != null ? tooltipStyle(this.tooltipStyle) : this.tooltipStyle,
+    colors: colors,
+    typography: typography,
+    style: style,
+    hapticFeedback: hapticFeedback,
+    accordionStyle: accordionStyle?.call(this.accordionStyle) ?? this.accordionStyle,
+    autocompleteStyle: autocompleteStyle?.call(this.autocompleteStyle) ?? this.autocompleteStyle,
+    alertStyles: alertStyles == null ? this.alertStyles : FAlertStyles(alertStyles(this.alertStyles)),
+    avatarStyle: avatarStyle?.call(this.avatarStyle) ?? this.avatarStyle,
+    badgeStyles: badgeStyles == null ? this.badgeStyles : FBadgeStyles(badgeStyles(this.badgeStyles)),
+    bottomNavigationBarStyle:
+        bottomNavigationBarStyle?.call(this.bottomNavigationBarStyle) ?? this.bottomNavigationBarStyle,
+    breadcrumbStyle: breadcrumbStyle?.call(this.breadcrumbStyle) ?? this.breadcrumbStyle,
+    buttonStyles: buttonStyles == null ? this.buttonStyles : FButtonStyles(buttonStyles(this.buttonStyles)),
+    calendarStyle: calendarStyle?.call(this.calendarStyle) ?? this.calendarStyle,
+    cardStyle: cardStyle?.call(this.cardStyle) ?? this.cardStyle,
+    checkboxStyle: checkboxStyle?.call(this.checkboxStyle) ?? this.checkboxStyle,
+    circularProgressStyles: circularProgressStyles == null
+        ? this.circularProgressStyles
+        : FCircularProgressSizeStyles(circularProgressStyles(this.circularProgressStyles)),
+    dateFieldStyle: dateFieldStyle?.call(this.dateFieldStyle) ?? this.dateFieldStyle,
+    dateTimePickerStyle: dateTimePickerStyle?.call(this.dateTimePickerStyle) ?? this.dateTimePickerStyle,
+    determinateProgressStyle:
+        determinateProgressStyle?.call(this.determinateProgressStyle) ?? this.determinateProgressStyle,
+    dialogRouteStyle: dialogRouteStyle?.call(this.dialogRouteStyle) ?? this.dialogRouteStyle,
+    dialogStyle: dialogStyle?.call(this.dialogStyle) ?? this.dialogStyle,
+    dividerStyles: dividerStyles == null ? this.dividerStyles : FDividerStyles(dividerStyles(this.dividerStyles)),
+    headerStyles: headerStyles == null ? this.headerStyles : FHeaderStyles(headerStyles(this.headerStyles)),
+    itemStyles: itemStyles == null ? this.itemStyles : FItemStyles(itemStyles(this.itemStyles)),
+    itemGroupStyle: itemGroupStyle?.call(this.itemGroupStyle) ?? this.itemGroupStyle,
+    labelStyles: labelStyles?.call(this.labelStyles) ?? this.labelStyles,
+    lineCalendarStyle: lineCalendarStyle?.call(this.lineCalendarStyle) ?? this.lineCalendarStyle,
+    multiSelectStyle: multiSelectStyle?.call(this.multiSelectStyle) ?? this.multiSelectStyle,
+    modalSheetStyle: modalSheetStyle?.call(this.modalSheetStyle) ?? this.modalSheetStyle,
+    otpFieldStyle: otpFieldStyle?.call(this.otpFieldStyle) ?? this.otpFieldStyle,
+    paginationStyle: paginationStyle?.call(this.paginationStyle) ?? this.paginationStyle,
+    persistentSheetStyle: persistentSheetStyle?.call(this.persistentSheetStyle) ?? this.persistentSheetStyle,
+    pickerStyle: pickerStyle?.call(this.pickerStyle) ?? this.pickerStyle,
+    popoverStyle: popoverStyle?.call(this.popoverStyle) ?? this.popoverStyle,
+    popoverMenuStyle: popoverMenuStyle?.call(this.popoverMenuStyle) ?? this.popoverMenuStyle,
+    progressStyle: progressStyle?.call(this.progressStyle) ?? this.progressStyle,
+    radioStyle: radioStyle?.call(this.radioStyle) ?? this.radioStyle,
+    resizableStyles: resizableStyles == null
+        ? this.resizableStyles
+        : FResizableStyles(resizableStyles(this.resizableStyles)),
+    scaffoldStyle: scaffoldStyle?.call(this.scaffoldStyle) ?? this.scaffoldStyle,
+    selectStyle: selectStyle?.call(this.selectStyle) ?? this.selectStyle,
+    selectGroupStyle: selectGroupStyle?.call(this.selectGroupStyle) ?? this.selectGroupStyle,
+    selectMenuTileStyle: selectMenuTileStyle?.call(this.selectMenuTileStyle) ?? this.selectMenuTileStyle,
+    sidebarStyle: sidebarStyle?.call(this.sidebarStyle) ?? this.sidebarStyle,
+    sliderStyles: sliderStyles == null ? this.sliderStyles : FSliderStyles(sliderStyles(this.sliderStyles)),
+    toasterStyle: toasterStyle?.call(this.toasterStyle) ?? this.toasterStyle,
+    switchStyle: switchStyle?.call(this.switchStyle) ?? this.switchStyle,
+    tabsStyle: tabsStyle?.call(this.tabsStyle) ?? this.tabsStyle,
+    tappableStyle: tappableStyle?.call(this.tappableStyle) ?? this.tappableStyle,
+    textFieldStyles: textFieldStyles == null
+        ? this.textFieldStyles
+        : FTextFieldSizeStyles(textFieldStyles(this.textFieldStyles)),
+    tileStyles: tileStyles == null ? this.tileStyles : FTileStyles(tileStyles(this.tileStyles)),
+    tileGroupStyle: tileGroupStyle?.call(this.tileGroupStyle) ?? this.tileGroupStyle,
+    timeFieldStyle: timeFieldStyle?.call(this.timeFieldStyle) ?? this.timeFieldStyle,
+    timePickerStyle: timePickerStyle?.call(this.timePickerStyle) ?? this.timePickerStyle,
+    tooltipStyle: tooltipStyle?.call(this.tooltipStyle) ?? this.tooltipStyle,
     extensions: extensions ?? this.extensions,
   );
 }

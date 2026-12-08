@@ -13,54 +13,6 @@ class FLocalizationsSk extends FLocalizations {
   FLocalizationsSk([String locale = 'sk']) : super(locale);
 
   @override
-  String fullDate(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMMd(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String year(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.y(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String yearMonth(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMM(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String abbreviatedMonth(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.MMM(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String day(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.d(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String shortDate(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.yMd(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
   String get barrierLabel => 'Scrim';
 
   @override
@@ -70,6 +22,60 @@ class FLocalizationsSk extends FLocalizations {
 
   @override
   String get autocompleteNoResults => 'Nenašli sa žiadne zhody.';
+
+  @override
+  String autocompleteResults(int count) {
+    return '$count dostupných výsledkov';
+  }
+
+  @override
+  String autocompleteSuggestion(String suggestion) {
+    return 'Návrh: $suggestion';
+  }
+
+  @override
+  String bottomNavigationBarTabSemanticsLabel(int tabIndex, int tabCount) {
+    return 'Karta $tabIndex z $tabCount';
+  }
+
+  @override
+  String get breadcrumbCollapsedSemanticsLabel => 'Viac';
+
+  @override
+  String get calendarNextMonthSemanticsLabel => 'Nasledujúci mesiac';
+
+  @override
+  String get calendarNextYearSemanticsLabel => 'Nasledujúci rok';
+
+  @override
+  String get calendarNextYearsSemanticsLabel => 'Nasledujúce roky';
+
+  @override
+  String get calendarPreviousMonthSemanticsLabel => 'Predchádzajúci mesiac';
+
+  @override
+  String get calendarPreviousYearSemanticsLabel => 'Predchádzajúci rok';
+
+  @override
+  String get calendarPreviousYearsSemanticsLabel => 'Predchádzajúce roky';
+
+  @override
+  String get calendarShowDaysSemanticsHint => 'Zobraziť dni';
+
+  @override
+  String get calendarShowMonthPickerSemanticsHint => 'Zobraziť výber mesiaca';
+
+  @override
+  String get calendarShowMonthYearPickerSemanticsHint => 'Zobraziť výber mesiaca a roka';
+
+  @override
+  String get calendarShowYearPickerSemanticsHint => 'Zobraziť výber roka';
+
+  @override
+  String get calendarTodaySemanticsLabel => 'Dnes';
+
+  @override
+  String get contextMenuSemanticsLabel => 'Kontextová ponuka';
 
   @override
   String get dateFieldHint => 'Vyberte dátum';
@@ -84,7 +90,21 @@ class FLocalizationsSk extends FLocalizations {
   String get shortDateSuffix => '';
 
   @override
+  String get dateTimePickerToday => 'Dnes';
+
+  @override
   String get dialogSemanticsLabel => 'Dialógové okno';
+
+  @override
+  String get headerBackSemanticsLabel => 'Späť';
+
+  @override
+  String get headerCloseSemanticsLabel => 'Zavrieť';
+
+  @override
+  String paginationPageSemanticsLabel(int page) {
+    return 'Strana $page';
+  }
 
   @override
   String get paginationPreviousSemanticsLabel => 'Predchádzajúce';
@@ -102,6 +122,9 @@ class FLocalizationsSk extends FLocalizations {
   String get multiSelectHint => 'Vybrať položky';
 
   @override
+  String get multiSelectTagSemanticsLabel => 'Odstrániť';
+
+  @override
   String get selectHint => 'Vyberte položku';
 
   @override
@@ -111,6 +134,11 @@ class FLocalizationsSk extends FLocalizations {
   String get selectNoResults => 'Žiadne zodpovedajúce výsledky.';
 
   @override
+  String selectResults(int count) {
+    return '$count dostupných výsledkov';
+  }
+
+  @override
   String get selectScrollUpSemanticsLabel => 'Posunúť nahor';
 
   @override
@@ -118,6 +146,25 @@ class FLocalizationsSk extends FLocalizations {
 
   @override
   String get sheetSemanticsLabel => 'hárok';
+
+  @override
+  String get sliderSwitchThumbsSemanticsHint => 'Dvojitým klepnutím prepnete posúvače';
+
+  @override
+  String get sliderSelectMinThumbSemanticsLabel => 'Vybrať minimálny posúvač';
+
+  @override
+  String get sliderSelectMaxThumbSemanticsLabel => 'Vybrať maximálny posúvač';
+
+  @override
+  String sliderMinSemanticsValue(String value) {
+    return 'Minimum, $value';
+  }
+
+  @override
+  String sliderMaxSemanticsValue(String value) {
+    return 'Maximum, $value';
+  }
 
   @override
   String get textFieldEmailLabel => 'E-mail';
@@ -148,4 +195,10 @@ class FLocalizationsSk extends FLocalizations {
 
   @override
   String get timeFieldInvalidDateError => 'Neplatný čas.';
+
+  @override
+  String get timePickerHourSemanticsLabel => 'Hodina';
+
+  @override
+  String get timePickerMinuteSemanticsLabel => 'Minúta';
 }

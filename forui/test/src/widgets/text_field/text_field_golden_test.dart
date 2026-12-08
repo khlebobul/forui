@@ -1,9 +1,13 @@
+@Tags(['golden'])
+library;
+
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:forui/forui.dart';
+
 import '../../test_scaffold.dart';
 
 const _longText =
@@ -17,7 +21,7 @@ void main() {
     await tester.pumpWidget(
       TestScaffold.blue(
         child: FTextField(
-          style: TestScaffold.blueScreen.textFieldStyle,
+          style: TestScaffold.blueScreen.textFieldStyles.md,
           label: const Text('My Label'),
           hint: 'hint',
           description: const Text('Some help text.'),
@@ -54,6 +58,29 @@ void main() {
           );
         });
 
+        testWidgets('disabled - ${theme.name} - $focused ${text == null ? '- no text' : ''}', (tester) async {
+          await tester.pumpWidget(
+            TestScaffold.app(
+              theme: theme.data,
+              child: FTextField(
+                control: .managed(initial: text == null ? null : TextEditingValue(text: text)),
+                autofocus: focused_,
+                enabled: false,
+                label: const Text('My Label'),
+                hint: 'hint',
+                description: const Text('Some help text.'),
+              ),
+            ),
+          );
+
+          await tester.pumpAndSettle();
+
+          await expectLater(
+            find.byType(TestScaffold),
+            matchesGoldenFile('text-field/${theme.name}/disabled-$focused${text == null ? '-no-text' : ''}.png'),
+          );
+        });
+
         testWidgets('error - ${theme.name} - $focused ${text == null ? '- no text' : ''}', (tester) async {
           await tester.pumpWidget(
             TestScaffold.app(
@@ -73,6 +100,29 @@ void main() {
           await expectLater(
             find.byType(TestScaffold),
             matchesGoldenFile('text-field/${theme.name}/error-$focused${text == null ? '-no-text' : ''}.png'),
+          );
+        });
+
+        testWidgets('disabled error - ${theme.name} - $focused ${text == null ? '- no text' : ''}', (tester) async {
+          await tester.pumpWidget(
+            TestScaffold.app(
+              theme: theme.data,
+              child: FTextField(
+                control: .managed(initial: text == null ? null : TextEditingValue(text: text)),
+                autofocus: focused_,
+                enabled: false,
+                label: const Text('My Label'),
+                hint: 'hint',
+                error: const Text('An error has occurred.'),
+              ),
+            ),
+          );
+
+          await tester.pumpAndSettle();
+
+          await expectLater(
+            find.byType(TestScaffold),
+            matchesGoldenFile('text-field/${theme.name}/disabled-error-$focused${text == null ? '-no-text' : ''}.png'),
           );
         });
 
@@ -227,7 +277,7 @@ void main() {
         await tester.pumpWidget(
           TestScaffold.app(
             theme: theme.data,
-            child: FTextField(suffixBuilder: (_, _, _) => const Icon(FIcons.alarmClock), clearable: (_) => true),
+            child: FTextField(suffixBuilder: (_, _, _) => const Icon(FLucideIcons.alarmClock), clearable: (_) => true),
           ),
         );
 
@@ -249,7 +299,7 @@ void main() {
             theme: theme.data,
             child: FTextField(
               clearable: (_) => true,
-              clearIconBuilder: (_, _, clear) => FButton.icon(onPress: clear, child: const Icon(FIcons.trash)),
+              clearIconBuilder: (_, _, clear) => FButton.icon(onPress: clear, child: const Icon(FLucideIcons.trash)),
             ),
           ),
         );
@@ -265,6 +315,94 @@ void main() {
           matchesGoldenFile('text-field/${theme.name}/custom-clear-icon.png'),
         );
       });
+    });
+
+    for (final (name, fromError, toError) in [
+      ('enabled-to-error', null, const Text('An error has occurred.')),
+      ('error-to-enabled', const Text('An error has occurred.'), null),
+    ]) {
+      testWidgets('${theme.name} $name transition', (tester) async {
+        final sheet = autoDispose(AnimationSheetBuilder(frameSize: const Size(300, 200)));
+
+        await tester.pumpWidget(
+          sheet.record(
+            TestScaffold.app(
+              theme: theme.data,
+              child: SizedBox(
+                width: 300,
+                child: FTextField(
+                  label: const Text('My Label'),
+                  hint: 'hint',
+                  description: const Text('Some help text.'),
+                  error: fromError,
+                ),
+              ),
+            ),
+            recording: false,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.pumpFrames(
+          sheet.record(
+            TestScaffold.app(
+              theme: theme.data,
+              child: SizedBox(
+                width: 300,
+                child: FTextField(
+                  label: const Text('My Label'),
+                  hint: 'hint',
+                  description: const Text('Some help text.'),
+                  error: toError,
+                ),
+              ),
+            ),
+          ),
+          const Duration(milliseconds: 120),
+        );
+
+        await expectLater(sheet.collate(5), matchesGoldenFile('text-field/${theme.name}/$name.png'));
+      });
+    }
+  }
+
+  for (final (name, size) in [
+    ('sm', FTextFieldSizeVariant.sm),
+    ('md', FTextFieldSizeVariant.md),
+    ('lg', FTextFieldSizeVariant.lg),
+  ]) {
+    testWidgets('$name plain', (tester) async {
+      await tester.pumpWidget(
+        TestScaffold.app(
+          child: FTextField(
+            size: size,
+            label: const Text('Label'),
+            hint: 'hint',
+            description: const Text('Description'),
+          ),
+        ),
+      );
+
+      await expectLater(find.byType(TestScaffold), matchesGoldenFile('text-field/size/$name-plain.png'));
+    });
+
+    testWidgets('$name prefix clearable', (tester) async {
+      await tester.pumpWidget(
+        TestScaffold.app(
+          child: FTextField(
+            control: const .managed(initial: TextEditingValue(text: 'text')),
+            size: size,
+            label: const Text('Label'),
+            hint: 'hint',
+            prefixBuilder: (_, _, _) => const Icon(FLucideIcons.mail),
+            clearable: (_) => true,
+          ),
+        ),
+      );
+
+      await tester.pumpAndSettle();
+
+      await expectLater(find.byType(TestScaffold), matchesGoldenFile('text-field/size/$name-prefix-clearable.png'));
     });
   }
 }

@@ -1,10 +1,13 @@
+@Tags(['golden'])
+library;
+
 import 'dart:async';
 
-import 'package:flutter/material.dart';
-
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:forui/forui.dart';
+
 import '../../../test_scaffold.dart';
 
 void main() {
@@ -30,7 +33,7 @@ void main() {
 
       await expectLater(
         find.byType(TestScaffold),
-        matchesGoldenFile('select/${theme.name}/search_content/no_results.png'),
+        matchesGoldenFile('select/${theme.name}/search-content/no-results.png'),
       );
     });
 
@@ -62,7 +65,7 @@ void main() {
 
       await expectLater(
         find.byType(TestScaffold),
-        matchesGoldenFile('select/${theme.name}/search_content/selected-result.png'),
+        matchesGoldenFile('select/${theme.name}/search-content/selected-result.png'),
       );
     });
 
@@ -83,7 +86,56 @@ void main() {
       await tester.tap(find.byKey(key));
       await tester.pumpAndSettle();
 
-      await expectLater(find.byType(TestScaffold), matchesGoldenFile('select/${theme.name}/search_content/sync.png'));
+      await expectLater(find.byType(TestScaffold), matchesGoldenFile('select/${theme.name}/search-content/sync.png'));
+    });
+
+    testWidgets('desktop', (tester) async {
+      await tester.pumpWidget(
+        TestScaffold.app(
+          theme: theme.data,
+          platform: .macOS,
+          alignment: .topCenter,
+          child: FSelect<String>.searchBuilder(
+            key: key,
+            format: (s) => s,
+            filter: (_) => [],
+            contentBuilder: (_, _, _) => [.item(title: const Text('A'), value: 'A')],
+          ),
+        ),
+      );
+
+      await tester.tap(find.byKey(key));
+      await tester.pumpAndSettle();
+
+      await expectLater(
+        find.byType(TestScaffold),
+        matchesGoldenFile('select/${theme.name}/search-content/desktop.png'),
+      );
+    });
+
+    testWidgets('desktop with selected item', (tester) async {
+      await tester.pumpWidget(
+        TestScaffold.app(
+          theme: theme.data,
+          platform: .macOS,
+          alignment: .topCenter,
+          child: FSelect<String>.searchBuilder(
+            key: key,
+            control: const .managed(initial: '99'),
+            format: (s) => s,
+            filter: (_) => [],
+            contentBuilder: (_, _, _) => [for (var i = 0; i < 100; i++) .item(title: Text('Item $i'), value: '$i')],
+          ),
+        ),
+      );
+
+      await tester.tap(find.byKey(key));
+      await tester.pumpAndSettle();
+
+      await expectLater(
+        find.byType(TestScaffold),
+        matchesGoldenFile('select/${theme.name}/search-content/desktop-selected.png'),
+      );
     });
 
     testWidgets('async', (tester) async {
@@ -106,7 +158,7 @@ void main() {
       await tester.tap(find.byKey(key));
       await tester.pumpAndSettle(const Duration(seconds: 5));
 
-      await expectLater(find.byType(TestScaffold), matchesGoldenFile('select/${theme.name}/search_content/async.png'));
+      await expectLater(find.byType(TestScaffold), matchesGoldenFile('select/${theme.name}/search-content/async.png'));
     });
 
     testWidgets('async error with error builder', (tester) async {
@@ -132,7 +184,7 @@ void main() {
 
       await expectLater(
         find.byType(TestScaffold),
-        matchesGoldenFile('select/${theme.name}/search_content/async_error_with_error_builder.png'),
+        matchesGoldenFile('select/${theme.name}/search-content/async-error-with-error-builder.png'),
       );
 
       await tester.pumpAndSettle();
@@ -160,7 +212,7 @@ void main() {
 
       await expectLater(
         find.byType(TestScaffold),
-        matchesGoldenFile('select/${theme.name}/search_content/async_error.png'),
+        matchesGoldenFile('select/${theme.name}/search-content/async-error.png'),
       );
 
       await tester.pumpAndSettle();
@@ -191,7 +243,7 @@ void main() {
 
       await expectLater(
         find.byType(TestScaffold),
-        matchesGoldenFile('select/${theme.name}/search_content/async_loading.png'),
+        matchesGoldenFile('select/${theme.name}/search-content/async-loading.png'),
       );
 
       completer.complete();

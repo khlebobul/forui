@@ -6,13 +6,39 @@ import 'package:flutter/widgets.dart';
 import 'package:meta/meta.dart';
 
 import 'package:forui/forui.dart';
+import 'package:forui/src/foundation/annotations.dart';
+import 'package:forui/src/theme/variant.dart';
+import 'package:forui/src/widgets/select/multi/select.dart';
 
+@Variants('FMultiSelectTag', {
+  'disabled': (2, 'The semantic variant when this widget is disabled and cannot be interacted with.'),
+  'focused': (1, 'The interaction variant when the given widget or any of its descendants have focus.'),
+  'hovered': (1, 'The interaction variant when the user drags their mouse cursor over the given widget.'),
+  'pressed': (1, 'The interaction variant when the user is actively pressing down on the given widget.'),
+})
 part 'tag.design.dart';
 
 /// A tag in a [FMultiSelect].
 class FMultiSelectTag extends StatelessWidget {
   /// The style.
-  final FMultiSelectTagStyle Function(FMultiSelectTagStyle style)? style;
+  ///
+  /// To modify the current style:
+  /// ```dart
+  /// style: .delta(...)
+  /// ```
+  ///
+  /// To replace the style:
+  /// ```dart
+  /// style: FMultiSelectTagStyle(...)
+  /// ```
+  ///
+  /// ## CLI
+  /// To generate and customize this style:
+  ///
+  /// ```shell
+  /// dart run forui style create multi-select-tag
+  /// ```
+  final FMultiSelectTagStyleDelta style;
 
   /// {@macro forui.foundation.doc_templates.autofocus}
   final bool autofocus;
@@ -26,8 +52,8 @@ class FMultiSelectTag extends StatelessWidget {
   /// {@macro forui.foundation.FTappable.onHoverChange}
   final ValueChanged<bool>? onHoverChange;
 
-  /// {@macro forui.foundation.FTappable.onStateChange}
-  final ValueChanged<FWidgetStatesDelta>? onStateChange;
+  /// {@macro forui.foundation.FTappable.onVariantChange}
+  final FTappableVariantChangeCallback? onVariantChange;
 
   /// The label.
   final Widget label;
@@ -37,6 +63,9 @@ class FMultiSelectTag extends StatelessWidget {
 
   /// {@macro forui.foundation.FTappable.onLongPress}
   final VoidCallback? onLongPress;
+
+  /// {@macro forui.foundation.FTappable.onDoubleTap}
+  final VoidCallback? onDoubleTap;
 
   /// {@macro forui.foundation.FTappable.onSecondaryPress}
   final VoidCallback? onSecondaryPress;
@@ -51,16 +80,17 @@ class FMultiSelectTag extends StatelessWidget {
   final Map<Type, Action<Intent>>? actions;
 
   /// Creates a [FMultiSelectTag].
-  const FMultiSelectTag({
+  const new({
     required this.label,
-    this.style,
+    this.style = const .context(),
     this.autofocus = false,
     this.focusNode,
     this.onFocusChange,
     this.onHoverChange,
-    this.onStateChange,
+    this.onVariantChange,
     this.onPress,
     this.onLongPress,
+    this.onDoubleTap,
     this.onSecondaryPress,
     this.onSecondaryLongPress,
     this.shortcuts,
@@ -70,32 +100,37 @@ class FMultiSelectTag extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = this.style?.call(context.theme.multiSelectStyle.tagStyle) ?? context.theme.multiSelectStyle.tagStyle;
+    final style = this.style(
+      MultiSelectFieldScope.maybeOf(context)?.style.tagStyle ?? context.theme.multiSelectStyle.fieldStyles.md.tagStyle,
+    );
+    final localizations = FLocalizations.of(context) ?? FDefaultLocalizations();
     return FTappable(
       style: style.tappableStyle,
+      semanticsLabel: localizations.multiSelectTagSemanticsLabel,
       autofocus: autofocus,
       focusNode: focusNode,
       onFocusChange: onFocusChange,
       onHoverChange: onHoverChange,
-      onStateChange: onStateChange,
+      onVariantChange: onVariantChange,
       onPress: onPress,
       onLongPress: onLongPress,
+      onDoubleTap: onDoubleTap,
       onSecondaryPress: onSecondaryPress,
       onSecondaryLongPress: onSecondaryLongPress,
       shortcuts: shortcuts,
       actions: actions,
-      builder: (context, states, child) => DecoratedBox(
-        decoration: style.decoration.resolve(states),
+      builder: (context, variants, child) => DecoratedBox(
+        decoration: style.decoration.resolve(variants),
         child: Padding(
           padding: style.padding,
           child: Row(
-            mainAxisSize: MainAxisSize.min,
+            mainAxisSize: .min,
             spacing: style.spacing,
             children: [
-              DefaultTextStyle(style: style.labelTextStyle.resolve(states), child: label),
+              DefaultTextStyle(style: style.labelTextStyle.resolve(variants), child: label),
               FFocusedOutline(
-                focused: states.contains(WidgetState.focused),
-                child: IconTheme(data: style.iconStyle.resolve(states), child: const Icon(FIcons.x)),
+                focused: variants.contains(FTappableVariant.focused),
+                child: IconTheme(data: style.iconStyle.resolve(variants), child: style.icon(context)),
               ),
             ],
           ),
@@ -113,9 +148,10 @@ class FMultiSelectTag extends StatelessWidget {
       ..add(DiagnosticsProperty('focusNode', focusNode))
       ..add(ObjectFlagProperty.has('onFocusChange', onFocusChange))
       ..add(ObjectFlagProperty.has('onHoverChange', onHoverChange))
-      ..add(ObjectFlagProperty.has('onStateChange', onStateChange))
+      ..add(ObjectFlagProperty.has('onVariantChange', onVariantChange))
       ..add(ObjectFlagProperty.has('onPress', onPress))
       ..add(ObjectFlagProperty.has('onLongPress', onLongPress))
+      ..add(ObjectFlagProperty.has('onDoubleTap', onDoubleTap))
       ..add(ObjectFlagProperty.has('onSecondaryPress', onSecondaryPress))
       ..add(ObjectFlagProperty.has('onSecondaryLongPress', onSecondaryLongPress))
       ..add(DiagnosticsProperty('shortcuts', shortcuts))
@@ -124,77 +160,83 @@ class FMultiSelectTag extends StatelessWidget {
 }
 
 /// A [FMultiSelectTag]'s style.
-class FMultiSelectTagStyle with Diagnosticable, _$FMultiSelectTagStyleFunctions {
+class FMultiSelectTagStyle({
   /// The decoration.
-  ///
-  /// {@macro forui.foundation.doc_templates.WidgetStates.tappable}
   @override
-  final FWidgetStateMap<Decoration> decoration;
+  required final FVariants<FMultiSelectTagVariantConstraint, FMultiSelectTagVariant, Decoration, DecorationDelta>
+  decoration,
+
+  /// The label's text style.
+  @override
+  required final FVariants<FMultiSelectTagVariantConstraint, FMultiSelectTagVariant, TextStyle, TextStyleDelta>
+  labelTextStyle,
+
+  /// The icon's style.
+  @override
+  required final FVariants<FMultiSelectTagVariantConstraint, FMultiSelectTagVariant, IconThemeData, IconThemeDataDelta>
+  iconStyle,
+
+  /// The dismiss icon builder. Defaults to [FIcons.x].
+  @override required final FIcon icon,
+
+  /// The tappable style.
+  @override required final FTappableStyle tappableStyle,
+
+  /// The focused outline style.
+  @override required final FFocusedOutlineStyle focusedOutlineStyle,
 
   /// The padding. Defaults to `EdgeInsets.symmetric(vertical: 4, horizontal: 8)`.
   ///
   /// The vertical padding should typically be the same as the [FMultiSelectFieldStyle.hintPadding].
-  @override
-  final EdgeInsets padding;
+  @override required final EdgeInsetsGeometry padding,
 
   /// The spacing between the label and the icon. Defaults to 4.
-  @override
-  final double spacing;
-
-  /// The label's text style.
-  ///
-  /// {@macro forui.foundation.doc_templates.WidgetStates.tappable}
-  @override
-  final FWidgetStateMap<TextStyle> labelTextStyle;
-
-  /// The icon's style.
-  ///
-  /// {@macro forui.foundation.doc_templates.WidgetStates.tappable}
-  @override
-  final FWidgetStateMap<IconThemeData> iconStyle;
-
-  /// The tappable style.
-  @override
-  final FTappableStyle tappableStyle;
-
-  /// The focused outline style.
-  @override
-  final FFocusedOutlineStyle focusedOutlineStyle;
-
+  @override final double spacing = 4,
+}) with Diagnosticable, _$FMultiSelectTagStyleFunctions {
   /// Creates a [FMultiSelectTagStyle].
-  FMultiSelectTagStyle({
-    required this.decoration,
-    required this.labelTextStyle,
-    required this.iconStyle,
-    required this.tappableStyle,
-    required this.focusedOutlineStyle,
-    this.padding = const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
-    this.spacing = 4,
-  });
+  this;
 
   /// Creates a [FMultiSelectTagStyle] that inherits its properties.
-  FMultiSelectTagStyle.inherit({required FColors colors, required FTypography typography, required FStyle style})
-    : this(
-        decoration: FWidgetStateMap({
-          WidgetState.disabled: BoxDecoration(
-            borderRadius: style.borderRadius,
-            color: colors.disable(colors.secondary),
-          ),
-          WidgetState.hovered | WidgetState.pressed: BoxDecoration(
-            borderRadius: style.borderRadius,
-            color: colors.hover(colors.secondary),
-          ),
-          WidgetState.any: BoxDecoration(borderRadius: style.borderRadius, color: colors.secondary),
-        }),
-        labelTextStyle: FWidgetStateMap({
-          WidgetState.disabled: typography.sm.copyWith(color: colors.disable(colors.secondaryForeground)),
-          WidgetState.any: typography.sm.copyWith(color: colors.secondaryForeground),
-        }),
-        iconStyle: FWidgetStateMap({
-          WidgetState.disabled: IconThemeData(color: colors.disable(colors.mutedForeground), size: 15),
-          WidgetState.any: IconThemeData(color: colors.mutedForeground, size: 15),
-        }),
-        tappableStyle: style.tappableStyle.copyWith(motion: FTappableMotion.none),
-        focusedOutlineStyle: style.focusedOutlineStyle,
-      );
+  factory inherit({
+    required FColors colors,
+    required FIcons icons,
+    required FStyle style,
+    required TextStyle textStyle,
+    required EdgeInsetsGeometry padding,
+    required BorderRadiusGeometry borderRadius,
+  }) => FMultiSelectTagStyle(
+    decoration: FVariants(
+      ShapeDecoration(
+        shape: RoundedSuperellipseBorder(borderRadius: borderRadius),
+        color: colors.secondary,
+      ),
+      variants: {
+        [.hovered, .pressed]: ShapeDecoration(
+          shape: RoundedSuperellipseBorder(borderRadius: borderRadius),
+          color: colors.hover(colors.secondary),
+        ),
+        //
+        [.disabled]: ShapeDecoration(
+          shape: RoundedSuperellipseBorder(borderRadius: borderRadius),
+          color: colors.disable(colors.secondary),
+        ),
+      },
+    ),
+    labelTextStyle: FVariants.from(
+      textStyle.copyWith(color: colors.secondaryForeground, height: 1),
+      variants: {
+        [.disabled]: .delta(color: colors.disable(colors.secondaryForeground)),
+      },
+    ),
+    iconStyle: FVariants.from(
+      IconThemeData(color: colors.mutedForeground, size: textStyle.fontSize),
+      variants: {
+        [.disabled]: .delta(color: colors.disable(colors.mutedForeground)),
+      },
+    ),
+    icon: icons.x,
+    tappableStyle: style.tappableStyle.copyWith(motion: FTappableMotion.none),
+    focusedOutlineStyle: style.focusedOutlineStyle,
+    padding: padding,
+  );
 }

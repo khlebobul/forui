@@ -13,54 +13,6 @@ class FLocalizationsZh extends FLocalizations {
   FLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
-  String fullDate(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMMd(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String year(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.y(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String yearMonth(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMM(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String abbreviatedMonth(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.MMM(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String day(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.d(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
-  String shortDate(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.yMd(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString';
-  }
-
-  @override
   String get barrierLabel => '纱罩';
 
   @override
@@ -70,6 +22,60 @@ class FLocalizationsZh extends FLocalizations {
 
   @override
   String get autocompleteNoResults => '未找到匹配项.';
+
+  @override
+  String autocompleteResults(int count) {
+    return '$count 个结果可用';
+  }
+
+  @override
+  String autocompleteSuggestion(String suggestion) {
+    return '建议：$suggestion';
+  }
+
+  @override
+  String bottomNavigationBarTabSemanticsLabel(int tabIndex, int tabCount) {
+    return '第 $tabIndex 个标签，共 $tabCount 个';
+  }
+
+  @override
+  String get breadcrumbCollapsedSemanticsLabel => '更多';
+
+  @override
+  String get calendarNextMonthSemanticsLabel => '下个月';
+
+  @override
+  String get calendarNextYearSemanticsLabel => '下一年';
+
+  @override
+  String get calendarNextYearsSemanticsLabel => '后几年';
+
+  @override
+  String get calendarPreviousMonthSemanticsLabel => '上个月';
+
+  @override
+  String get calendarPreviousYearSemanticsLabel => '上一年';
+
+  @override
+  String get calendarPreviousYearsSemanticsLabel => '前几年';
+
+  @override
+  String get calendarShowDaysSemanticsHint => '显示日期';
+
+  @override
+  String get calendarShowMonthPickerSemanticsHint => '显示月份选择器';
+
+  @override
+  String get calendarShowMonthYearPickerSemanticsHint => '显示月份和年份选择器';
+
+  @override
+  String get calendarShowYearPickerSemanticsHint => '显示年份选择器';
+
+  @override
+  String get calendarTodaySemanticsLabel => '今天';
+
+  @override
+  String get contextMenuSemanticsLabel => '上下文菜单';
 
   @override
   String get dateFieldHint => '选择日期';
@@ -84,7 +90,21 @@ class FLocalizationsZh extends FLocalizations {
   String get shortDateSuffix => '';
 
   @override
+  String get dateTimePickerToday => '今天';
+
+  @override
   String get dialogSemanticsLabel => '对话框';
+
+  @override
+  String get headerBackSemanticsLabel => '返回';
+
+  @override
+  String get headerCloseSemanticsLabel => '关闭';
+
+  @override
+  String paginationPageSemanticsLabel(int page) {
+    return '第 $page 页';
+  }
 
   @override
   String get paginationPreviousSemanticsLabel => '上一个';
@@ -102,6 +122,9 @@ class FLocalizationsZh extends FLocalizations {
   String get multiSelectHint => '选择项目';
 
   @override
+  String get multiSelectTagSemanticsLabel => '移除';
+
+  @override
   String get selectHint => '选择项目';
 
   @override
@@ -111,6 +134,11 @@ class FLocalizationsZh extends FLocalizations {
   String get selectNoResults => '没有匹配结果。';
 
   @override
+  String selectResults(int count) {
+    return '$count 个结果可用';
+  }
+
+  @override
   String get selectScrollUpSemanticsLabel => '向上滚动';
 
   @override
@@ -118,6 +146,25 @@ class FLocalizationsZh extends FLocalizations {
 
   @override
   String get sheetSemanticsLabel => '动作条';
+
+  @override
+  String get sliderSwitchThumbsSemanticsHint => '双击可切换滑块';
+
+  @override
+  String get sliderSelectMinThumbSemanticsLabel => '选择最小滑块';
+
+  @override
+  String get sliderSelectMaxThumbSemanticsLabel => '选择最大滑块';
+
+  @override
+  String sliderMinSemanticsValue(String value) {
+    return '最小值，$value';
+  }
+
+  @override
+  String sliderMaxSemanticsValue(String value) {
+    return '最大值，$value';
+  }
 
   @override
   String get textFieldEmailLabel => '电子邮件';
@@ -148,6 +195,12 @@ class FLocalizationsZh extends FLocalizations {
 
   @override
   String get timeFieldInvalidDateError => '无效的时间。';
+
+  @override
+  String get timePickerHourSemanticsLabel => '小时';
+
+  @override
+  String get timePickerMinuteSemanticsLabel => '分钟';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -166,6 +219,60 @@ class FLocalizationsZhHk extends FLocalizationsZh {
   String get autocompleteNoResults => '未找到匹配項.';
 
   @override
+  String autocompleteResults(int count) {
+    return '$count 個結果可用';
+  }
+
+  @override
+  String autocompleteSuggestion(String suggestion) {
+    return '建議：$suggestion';
+  }
+
+  @override
+  String bottomNavigationBarTabSemanticsLabel(int tabIndex, int tabCount) {
+    return '第 $tabIndex 個標籤，共 $tabCount 個';
+  }
+
+  @override
+  String get breadcrumbCollapsedSemanticsLabel => '更多';
+
+  @override
+  String get calendarNextMonthSemanticsLabel => '下個月';
+
+  @override
+  String get calendarNextYearSemanticsLabel => '下一年';
+
+  @override
+  String get calendarNextYearsSemanticsLabel => '後幾年';
+
+  @override
+  String get calendarPreviousMonthSemanticsLabel => '上個月';
+
+  @override
+  String get calendarPreviousYearSemanticsLabel => '上一年';
+
+  @override
+  String get calendarPreviousYearsSemanticsLabel => '前幾年';
+
+  @override
+  String get calendarShowDaysSemanticsHint => '顯示日期';
+
+  @override
+  String get calendarShowMonthPickerSemanticsHint => '顯示月份選擇器';
+
+  @override
+  String get calendarShowMonthYearPickerSemanticsHint => '顯示月份和年份選擇器';
+
+  @override
+  String get calendarShowYearPickerSemanticsHint => '顯示年份選擇器';
+
+  @override
+  String get calendarTodaySemanticsLabel => '今天';
+
+  @override
+  String get contextMenuSemanticsLabel => '快捷選單';
+
+  @override
   String get dateFieldHint => '選擇日期';
 
   @override
@@ -178,7 +285,21 @@ class FLocalizationsZhHk extends FLocalizationsZh {
   String get shortDateSuffix => '';
 
   @override
+  String get dateTimePickerToday => '今天';
+
+  @override
   String get dialogSemanticsLabel => '對話方塊';
+
+  @override
+  String get headerBackSemanticsLabel => '返回';
+
+  @override
+  String get headerCloseSemanticsLabel => '關閉';
+
+  @override
+  String paginationPageSemanticsLabel(int page) {
+    return '第 $page 頁';
+  }
 
   @override
   String get paginationPreviousSemanticsLabel => '上一個';
@@ -196,6 +317,9 @@ class FLocalizationsZhHk extends FLocalizationsZh {
   String get multiSelectHint => '選擇項目';
 
   @override
+  String get multiSelectTagSemanticsLabel => '移除';
+
+  @override
   String get selectHint => '選擇項目';
 
   @override
@@ -205,6 +329,11 @@ class FLocalizationsZhHk extends FLocalizationsZh {
   String get selectNoResults => '沒有匹配結果。';
 
   @override
+  String selectResults(int count) {
+    return '$count 個結果可用';
+  }
+
+  @override
   String get selectScrollUpSemanticsLabel => '向上捲動';
 
   @override
@@ -212,6 +341,25 @@ class FLocalizationsZhHk extends FLocalizationsZh {
 
   @override
   String get sheetSemanticsLabel => '面板';
+
+  @override
+  String get sliderSwitchThumbsSemanticsHint => '輕按兩下即可切換滑桿';
+
+  @override
+  String get sliderSelectMinThumbSemanticsLabel => '選取最小滑桿';
+
+  @override
+  String get sliderSelectMaxThumbSemanticsLabel => '選取最大滑桿';
+
+  @override
+  String sliderMinSemanticsValue(String value) {
+    return '最小值，$value';
+  }
+
+  @override
+  String sliderMaxSemanticsValue(String value) {
+    return '最大值，$value';
+  }
 
   @override
   String get textFieldEmailLabel => '電郵';
@@ -242,6 +390,12 @@ class FLocalizationsZhHk extends FLocalizationsZh {
 
   @override
   String get timeFieldInvalidDateError => '無效的時間。';
+
+  @override
+  String get timePickerHourSemanticsLabel => '小時';
+
+  @override
+  String get timePickerMinuteSemanticsLabel => '分鐘';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -260,6 +414,60 @@ class FLocalizationsZhTw extends FLocalizationsZh {
   String get autocompleteNoResults => '未找到匹配項.';
 
   @override
+  String autocompleteResults(int count) {
+    return '$count 個結果可用';
+  }
+
+  @override
+  String autocompleteSuggestion(String suggestion) {
+    return '建議：$suggestion';
+  }
+
+  @override
+  String bottomNavigationBarTabSemanticsLabel(int tabIndex, int tabCount) {
+    return '第 $tabIndex 個標籤頁，共 $tabCount 個';
+  }
+
+  @override
+  String get breadcrumbCollapsedSemanticsLabel => '更多';
+
+  @override
+  String get calendarNextMonthSemanticsLabel => '下個月';
+
+  @override
+  String get calendarNextYearSemanticsLabel => '下一年';
+
+  @override
+  String get calendarNextYearsSemanticsLabel => '後幾年';
+
+  @override
+  String get calendarPreviousMonthSemanticsLabel => '上個月';
+
+  @override
+  String get calendarPreviousYearSemanticsLabel => '上一年';
+
+  @override
+  String get calendarPreviousYearsSemanticsLabel => '前幾年';
+
+  @override
+  String get calendarShowDaysSemanticsHint => '顯示日期';
+
+  @override
+  String get calendarShowMonthPickerSemanticsHint => '顯示月份選擇器';
+
+  @override
+  String get calendarShowMonthYearPickerSemanticsHint => '顯示月份和年份選擇器';
+
+  @override
+  String get calendarShowYearPickerSemanticsHint => '顯示年份選擇器';
+
+  @override
+  String get calendarTodaySemanticsLabel => '今天';
+
+  @override
+  String get contextMenuSemanticsLabel => '快捷選單';
+
+  @override
   String get dateFieldHint => '選擇日期';
 
   @override
@@ -272,7 +480,21 @@ class FLocalizationsZhTw extends FLocalizationsZh {
   String get shortDateSuffix => '';
 
   @override
+  String get dateTimePickerToday => '今天';
+
+  @override
   String get dialogSemanticsLabel => '對話方塊';
+
+  @override
+  String get headerBackSemanticsLabel => '返回';
+
+  @override
+  String get headerCloseSemanticsLabel => '關閉';
+
+  @override
+  String paginationPageSemanticsLabel(int page) {
+    return '第 $page 頁';
+  }
 
   @override
   String get paginationPreviousSemanticsLabel => '上一個';
@@ -290,6 +512,9 @@ class FLocalizationsZhTw extends FLocalizationsZh {
   String get multiSelectHint => '選擇項目';
 
   @override
+  String get multiSelectTagSemanticsLabel => '移除';
+
+  @override
   String get selectHint => '選擇項目';
 
   @override
@@ -299,6 +524,11 @@ class FLocalizationsZhTw extends FLocalizationsZh {
   String get selectNoResults => '沒有匹配結果。';
 
   @override
+  String selectResults(int count) {
+    return '$count 個結果可用';
+  }
+
+  @override
   String get selectScrollUpSemanticsLabel => '向上捲動';
 
   @override
@@ -306,6 +536,25 @@ class FLocalizationsZhTw extends FLocalizationsZh {
 
   @override
   String get sheetSemanticsLabel => '功能表';
+
+  @override
+  String get sliderSwitchThumbsSemanticsHint => '輕觸兩下即可切換滑桿';
+
+  @override
+  String get sliderSelectMinThumbSemanticsLabel => '選取最小滑桿';
+
+  @override
+  String get sliderSelectMaxThumbSemanticsLabel => '選取最大滑桿';
+
+  @override
+  String sliderMinSemanticsValue(String value) {
+    return '最小值，$value';
+  }
+
+  @override
+  String sliderMaxSemanticsValue(String value) {
+    return '最大值，$value';
+  }
 
   @override
   String get textFieldEmailLabel => '電子郵件';
@@ -336,4 +585,10 @@ class FLocalizationsZhTw extends FLocalizationsZh {
 
   @override
   String get timeFieldInvalidDateError => '無效的時間。';
+
+  @override
+  String get timePickerHourSemanticsLabel => '小時';
+
+  @override
+  String get timePickerMinuteSemanticsLabel => '分鐘';
 }

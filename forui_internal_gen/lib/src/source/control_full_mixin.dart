@@ -1,4 +1,5 @@
 import 'package:analyzer/dart/element/element.dart';
+import 'package:build/build.dart';
 import 'package:code_builder/code_builder.dart';
 import 'package:forui_internal_gen/src/source/functions_mixin.dart';
 import 'package:forui_internal_gen/src/source/types.dart';
@@ -19,8 +20,8 @@ abstract class ControlMixin extends FunctionsMixin {
   /// The `create` method.
   final Method createController;
 
-  /// The `_dispose` method.
-  final Method dispose;
+  /// The `_dispose` method, or null for non-listenable controllers.
+  final Method? dispose;
 
   /// The `_default` method.
   final Method default_;
@@ -28,17 +29,23 @@ abstract class ControlMixin extends FunctionsMixin {
   /// All sibling subclasses (excluding this one).
   final List<ClassElement> siblings;
 
+  /// Whether the controller type implements `Listenable`.
+  final bool listenable;
+
   /// Creates a new [ControlMixin].
-  factory ControlMixin({
+  factory({
+    required BuildStep step,
     required ClassElement element,
     required ClassElement supertype,
     required MethodElement update,
     required Method createController,
-    required Method dispose,
+    required Method? dispose,
     required Method default_,
     required List<ClassElement> siblings,
+    required bool listenable,
   }) => element.name!.contains('Lifted')
       ? _LiftedControlMixin(
+          step: step,
           element: element,
           supertype: supertype,
           update: update,
@@ -46,8 +53,10 @@ abstract class ControlMixin extends FunctionsMixin {
           dispose: dispose,
           default_: default_,
           siblings: siblings,
+          listenable: listenable,
         )
       : _ManagedControlMixin(
+          step: step,
           element: element,
           supertype: supertype,
           update: update,
@@ -55,9 +64,11 @@ abstract class ControlMixin extends FunctionsMixin {
           dispose: dispose,
           default_: default_,
           siblings: siblings,
+          listenable: listenable,
         );
 
-  ControlMixin._({
+  new _({
+    required BuildStep step,
     required ClassElement element,
     required this.supertype,
     required this.update,
@@ -65,7 +76,8 @@ abstract class ControlMixin extends FunctionsMixin {
     required this.default_,
     required this.dispose,
     required this.siblings,
-  }) : super(element);
+    required this.listenable,
+  }) : super(step, element);
 
   String get _typeParameters =>
       supertype.typeParameters.isEmpty ? '' : '<${supertype.typeParameters.map((t) => t.name).join(', ')}>';
@@ -97,7 +109,8 @@ abstract class ControlMixin extends FunctionsMixin {
 }
 
 class _ManagedControlMixin extends ControlMixin {
-  _ManagedControlMixin({
+  new({
+    required super.step,
     required super.element,
     required super.supertype,
     required super.update,
@@ -105,71 +118,84 @@ class _ManagedControlMixin extends ControlMixin {
     required super.dispose,
     required super.default_,
     required super.siblings,
-  }) : assert(siblings.length == 1, '_ManagedControlMixin only supports exactly 2 variants.'),
+    required super.listenable,
+  }) : assert(siblings.length <= 1, '_ManagedControlMixin supports at most one sibling variant.'),
        super._();
 
   @override
-  Mixin generate() =>
+  Future<Mixin> generate() async =>
       (MixinBuilder()
             ..name = '_\$${element.name}Mixin'
             ..types.addAll([for (final t in supertype.typeParameters) refer(t.name!)])
             ..on = refer('Diagnosticable, ${supertype.name}$_typeParameters')
-            ..methods.addAll([...getters, _update, _dispose, debugFillProperties, equals, hash]))
+            ..methods.addAll([...await getters, _update, ?_dispose, debugFillProperties, equals, hash]))
           .build();
 
   @override
-  Code get _updateBody => Code('''
+  Code get _updateBody {
+    final addListener = listenable ? '..addListener(callback)' : '';
+    final removeListener = listenable ? 'controller.removeListener(callback);' : '';
+    final dispose = listenable ? 'controller.dispose();' : '';
+
+    return Code('''
       switch (old) {
         case _ when old == this:
           return (_default($_defaultParameters), false);
 
         // External (Controller A) -> External (Controller B)
         case ${element.name}(controller: final old?) when this.controller != null && this.controller != old:
-          controller.removeListener(callback);
-          return (createController($_createParameters)..addListener(callback), true);
+          $removeListener
+          return (createController($_createParameters)$addListener, true);
 
         // Internal -> External
         case ${element.name}(controller: final old) when this.controller != null && old == null:
-          controller.dispose();
-          return (createController($_createParameters)..addListener(callback), true);
+          $dispose
+          return (createController($_createParameters)$addListener, true);
 
         // External -> Internal
         case ${element.name}(controller: _?) when this.controller == null:
-          controller.removeListener(callback);
-          return (createController($_createParameters)..addListener(callback), true);
+          $removeListener
+          return (createController($_createParameters)$addListener, true);
 
+        ${siblings.isEmpty ? '' : '''
         // Lifted -> Managed
         case ${siblings.first.name}():
-          controller.dispose();
-          return (createController($_createParameters)..addListener(callback), true);
+          $dispose
+          return (createController($_createParameters)$addListener, true);
+        '''}
 
         ${element.isAbstract ? '''
         // Internal -> Internal (different type, e.g. Normal -> Cascade)
         case final ${element.name}$_typeParameters old when old.runtimeType != runtimeType:
-          controller.dispose();
-          return (createController($_createParameters)..addListener(callback), true);
+          $dispose
+          return (createController($_createParameters)$addListener, true);
         ''' : ''}
 
         default:
           return (_default($_defaultParameters), false);
       }
     ''');
+  }
 
-  Method get _dispose =>
+  Method? get _dispose => switch (dispose) {
+    final dispose? =>
       (dispose.toBuilder()
             ..annotations.add(refer('override'))
             ..body = const Code('''
-              if (this.controller != null) {
-                controller.removeListener(callback);
-              } else {
-                controller.dispose();
-              }
-        '''))
-          .build();
+            if (this.controller != null) {
+              controller.removeListener(callback);
+            } else {
+              controller.dispose();
+            }
+          '''))
+          .build(),
+    null => null,
+  };
 }
 
 class _LiftedControlMixin extends ControlMixin {
-  _LiftedControlMixin({
+  new({
+    required super.step,
     required super.element,
     required super.supertype,
     required super.update,
@@ -177,24 +203,38 @@ class _LiftedControlMixin extends ControlMixin {
     required super.dispose,
     required super.default_,
     required super.siblings,
+    required super.listenable,
   }) : assert(siblings.length == 1, '_LiftedControlMixin only supports exactly 2 variants.'),
        super._();
 
   @override
-  Mixin generate() =>
+  Future<Mixin> generate() async =>
       (MixinBuilder()
             ..name = '_\$${element.name}Mixin'
             ..types.addAll([for (final t in supertype.typeParameters) refer(t.name!)])
             ..on = refer('Diagnosticable, ${supertype.name}$_typeParameters')
-            ..methods.addAll([...getters, _update, _updateController, _dispose, debugFillProperties, equals, hash]))
+            ..methods.addAll([
+              ...await getters,
+              _update,
+              _updateController,
+              ?_dispose,
+              debugFillProperties,
+              equals,
+              hash,
+            ]))
           .build();
 
   @override
   Code get _updateBody {
+    final excludedNames = {'old', if (listenable) 'callback'};
     final updateParameters = [
       for (final p in update.formalParameters)
-        if (p.name case final name when name != 'old' && name != 'callback') p.name!,
+        if (p.name case final name when !excludedNames.contains(name)) p.name!,
     ].join(', ');
+
+    final addListener = listenable ? '..addListener(callback)' : '';
+    final removeListener = listenable ? 'controller.removeListener(callback);' : '';
+    final dispose = listenable ? 'controller.dispose();' : '';
 
     return Code('''
       switch (old) {
@@ -205,21 +245,21 @@ class _LiftedControlMixin extends ControlMixin {
         case ${element.name}() when old.runtimeType == runtimeType:
           _updateController($updateParameters);
           return (controller, true);
-          
+
        // LiftedFoo -> LiftedBar
         case ${element.name}():
-          controller.dispose();
-          return (createController($_createParameters)..addListener(callback), true);
+          $dispose
+          return (createController($_createParameters)$addListener, true);
 
         // External -> Lifted
         case ${siblings.first.name}(controller: _?):
-          controller.removeListener(callback);
-          return (createController($_createParameters)..addListener(callback), true);
+          $removeListener
+          return (createController($_createParameters)$addListener, true);
 
         // Internal -> Lifted
         case ${siblings.first.name}():
-          controller.dispose();
-          return (createController($_createParameters)..addListener(callback), true);
+          $dispose
+          return (createController($_createParameters)$addListener, true);
 
         default:
           return (_default($_defaultParameters), false);
@@ -227,24 +267,30 @@ class _LiftedControlMixin extends ControlMixin {
     ''');
   }
 
-  Method get _updateController => Method(
-    (m) => m
-      ..returns = refer('void')
-      ..name = '_updateController'
-      ..requiredParameters.addAll([
-        for (final parameter in update.formalParameters)
-          if (parameter.name case final name? when name != 'old' && name != 'callback')
-            Parameter(
-              (p) => p
-                ..name = name
-                ..type = refer(aliasAwareType(parameter.type)),
-            ),
-      ]),
-  );
+  Method get _updateController {
+    final excludedNames = {'old', if (listenable) 'callback'};
+    return Method(
+      (m) => m
+        ..returns = refer('void')
+        ..name = '_updateController'
+        ..requiredParameters.addAll([
+          for (final parameter in update.formalParameters)
+            if (parameter.name case final name? when !excludedNames.contains(name))
+              Parameter(
+                (p) => p
+                  ..name = name
+                  ..type = refer(aliasAwareType(parameter.type)),
+              ),
+        ]),
+    );
+  }
 
-  Method get _dispose =>
+  Method? get _dispose => switch (dispose) {
+    final dispose? =>
       (dispose.toBuilder()
             ..annotations.add(refer('override'))
             ..body = const Code('controller.dispose();'))
-          .build();
+          .build(),
+    null => null,
+  };
 }
